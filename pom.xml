@@ -7,7 +7,7 @@
 	<groupId>ext.sothoth</groupId>
 	<artifactId>sothoth</artifactId>
 	<inceptionYear>2022</inceptionYear>
-	<version>${revision}</version>
+	<version>1.0</version>
 	<packaging>pom</packaging>
 	
 	<name>SOTHOTH ALL ${project.version}</name>
@@ -15,7 +15,6 @@
 	
 	<!-- Submodule management -->
 	<modules>
-		<module>annotations</module>
 		<module>oceanlite</module>
 		<module>concurrent</module>
 	</modules>
@@ -257,6 +256,7 @@
 			</plugin>
 			
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-javadoc-plugin</artifactId>
 				<version>${maven-javadoc-plugin.version}</version>
 				<configuration>
@@ -275,6 +275,7 @@
 			
 			<!-- jar source -->
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-source-plugin</artifactId>
 				<version>${maven-source-plugin.version}</version>
 				<configuration>
@@ -290,7 +291,7 @@
 						
 						<configuration>
 							<excludes>
-								<exclude>${artifactId}-${version}-sources.jar</exclude>
+								<exclude>${project.artifactId}-${project.version}-sources.jar</exclude>
 							</excludes>
 						</configuration>
 					</execution>
@@ -327,7 +328,7 @@
 				<version>${maven-checkstyle-plugin.version}</version>
 				<configuration>
 					<skip>${skip-checkstyle}</skip>
-					<configLocation>codestyle/checkstyle.xml</configLocation>
+					<configLocation>tools/codestyle/checkstyle.xml</configLocation>
 					<!-- 不需要检测的类的文件的位置 -->
 					<!--<suppressionsLocation>codestyle/suppressions.xml</suppressionsLocation>-->
 					<includeTestSourceDirectory>true</includeTestSourceDirectory>
@@ -484,7 +485,7 @@
 			<properties>
 				<!--profiles.active是自定义的字段（名字随便起），自定义字段可以有多个-->
 				<profiles.active>dev</profiles.active>
-				<skip-javadoc>false</skip-javadoc>
+				<skip-javadoc>true</skip-javadoc>
 				<skip-source>false</skip-source>
 				<skip-tests>true</skip-tests>
 				<skip-jacoco>true</skip-jacoco>

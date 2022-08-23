@@ -240,7 +240,7 @@ public final class Ocean
             {
                 StringBuilder sb = new StringBuilder();
                 sb.append(String.format("ocean flush try lock timeout, next procedure id is %d, %d running procedure are ", Procedure.NEXT_ID.get(),
-                        runningProcedureCount.get()));
+                    runningProcedureCount.get()));
                 sb.append('{');
                 boolean first = true;
                 for (Map.Entry<Class<? extends Procedure>, ProcedureStat> entry : procedureStats.entrySet())
