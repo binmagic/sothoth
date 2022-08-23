@@ -49,3 +49,5 @@ mainframer
 
 # exclude file created by the flatten plugin
 .flattened-pom.xml
+/oceanlite/db/
+/oceanlite/log/

@@ -1,0 +1,47 @@
+package ocean.db;
+
+import common.Conf;
+import common.Octets;
+
+import java.io.IOException;
+
+// TODO： 这个的设计目的是啥，这个相关的好像是不需要的， 看看应用层
+public interface OceanDb
+{
+    static OceanDb getIns()
+    {
+        return getIns(OceanDbEnum.FILE);
+    }
+
+    static OceanDb getIns(OceanDbEnum oceanDbEnum)
+    {
+        return oceanDbEnum.oceanDb;
+    }
+
+    void init(Conf conf) throws Exception;
+
+    void start() throws Exception;
+
+    void shutdown() throws Exception;
+
+    boolean getRecordStatus();
+
+    long getNextKey(int id) throws Exception;
+
+    void setNextKey(int id, long flushingNextKey) throws Exception;
+
+    Octets find(int id, Octets marshalKey);
+
+    void put(int id, Octets marshalKey, Octets marshalValue) throws IOException;
+
+    void remove(int id, Octets marshalKey) throws IOException;
+
+    boolean transform(String arg) throws Exception;
+
+    boolean checkNeedTransform() throws Exception;
+
+    void checkAndBackup();
+
+    void flush(boolean stop);
+}
+

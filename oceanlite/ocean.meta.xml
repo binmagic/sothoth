@@ -1,0 +1,7 @@
+<meta>
+    <table id="1028" key="string" lock_name="accountlock" name="Account2AccountData" persist="file" value="AccountData"/>
+    <bean name="AccountData">
+        <variable name="roleId" type="long"/>
+        <variable name="createTime" type="int"/>
+    </bean>
+</meta>
