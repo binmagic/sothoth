@@ -38,7 +38,7 @@ public final class Utils
 
     public static <E> ConcurrentHashSet<E> newConcurrentHashSet()
     {
-        return new ConcurrentHashSet<E>(DEFAULT_CONCURRENCY_LEVEL);
+        return new ConcurrentHashSet<>(DEFAULT_CONCURRENCY_LEVEL);
     }
 
     public static int getIntValue(Element element, String attrName, int defaultValue)

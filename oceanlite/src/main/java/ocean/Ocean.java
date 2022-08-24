@@ -91,7 +91,7 @@ public final class Ocean
         {
             tablesClassName = "ocean.table.Tables";
         }
-        Class.forName(tablesClassName).newInstance();
+        Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
 
         flushPeriod = conf.getFlushPeriod();
         flushExecutor = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("ocean-flush-thread"));
