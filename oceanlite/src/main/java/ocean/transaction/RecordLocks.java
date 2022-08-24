@@ -14,8 +14,7 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 public final class RecordLocks
 {
-    @SuppressWarnings("checkstyle:ConstantName")
-    private static final Logger logger = Logger.getLogger("ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     public static final RecordLocks INS = new RecordLocks();
 
     private static final int MAX_SEGMENTS = 1 << 16;
@@ -231,7 +230,7 @@ public final class RecordLocks
             {
                 if (waittingList.removeFirst() != arg)
                 {
-                    logger.error("unlock error");
+                    LOGGER.error("unlock error");
                     return;
                 }
             }

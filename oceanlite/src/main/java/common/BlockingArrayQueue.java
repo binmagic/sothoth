@@ -943,8 +943,7 @@ public class BlockingArrayQueue<E> extends AbstractList<E> implements BlockingQu
 
     private static final class MemoryUtils
     {
-        @SuppressWarnings("checkstyle:ConstantName")
-        private static final int cacheLineBytes = 64;
+        private static final int CACHE_LINE_BYTES = 64;
 
         private MemoryUtils()
         {
@@ -952,7 +951,7 @@ public class BlockingArrayQueue<E> extends AbstractList<E> implements BlockingQu
 
         public static int getCacheLineBytes()
         {
-            return cacheLineBytes;
+            return CACHE_LINE_BYTES;
         }
 
         public static int getIntegersPerCacheLine()

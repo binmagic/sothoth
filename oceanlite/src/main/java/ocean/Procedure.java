@@ -15,8 +15,7 @@ import java.util.concurrent.locks.Lock;
  */
 public abstract class Procedure extends Task
 {
-    @SuppressWarnings("checkstyle:ConstantName")
-    private static final Logger logger = Logger.getLogger("ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     public static final AtomicLong NEXT_ID = new AtomicLong();
 
     // stats
@@ -94,7 +93,7 @@ public abstract class Procedure extends Task
             catch (Exception e)
             {
                 trans.rollback(i);
-                logger.error(String.format("sub procedure process %s error", getClass().getName()), e);
+                LOGGER.error(String.format("sub procedure process %s error", getClass().getName()), e);
                 throw new RuntimeException("call sub procedure exception");
             }
 
@@ -130,7 +129,7 @@ public abstract class Procedure extends Task
                 catch (Throwable e)
                 {
                     result = false;
-                    logger.error(String.format("procedure %s process error", getClass().getName()), e);
+                    LOGGER.error(String.format("procedure %s process error", getClass().getName()), e);
                 }
 
                 afterProcess(trans, result);
@@ -144,7 +143,7 @@ public abstract class Procedure extends Task
             catch (Throwable throwable)
             {
                 trans.finish(false);
-                logger.error(String.format("call procedure %s error", getClass().getName()), throwable);
+                LOGGER.error(String.format("call procedure %s error", getClass().getName()), throwable);
             }
             finally
             {
@@ -179,11 +178,11 @@ public abstract class Procedure extends Task
         {
             if (result)
             {
-                logger.error(String.format("commit procedure %s error", getClass().getName()), throwable);
+                LOGGER.error(String.format("commit procedure %s error", getClass().getName()), throwable);
             }
             else
             {
-                logger.error(String.format("rollback procedure %s error", getClass().getName()), throwable);
+                LOGGER.error(String.format("rollback procedure %s error", getClass().getName()), throwable);
             }
         }
 
@@ -195,7 +194,7 @@ public abstract class Procedure extends Task
             }
             catch (Throwable e)
             {
-                logger.error(String.format("procedure %s notify error", getClass().getName()), e);
+                LOGGER.error(String.format("procedure %s notify error", getClass().getName()), e);
             }
         }
 
@@ -205,7 +204,7 @@ public abstract class Procedure extends Task
         }
         catch (Throwable throwable)
         {
-            logger.error(String.format("procedure %s notify result error", getClass().getName()), throwable);
+            LOGGER.error(String.format("procedure %s notify result error", getClass().getName()), throwable);
         }
         // 销毁事务
         trans.finish(result);
@@ -225,7 +224,7 @@ public abstract class Procedure extends Task
         else
         {
             long total = CANCEL_TOTAL.incrementAndGet();
-            logger.error(String.format("procedure %s cancel:id=%d,cancelTotal=%d,procedureTotal=%d", getClass().getName(), id, total, NEXT_ID.get()));
+            LOGGER.error(String.format("procedure %s cancel:id=%d,cancelTotal=%d,procedureTotal=%d", getClass().getName(), id, total, NEXT_ID.get()));
         }
     }
 
@@ -238,7 +237,7 @@ public abstract class Procedure extends Task
         schedule(delay);
         long total = REDO_TOTAL.incrementAndGet();
         String pattern = "procedure %s redo:id=%d,redoNum=%d,delay=%d,redoTotal=%d,procedureTotal=%d";
-        logger.warn(String.format(pattern, getClass().getName(), id, redoNum, delay, total, NEXT_ID.get()));
+        LOGGER.warn(String.format(pattern, getClass().getName(), id, redoNum, delay, total, NEXT_ID.get()));
     }
 
     /**
@@ -282,7 +281,7 @@ public abstract class Procedure extends Task
                 }
                 catch (Throwable e)
                 {
-                    logger.error(String.format("procedure %s notifyResult error", getClass().getName()), e);
+                    LOGGER.error(String.format("procedure %s notifyResult error", getClass().getName()), e);
                 }
             }
         }
@@ -296,7 +295,7 @@ public abstract class Procedure extends Task
                 }
                 catch (Throwable e)
                 {
-                    logger.error(String.format("procedure %s notifyResult error", getClass().getName()), e);
+                    LOGGER.error(String.format("procedure %s notifyResult error", getClass().getName()), e);
                 }
             }
         }

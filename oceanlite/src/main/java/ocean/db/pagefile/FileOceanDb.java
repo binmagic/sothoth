@@ -26,8 +26,7 @@ import java.util.concurrent.TimeUnit;
 
 public class FileOceanDb implements OceanDb, TableFilePathGetter
 {
-    @SuppressWarnings("checkstyle:ConstantName")
-    private static final Logger logger = Logger.getLogger("ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     private Conf conf;
     private String dataDir = "db/data/";
     private String fullDataDir = null;
@@ -78,7 +77,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
             throw new RuntimeException("wrong data bak dir:" + bakDir);
         }
         this.bakExecutor = Executors.newSingleThreadScheduledExecutor();
-        logger.info("init db logger");
+        LOGGER.info("init db logger");
         this.dbLogger = new DbLogger(conf, this);
         this.dbLogger.init();
         this.sysTable = new SysTable(conf);
@@ -87,12 +86,12 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         id2tables.put(0, this.sysTable.getHashFile());
         name2FileTables.put(this.sysTable.getName(), this.sysTable.getHashFile());
         initTables(conf);
-        logger.info(String.format("oceandb %d init success", region));
+        LOGGER.info(String.format("oceandb %d init success", region));
     }
 
     public boolean checkNeedTransform() throws Exception
     {
-        logger.info("checking need transform...");
+        LOGGER.info("checking need transform...");
 
         File file = new File(conf.getMetaFile());
         if (!file.exists() || !file.isFile())
@@ -118,7 +117,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
                 MetaTable newTable = newMeta.getTable(table.getTableName());
                 if (newTable != null && !table.equals(newTable))
                 {
-                    logger.info("table in full data dir: " + table.getTableName() + " need transform");
+                    LOGGER.info("table in full data dir: " + table.getTableName() + " need transform");
                     result = false;
                 }
             }
@@ -145,7 +144,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
                 MetaTable newTable = newMeta.getTable(table.getTableName());
                 if (newTable != null && !table.equals(newTable))
                 {
-                    logger.info("table in full data dir2: " + table.getTableName() + " need transform");
+                    LOGGER.info("table in full data dir2: " + table.getTableName() + " need transform");
                     result = false;
                 }
             }
@@ -171,13 +170,13 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
             throw new RuntimeException("copy meta file failed");
         }
 
-        logger.info("db do not transform...");
+        LOGGER.info("db do not transform...");
         return false;
     }
 
     public boolean transform(String dstDir) throws Exception
     {
-        logger.info("transform begin...");
+        LOGGER.info("transform begin...");
 
         File dstDirFile = new File(dstDir);
         if (!dstDirFile.exists() || !dstDirFile.isDirectory())
@@ -195,52 +194,52 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         File old = new File(dataDir + "_meta_");
         if (!old.exists())
         {
-            logger.error("old meta not exist.");
+            LOGGER.error("old meta not exist.");
             return false;
         }
 
         Meta oldMeta = new Meta(old.getAbsolutePath());
         if (!oldMeta.checkNeedTransform(newMeta))
         {
-            logger.info("db no need transform");
+            LOGGER.info("db no need transform");
             return false;
         }
 
-        logger.info("do transform...");
+        LOGGER.info("do transform...");
 
         if (!doTransform(oldMeta, newMeta, dstDirFile))
         {
-            logger.info("transform failed");
+            LOGGER.info("transform failed");
             return false;
         }
 
-        logger.info("copy meta file");
+        LOGGER.info("copy meta file");
         if (!Utils.copyFile(newMetaFile, dstDirFile, "_meta_", false))
         {
             throw new RuntimeException("copy meta file failed");
         }
 
-        logger.info("transform end");
+        LOGGER.info("transform end");
         return true;
     }
 
     public void start() throws Exception
     {
         startFullBakTask(conf);
-        logger.info("oceandb start success");
+        LOGGER.info("oceandb start success");
     }
 
     public void shutdown() throws Exception
     {
-        this.logger.info("oceandb start shutdown");
+        this.LOGGER.info("oceandb start shutdown");
 
         bakExecutor.shutdown();
         while (!bakExecutor.awaitTermination(1, TimeUnit.SECONDS))
         {
-            this.logger.info("waiting oceandb shutdown ...");
+            this.LOGGER.info("waiting oceandb shutdown ...");
         }
 
-        this.logger.info("oceandb shutdown success");
+        this.LOGGER.info("oceandb shutdown success");
     }
 
     public int getRegion()
@@ -305,7 +304,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         }
         catch (Exception e)
         {
-            logger.error("flush next key error.", e);
+            LOGGER.error("flush next key error.", e);
         }
 
         return (next << 12) + region;
@@ -347,7 +346,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         }
         catch (Exception e)
         {
-            logger.error(String.format("table %d find error", tableId), e);
+            LOGGER.error(String.format("table %d find error", tableId), e);
             throw new RuntimeException(String.format("table %d find error", tableId));
         }
     }
@@ -376,11 +375,11 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
     {
         try
         {
-            logger.info("db log begin...");
+            LOGGER.info("db log begin...");
 
             dbLogger.log(name2FileTables, sysTable);
 
-            logger.info("db flush table begin...");
+            LOGGER.info("db flush table begin...");
 
             for (HashFile table : id2tables.values())
             {
@@ -392,11 +391,11 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
                 dbLogger.commitAllLogs();
             }
 
-            logger.info("db flush end");
+            LOGGER.info("db flush end");
         }
         catch (Throwable e)
         {
-            logger.fatal("fatal error on db flush", e);
+            LOGGER.fatal("fatal error on db flush", e);
             System.exit(3);
         }
     }
@@ -407,7 +406,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         {
             if (dbLogger.checkNeedBackup(needFullBak))
             {
-                logger.info("db backup log begin...");
+                LOGGER.info("db backup log begin...");
 
                 for (HashFile table : id2tables.values())
                 {
@@ -416,7 +415,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
 
                 dbLogger.doBackup();
 
-                logger.info("db backup log end");
+                LOGGER.info("db backup log end");
             }
 
             if (needFullBak)
@@ -432,13 +431,13 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         }
         catch (Exception e)
         {
-            logger.error("db back up error", e);
+            LOGGER.error("db back up error", e);
         }
     }
 
     private void initTables(Conf conf) throws Exception
     {
-        logger.info("init tables...");
+        LOGGER.info("init tables...");
 
         File file = new File(conf.getMetaFile());
         final org.w3c.dom.Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file);
@@ -538,7 +537,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         }
         Runnable task = new FullBakTask(fullBakMonthDay, fullBakWeekDay);
         bakExecutor.scheduleAtFixedRate(task, delay, TimeUnit.DAYS.toMillis(1), TimeUnit.MILLISECONDS);
-        logger.info("bak hour is " + hour);
+        LOGGER.info("bak hour is " + hour);
     }
 
     private boolean doTransform(Meta oldMeta, Meta newMeta, File dstDir) throws Exception
@@ -556,18 +555,18 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
 
             if (!oldTableMeta.compatible(newTableMeta))
             {
-                logger.error("table " + entry.getKey() + " not compatible!");
+                LOGGER.error("table " + entry.getKey() + " not compatible!");
                 return false;
             }
 
-            logger.info("transform table:" + entry.getKey());
+            LOGGER.info("transform table:" + entry.getKey());
             HashFile dstFile = new HashFile(new File(dstDir, entry.getKey() + ".odata").getAbsolutePath(), PageFile.DEFAULT_CACHE_SIZE, true);
             oldTableMeta.transformTo(entry.getValue(), dstFile, newTableMeta);
         }
 
         for (Map.Entry<String, HashFile> entry : tablesToCopy.entrySet())
         {
-            logger.info("copy table:" + entry.getKey());
+            LOGGER.info("copy table:" + entry.getKey());
             if (!Utils.copyFile(new File(entry.getValue().getPageFile().getPath()), dstDir, entry.getKey() + ".odata", false))
             {
                 throw new RuntimeException("copy " + entry.getKey() + " faild");
@@ -581,7 +580,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
     {
         try
         {
-            logger.info("full bak begin...");
+            LOGGER.info("full bak begin...");
 
             File dataDirFile = new File(bakDataDir,
                     String.format("data_%d_%s", this.dbLogger.getLastLogId(), new SimpleDateFormat("yyyyMMddHHmmss").format(new Date())));
@@ -608,12 +607,12 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
                 throw new RuntimeException("copy _meta_ failed");
             }
 
-            logger.info("full bak end");
+            LOGGER.info("full bak end");
             return true;
         }
         catch (Exception e)
         {
-            logger.error("do full bak error", e);
+            LOGGER.error("do full bak error", e);
         }
 
         return false;

@@ -15,8 +15,7 @@ import java.util.Set;
  */
 public class Transaction
 {
-    @SuppressWarnings("checkstyle:ConstantName")
-    private static final Logger logger = Logger.getLogger("ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     private static final ThreadLocal<Transaction> THREAD_LOCAL_TRANSACTION = ThreadLocal.withInitial(Transaction::new);
 
     /**
@@ -137,7 +136,7 @@ public class Transaction
         catch (Throwable throwable)
         {
             // TODO： 所有的日志，全都换成log4j的日志行式
-            logger.error("transaction rollback error", throwable);
+            LOGGER.error("transaction rollback error", throwable);
             Runtime.getRuntime().halt(1000);
         }
     }
@@ -195,7 +194,7 @@ public class Transaction
         }
         catch (Throwable e)
         {
-            logger.error("transacton finish error", e);
+            LOGGER.error("transacton finish error", e);
         }
         finally
         {

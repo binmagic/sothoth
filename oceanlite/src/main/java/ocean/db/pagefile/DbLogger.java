@@ -20,8 +20,7 @@ import java.util.Map;
 
 public final class DbLogger
 {
-    @SuppressWarnings("checkstyle:ConstantName")
-    private static final Logger logger = Logger.getLogger("ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     public static final String LOG_FILE_NAME = "ocean.olog";
 
     private static final int ST_NORMAL = 0;
@@ -182,12 +181,12 @@ public final class DbLogger
                 }
                 else
                 {
-                    logger.error("delete log file failed.");
+                    LOGGER.error("delete log file failed.");
                 }
             }
             catch (Exception e)
             {
-                logger.error("merge log file failed.", e);
+                LOGGER.error("merge log file failed.", e);
             }
         }
         else
@@ -198,7 +197,7 @@ public final class DbLogger
             }
             else
             {
-                logger.error("rename log file failed");
+                LOGGER.error("rename log file failed");
             }
         }
 
@@ -237,7 +236,7 @@ public final class DbLogger
     {
         try
         {
-            logger.info(String.format("clean old logs before %d begin ...", maxLogId));
+            LOGGER.info(String.format("clean old logs before %d begin ...", maxLogId));
 
             File[] files = new File(dir).listFiles();
             for (File file : files)
@@ -256,17 +255,17 @@ public final class DbLogger
                 {
                     if (!file.delete())
                     {
-                        logger.warn(String.format("delete log file %s failed", file.getPath()));
+                        LOGGER.warn(String.format("delete log file %s failed", file.getPath()));
                     }
                 }
             }
 
-            logger.info(String.format("clean old logs before %d end", maxLogId));
+            LOGGER.info(String.format("clean old logs before %d end", maxLogId));
 
         }
         catch (Exception e)
         {
-            logger.error(String.format("clean old logs before %d error", maxLogId), e);
+            LOGGER.error(String.format("clean old logs before %d error", maxLogId), e);
         }
     }
 
@@ -497,7 +496,7 @@ public final class DbLogger
                     long pos = reader.position();
                     redoLogFrame(redoTableFiles, reader, frameStart, tableFilePathGetter);
                     reader.position(pos);
-                    logger.info(String.format("log %d redo success", logId));
+                    LOGGER.info(String.format("log %d redo success", logId));
                 }
             }
             catch (IOException e)
@@ -511,7 +510,7 @@ public final class DbLogger
         {
             fileChannel.truncate(frameStart);
             fileChannel.force(true);
-            logger.info("the last log rollback success");
+            LOGGER.info("the last log rollback success");
         }
 
         if (redoTableFiles.size() > 0)

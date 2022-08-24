@@ -24,8 +24,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public final class Ocean
 {
-    @SuppressWarnings("checkstyle:ConstantName")
-    private static final Logger logger = Logger.getLogger("ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     public static final Ocean INSTANCE = new Ocean();
 
     private Conf conf;
@@ -110,7 +109,7 @@ public final class Ocean
             }
             catch (Throwable e)
             {
-                logger.fatal("flush error", e);
+                LOGGER.fatal("flush error", e);
             }
         }, flushPeriod, flushPeriod, TimeUnit.SECONDS);
 
@@ -122,20 +121,20 @@ public final class Ocean
 
     public void stop() throws Exception
     {
-        logger.info("ocean stop begin");
-        logger.info("start to shutdown procedure executor");
+        LOGGER.info("ocean stop begin");
+        LOGGER.info("start to shutdown procedure executor");
         serializedExecutor.shutdown();
         scheduleExecutor.shutdown();
 
-        logger.info("start to shutdown flush executor");
+        LOGGER.info("start to shutdown flush executor");
         flushExecutor.execute(() -> flush(true));
 
         flushExecutor.shutdown();
         while (!flushExecutor.awaitTermination(1, TimeUnit.SECONDS))
         {
-            logger.info("waiting ocean flush executor shutdown ...");
+            LOGGER.info("waiting ocean flush executor shutdown ...");
         }
-        logger.info("shutdown flush executor success");
+        LOGGER.info("shutdown flush executor success");
 
         OceanDb.getIns().shutdown();
     }
@@ -220,7 +219,7 @@ public final class Ocean
 
     private void flush(boolean stop)
     {
-        logger.info(String.format("ocean snapshot begin"));
+        LOGGER.info(String.format("ocean snapshot begin"));
         Lock lock = flushLock.writeLock();
         try
         {
@@ -250,14 +249,14 @@ public final class Ocean
                 }
 
                 sb.append('}');
-                logger.warn(sb.toString());
+                LOGGER.warn(sb.toString());
 
                 Thread.sleep(1000L);
             }
         }
         catch (InterruptedException e)
         {
-            logger.error(String.format("ocean flush try lock Interrupted!"));
+            LOGGER.error(String.format("ocean flush try lock Interrupted!"));
             return;
         }
 
@@ -273,11 +272,11 @@ public final class Ocean
 
         if (changedTables.isEmpty())
         {
-            logger.info(String.format("ocean snapshot end, no change"));
+            LOGGER.info(String.format("ocean snapshot end, no change"));
             return;
         }
 
-        logger.info(String.format("ocean flush begin, changed table num:" + changedTables.size()));
+        LOGGER.info(String.format("ocean flush begin, changed table num:" + changedTables.size()));
 
         for (FileTable<?, ?> fileTable : changedTables)
         {
@@ -287,7 +286,7 @@ public final class Ocean
             }
             catch (Exception e)
             {
-                logger.error(String.format("table %d flush error", fileTable.getId()), e);
+                LOGGER.error(String.format("table %d flush error", fileTable.getId()), e);
             }
 
             fileTable.clearFlush();
@@ -295,12 +294,12 @@ public final class Ocean
 
         OceanDb.getIns().flush(stop);
 
-        logger.info(String.format("ocean flush end"));
+        LOGGER.info(String.format("ocean flush end"));
     }
 
     private void cleanupLocks()
     {
-        logger.info(String.format("ocean cleanup locks begin"));
+        LOGGER.info(String.format("ocean cleanup locks begin"));
         Lock lock = flushLock.writeLock();
         lock.lock();
         try
@@ -311,7 +310,7 @@ public final class Ocean
         {
             lock.unlock();
         }
-        logger.info(String.format("ocean cleanup locks end"));
+        LOGGER.info(String.format("ocean cleanup locks end"));
     }
 
     public String dumpProcedureRunInfo()

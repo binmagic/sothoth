@@ -14,8 +14,7 @@ import java.util.Objects;
 
 public final class Meta
 {
-    @SuppressWarnings("checkstyle:ConstantName")
-    private static final Logger logger = Logger.getLogger("ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     Map<String, Bean> beans = new HashMap<>();
     Map<String, MetaTable> tables = new HashMap<>();
 
@@ -41,7 +40,7 @@ public final class Meta
         {
             if (!newMeta.tables.containsKey(table.getTableName()))
             {
-                logger.info("delete table: " + table.getTableName());
+                LOGGER.info("delete table: " + table.getTableName());
             }
         }
 
@@ -50,13 +49,13 @@ public final class Meta
             MetaTable old = tables.get(table.getTableName());
             if (old == null)
             {
-                logger.info("add table: " + table.getTableName());
+                LOGGER.info("add table: " + table.getTableName());
                 continue;
             }
 
             if (!old.equals(table))
             {
-                logger.info("table: " + old.getTableName() + " need transform");
+                LOGGER.info("table: " + old.getTableName() + " need transform");
                 result = true;
             }
         }
@@ -78,7 +77,7 @@ public final class Meta
             if (!old.compatible(table))
             {
                 result = false;
-                logger.error("table: " + old.getTableName() + " can not transform automaticlly");
+                LOGGER.error("table: " + old.getTableName() + " can not transform automaticlly");
             }
         }
 

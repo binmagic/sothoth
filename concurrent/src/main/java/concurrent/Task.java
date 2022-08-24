@@ -4,8 +4,7 @@ import org.apache.log4j.Logger;
 
 public abstract class Task implements Runnable
 {
-    @SuppressWarnings("checkstyle:ConstantName")
-    private static final Logger logger = Logger.getLogger("ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
 
     public final String key;
     private TaskQueue taskQueue;
@@ -36,7 +35,7 @@ public abstract class Task implements Runnable
         }
         catch (Throwable e)
         {
-            logger.error(e.getMessage(), e);
+            LOGGER.error(e.getMessage(), e);
         }
         finally
         {

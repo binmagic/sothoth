@@ -16,7 +16,7 @@ public class Bean implements Variable
     private Meta meta;
     private String typeName;
     private String name;
-    private Map<String, Variable> fields = new LinkedHashMap<String, Variable>();
+    private Map<String, Variable> fields = new LinkedHashMap<>();
 
     Bean()
     {

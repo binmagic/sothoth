@@ -17,8 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public abstract class FileTable<K, V> extends Table<K, V>
 {
-    @SuppressWarnings("checkstyle:ConstantName")
-    private static final Logger logger = Logger.getLogger("ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     private final Cache<K, Record<K, V>> cached;
     private final AtomicLong nextKey = new AtomicLong();
 
@@ -65,7 +64,7 @@ public abstract class FileTable<K, V> extends Table<K, V>
         }
         catch (Exception e)
         {
-            logger.error("", e);
+            LOGGER.error("", e);
             throw new RuntimeException("init next key error:tableId=" + id);
         }
     }
@@ -234,13 +233,13 @@ public abstract class FileTable<K, V> extends Table<K, V>
             try
             {
                 CacheStats stats = cached.stats();
-                logger.info(String.format("[Cache],table=%s,size=%s,total=%s,hit=%s,hitRate=%s,miss=%s,missRate=%s,loadAvg=%s,eviction=%s", this.name,
+                LOGGER.info(String.format("[Cache],table=%s,size=%s,total=%s,hit=%s,hitRate=%s,miss=%s,missRate=%s,loadAvg=%s,eviction=%s", this.name,
                         cached.size(), stats.requestCount(), stats.hitCount(), stats.hitRate(), stats.missCount(), stats.missRate(), stats.averageLoadPenalty(),
                         stats.evictionCount()));
             }
             catch (Exception e)
             {
-                logger.error("log cache stats failed, table name " + name);
+                LOGGER.error("log cache stats failed, table name " + name);
                 e.printStackTrace();
             }
         }

@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 // TODO： 这块考虑必要性，可以看看应用层
-public class TableManager
+public final class TableManager
 {
     private static final TableManager INSTANCE = new TableManager();
 
