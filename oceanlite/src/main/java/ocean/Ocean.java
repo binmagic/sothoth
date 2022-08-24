@@ -1,8 +1,7 @@
 package ocean;
 
 import common.Conf;
-import concurrent.AsyncActuator;
-import concurrent.CommonScheduleExecutor;
+import concurrent.DefaultThreadFactory;
 import concurrent.ScheduleExecutor;
 import concurrent.SerializedRunnableExecutor;
 import ocean.db.OceanDb;
@@ -82,42 +81,21 @@ public final class Ocean
         }
         TableManager.getInstance().setId(id);
 
-        ocean.db.OceanDb.getIns().init(conf);
-        if (ocean.db.OceanDb.getIns().checkNeedTransform())
+        OceanDb.getIns().init(conf);
+        if (OceanDb.getIns().checkNeedTransform())
         {
             System.exit(200);
         }
 
         String tablesClassName = conf.getTablesClassName();
-        if (tablesClassName == null || tablesClassName.equals(""))
+        if (tablesClassName == null || tablesClassName.isEmpty())
         {
             tablesClassName = "ocean.table.Tables";
         }
         Class.forName(tablesClassName).newInstance();
 
-        int threadNum = conf.getThreadNum();
-        AsyncActuator asyncActuator = new AsyncActuator();
-        asyncActuator.startQueueHandler(threadNum);
-        this.serializedExecutor = asyncActuator;
-        CommonScheduleExecutor commonScheduleExecutor = new CommonScheduleExecutor();
-        commonScheduleExecutor.init(Math.max(3, threadNum / 10), "Ocean-Schedule-");
-        this.scheduleExecutor = commonScheduleExecutor;
-
         flushPeriod = conf.getFlushPeriod();
-        flushExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(null, r, "ocean-flush-thread");
-            if (t.isDaemon())
-            {
-                t.setDaemon(false);
-            }
-            if (t.getPriority() != Thread.NORM_PRIORITY)
-            {
-                t.setPriority(Thread.NORM_PRIORITY);
-            }
-            t.setUncaughtExceptionHandler((thread, e) -> logger.error(e.getMessage(), e));
-            return t;
-        });
-
+        flushExecutor = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("ocean-flush-thread"));
         flushLock = new ReentrantReadWriteLock();
     }
 
@@ -167,9 +145,19 @@ public final class Ocean
         return serializedExecutor;
     }
 
+    public void setSerializedExecutor(SerializedRunnableExecutor serializedExecutor)
+    {
+        this.serializedExecutor = serializedExecutor;
+    }
+
     public ScheduleExecutor getScheduleExecutor()
     {
         return scheduleExecutor;
+    }
+
+    public void setScheduleExecutor(ScheduleExecutor scheduleExecutor)
+    {
+        this.scheduleExecutor = scheduleExecutor;
     }
 
     public Lock getFlushReadLock()

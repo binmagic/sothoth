@@ -9,10 +9,9 @@ import java.util.concurrent.TimeUnit;
 /**
  * 使用自定义线程池进行网络消息转发。
  */
-class AsyncTaskService implements RunnableExecutor
+public class DefaultRunnableExecutor implements RunnableExecutor
 {
-    @SuppressWarnings("checkstyle:ConstantName")
-    private static final Logger logger = Logger.getLogger("ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
 
     private ExecutorService taskExecutor;
 
@@ -33,7 +32,7 @@ class AsyncTaskService implements RunnableExecutor
         taskExecutor.shutdown();
         if (taskExecutor.awaitTermination(1, TimeUnit.SECONDS))
         {
-            logger.info("shutdown procedure executor success");
+            LOGGER.info("shutdown procedure executor success");
         }
     }
 }

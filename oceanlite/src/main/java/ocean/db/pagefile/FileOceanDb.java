@@ -78,7 +78,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
             throw new RuntimeException("wrong data bak dir:" + bakDir);
         }
         this.bakExecutor = Executors.newSingleThreadScheduledExecutor();
-        this.logger.info("init db logger");
+        logger.info("init db logger");
         this.dbLogger = new DbLogger(conf, this);
         this.dbLogger.init();
         this.sysTable = new SysTable(conf);
@@ -87,7 +87,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         id2tables.put(0, this.sysTable.getHashFile());
         name2FileTables.put(this.sysTable.getName(), this.sysTable.getHashFile());
         initTables(conf);
-        this.logger.info(String.format("oceandb %d init success", region));
+        logger.info(String.format("oceandb %d init success", region));
     }
 
     public boolean checkNeedTransform() throws Exception

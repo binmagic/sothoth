@@ -1,7 +1,5 @@
 package concurrent;
 
-import org.apache.log4j.Logger;
-
 import java.util.stream.Stream;
 
 /**
@@ -11,10 +9,6 @@ import java.util.stream.Stream;
  */
 public class AsyncActuator implements SerializedRunnableExecutor
 {
-    @SuppressWarnings("checkstyle:ConstantName")
-    private static final Logger logger = Logger.getLogger("ocean");
-    @SuppressWarnings("checkstyle:ConstantName")
-    public static final AsyncActuator instance = new AsyncActuator();
     private RunnableExecutor taskExecutor;
     private TaskQueue[] taskQueues;
     /**
@@ -22,25 +16,11 @@ public class AsyncActuator implements SerializedRunnableExecutor
      */
     private TaskQueue[] slowTaskQueues;
 
-    public static AsyncActuator getInstance()
+    public void init(int taskQueueNum, int slowTaskQueueNum, RunnableExecutor executor)
     {
-        return instance;
-    }
-
-    @SuppressWarnings("checkstyle:HiddenField")
-    public void startQueueHandler(int num)
-    {
-        AsyncTaskService taskExecutor = new AsyncTaskService();
-        taskExecutor.init(num, "Ocean-Task-");
-        this.taskExecutor = taskExecutor;
-
-        taskQueues = Stream.generate(this::createTaskQueue).limit(100).toArray(TaskQueue[]::new);
-        int slowQueueNum = num - 2;
-        if (slowQueueNum <= 0)
-        {
-            slowQueueNum = 1;
-        }
-        slowTaskQueues = Stream.generate(this::createTaskQueue).limit(slowQueueNum).toArray(TaskQueue[]::new);
+        this.taskExecutor = executor;
+        taskQueues = Stream.generate(this::createTaskQueue).limit(taskQueueNum).toArray(TaskQueue[]::new);
+        slowTaskQueues = Stream.generate(this::createTaskQueue).limit(slowTaskQueueNum).toArray(TaskQueue[]::new);
     }
 
     private TaskQueue createTaskQueue()
