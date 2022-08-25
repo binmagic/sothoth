@@ -2,11 +2,17 @@ package sothoth.ocean;
 
 public class ProcedureStat
 {
+    private String name;
     public long runningCount;
     public long totalRunNum;
     public long totalRunTime;
     public long lastRunTime;
     public long maxRunTime;
+
+    public ProcedureStat(String name)
+    {
+        this.name = name;
+    }
 
     public void onRunBegin()
     {
@@ -32,6 +38,11 @@ public class ProcedureStat
         }
     }
 
+    boolean isProcedureRunning()
+    {
+        return runningCount > 0;
+    }
+
     public long getRunningCount()
     {
         return runningCount;
@@ -55,7 +66,7 @@ public class ProcedureStat
     @Override
     public String toString()
     {
-        return "[runningCount=" + runningCount + ",totalRunNum=" + totalRunNum + ",averageRunTime=" + (totalRunNum == 0 ? 0 : totalRunTime / totalRunNum)
-                       + ",maxRunTime=" + maxRunTime + ",lastRunTime=" + lastRunTime + "]";
+        return name + ":[runningCount=" + runningCount + ",totalRunNum=" + totalRunNum + ",averageRunTime=" + (totalRunNum == 0 ? 0 : totalRunTime / totalRunNum)
+                   + ",maxRunTime=" + maxRunTime + ",lastRunTime=" + lastRunTime + "]";
     }
 }

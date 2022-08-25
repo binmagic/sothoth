@@ -21,6 +21,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.stream.Collectors;
 
 public final class Ocean
 {
@@ -47,6 +48,9 @@ public final class Ocean
      * flush任务的执行时间间隔，单位是秒
      */
     private int flushPeriod = 60;
+    /**
+     * 统计当前正在执行的Procedure数量
+     */
     private final AtomicLong runningProcedureCount = new AtomicLong(0L);
     private final ConcurrentHashMap<Class<? extends Procedure>, ProcedureStat> procedureStats = new ConcurrentHashMap<>(128);
 
@@ -108,24 +112,16 @@ public final class Ocean
         flushLock = new ReentrantReadWriteLock();
     }
 
-    public void start() throws Exception
+    public void start()
     {
-        OceanDb.getIns().start();
-
-        flushExecutor.scheduleAtFixedRate(() -> {
-            try
-            {
-                flush(false);
-            }
-            catch (Throwable e)
-            {
-                LOGGER.error("flush error", e);
-            }
-        }, flushPeriod, flushPeriod, TimeUnit.SECONDS);
-
-        int initialDelay = flushPeriod / 2 + flushPeriod;
-        flushExecutor.scheduleAtFixedRate(OceanDb.getIns()::checkAndBackup, initialDelay, flushPeriod, TimeUnit.SECONDS);
-
+        OceanDb oceanDb = OceanDb.getIns();
+        flushExecutor.scheduleAtFixedRate(this::flush, flushPeriod, flushPeriod, TimeUnit.SECONDS);
+        // 备份
+        if (oceanDb.isSupportBackup())
+        {
+            int initialDelay = flushPeriod / 2 + flushPeriod;
+            flushExecutor.scheduleAtFixedRate(oceanDb::checkAndBackup, initialDelay, flushPeriod, TimeUnit.SECONDS);
+        }
         flushExecutor.scheduleAtFixedRate(this::cleanupLocks, 10, 10, TimeUnit.MINUTES);
     }
 
@@ -195,18 +191,7 @@ public final class Ocean
     public void onProcedureRunBegin(Procedure p)
     {
         runningProcedureCount.incrementAndGet();
-
-        ProcedureStat stat = procedureStats.get(p.getClass());
-        if (stat == null)
-        {
-            stat = new ProcedureStat();
-            ProcedureStat oldStat = procedureStats.putIfAbsent(p.getClass(), stat);
-            if (oldStat != null)
-            {
-                stat = oldStat;
-            }
-        }
-
+        ProcedureStat stat = procedureStats.computeIfAbsent(p.getClass(), k -> new ProcedureStat(k.getName()));
         stat.onRunBegin();
     }
 
@@ -228,7 +213,19 @@ public final class Ocean
 
     public void startFlush()
     {
-        flushExecutor.execute(() -> flush(false));
+        flushExecutor.execute(this::flush);
+    }
+
+    private void flush()
+    {
+        try
+        {
+            flush(false);
+        }
+        catch (Exception e)
+        {
+            LOGGER.error("flush error", e);
+        }
     }
 
     private void flush(boolean stop)
@@ -240,6 +237,7 @@ public final class Ocean
         {
             while (!lock.tryLock(1000L, TimeUnit.MILLISECONDS))
             {
+                // 没有获得写锁，打行日志，等1秒，然后再次尝试获取锁
                 onWriteLockFetchFailure();
                 Thread.sleep(1000L);
             }
@@ -288,31 +286,10 @@ public final class Ocean
      */
     private void onWriteLockFetchFailure()
     {
-        StringBuilder sb = new StringBuilder();
-        sb.append(
-            String.format("ocean flush try lock timeout, next procedure id is %d, %d running procedure are ", Procedure.NEXT_ID.get(), runningProcedureCount.get()));
-        sb.append('{');
-        boolean first = true;
-        for (Map.Entry<Class<? extends Procedure>, ProcedureStat> entry : procedureStats.entrySet())
-        {
-            if (entry.getValue().getRunningCount() <= 0)
-            {
-                continue;
-            }
-
-            if (!first)
-            {
-                sb.append(',');
-            }
-
-            first = false;
-            sb.append(entry.getKey().getName());
-            sb.append(':');
-            sb.append(entry.getValue());
-        }
-
-        sb.append('}');
-        LOGGER.warn(sb.toString());
+        String head =
+            String.format("ocean flush try lock timeout, next procedure id is %d, %d running procedure are ", Procedure.NEXT_ID.get(), runningProcedureCount.get());
+        String content = head + '{' + dumpRunningProcedureInfo() + '}';
+        LOGGER.warn(content);
     }
 
     private void cleanupLocks()
@@ -333,47 +310,12 @@ public final class Ocean
 
     public String dumpProcedureRunInfo()
     {
-        StringBuilder sb = new StringBuilder();
-        boolean first = true;
-        for (Map.Entry<Class<? extends Procedure>, ProcedureStat> entry : procedureStats.entrySet())
-        {
-            if (!first)
-            {
-                sb.append(',');
-            }
-
-            first = false;
-            sb.append(entry.getKey().getName());
-            sb.append(':');
-            sb.append(entry.getValue());
-        }
-
-        return sb.toString();
+        return procedureStats.values().stream().map(ProcedureStat::toString).collect(Collectors.joining(","));
     }
 
     public String dumpRunningProcedureInfo()
     {
-        StringBuilder sb = new StringBuilder();
-        boolean first = true;
-        for (Map.Entry<Class<? extends Procedure>, ProcedureStat> entry : procedureStats.entrySet())
-        {
-            if (entry.getValue().runningCount <= 0)
-            {
-                continue;
-            }
-
-            if (!first)
-            {
-                sb.append(',');
-            }
-
-            first = false;
-            sb.append(entry.getKey().getName());
-            sb.append(':');
-            sb.append(entry.getValue());
-        }
-
-        return sb.toString();
+        return procedureStats.values().stream().filter(ProcedureStat::isProcedureRunning).map(ProcedureStat::toString).collect(Collectors.joining(","));
     }
 
     public String dumpFileTableCacheSize()

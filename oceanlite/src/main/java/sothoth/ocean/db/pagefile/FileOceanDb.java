@@ -232,15 +232,15 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
 
     public void shutdown() throws Exception
     {
-        this.LOGGER.info("oceandb start shutdown");
+        LOGGER.info("oceandb start shutdown");
 
         bakExecutor.shutdown();
         while (!bakExecutor.awaitTermination(1, TimeUnit.SECONDS))
         {
-            this.LOGGER.info("waiting oceandb shutdown ...");
+            LOGGER.info("waiting oceandb shutdown ...");
         }
 
-        this.LOGGER.info("oceandb shutdown success");
+        LOGGER.info("oceandb shutdown success");
     }
 
     public int getRegion()
@@ -399,6 +399,12 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
             LOGGER.error("fatal error on db flush", e);
             System.exit(3);
         }
+    }
+
+    @Override
+    public boolean isSupportBackup()
+    {
+        return true;
     }
 
     public void checkAndBackup()

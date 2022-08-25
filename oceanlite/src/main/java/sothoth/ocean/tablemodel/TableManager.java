@@ -1,9 +1,9 @@
 package sothoth.ocean.tablemodel;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 // TODO： 这块考虑必要性，可以看看应用层
 public final class TableManager
@@ -44,43 +44,12 @@ public final class TableManager
 
     public List<FileTable<?, ?>> getChangedTables()
     {
-        List<FileTable<?, ?>> changedTables = new ArrayList<>();
-        for (Table<?, ?> table : tables.values())
-        {
-            if (table instanceof FileTable<?, ?>)
-            {
-                FileTable<?, ?> fileTable = (FileTable<?, ?>)table;
-                if (fileTable.snapshot())
-                {
-                    changedTables.add(fileTable);
-                }
-            }
-        }
-        return changedTables;
+        return tables.values().stream().filter(t -> t instanceof FileTable).map(t -> (FileTable<?, ?>)t).filter(FileTable::snapshot).collect(Collectors.toList());
     }
 
     public String dumpFileTableCacheSize()
     {
-        StringBuilder sb = new StringBuilder();
-        boolean first = true;
-        for (Table<?, ?> table : tables.values())
-        {
-            if (!(table instanceof FileTable<?, ?>))
-            {
-                continue;
-            }
-
-            if (!first)
-            {
-                sb.append(',');
-            }
-
-            first = false;
-            sb.append(table.getName());
-            sb.append(':');
-            sb.append(((FileTable<?, ?>)table).getCacheSize());
-        }
-
-        return sb.toString();
+        return tables.values().stream().filter(t -> t instanceof FileTable).map(t -> (FileTable<?, ?>)t).map(t -> t.getName() + ":" + t.getCacheSize())
+                   .collect(Collectors.joining(","));
     }
 }
