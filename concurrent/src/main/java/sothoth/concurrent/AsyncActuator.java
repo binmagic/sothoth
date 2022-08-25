@@ -1,4 +1,4 @@
-package concurrent;
+package sothoth.concurrent;
 
 import org.apache.log4j.Logger;
 
@@ -13,7 +13,7 @@ import java.util.stream.Stream;
  */
 public class AsyncActuator implements SerializedRunnableExecutor
 {
-    private static final Logger LOGGER = Logger.getLogger("concurrent");
+    private static final Logger LOGGER = Logger.getLogger("sothoth/concurrent");
     private ExecutorService taskExecutor;
     private TaskQueue[] taskQueues;
     /**

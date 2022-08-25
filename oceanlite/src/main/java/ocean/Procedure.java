@@ -1,6 +1,6 @@
 package ocean;
 
-import concurrent.Task;
+import sothoth.concurrent.Task;
 import ocean.transaction.LockOrderException;
 import ocean.transaction.Transaction;
 import org.apache.log4j.Logger;

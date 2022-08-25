@@ -1,4 +1,4 @@
-package common;
+package sothoth.concurrent;
 
 import java.io.Serializable;
 import java.util.AbstractSet;

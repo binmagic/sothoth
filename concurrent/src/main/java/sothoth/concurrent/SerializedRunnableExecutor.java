@@ -1,4 +1,4 @@
-package concurrent;
+package sothoth.concurrent;
 
 /**
  * 其主要特点是确保相同serializedKey的runnable不会并发执行

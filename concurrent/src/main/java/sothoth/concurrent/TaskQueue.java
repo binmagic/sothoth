@@ -1,4 +1,4 @@
-package concurrent;
+package sothoth.concurrent;
 
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;

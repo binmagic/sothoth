@@ -1,10 +1,10 @@
-package concurrent;
+package sothoth.concurrent;
 
 import org.apache.log4j.Logger;
 
 public abstract class Task implements Runnable
 {
-    private static final Logger LOGGER = Logger.getLogger("concurrent");
+    private static final Logger LOGGER = Logger.getLogger("sothoth/concurrent");
 
     public final String key;
     private TaskQueue taskQueue;
