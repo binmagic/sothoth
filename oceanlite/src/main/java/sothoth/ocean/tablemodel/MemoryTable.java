@@ -1,6 +1,6 @@
 package sothoth.ocean.tablemodel;
 
-import sothoth.common.Octets;
+import meta.common.io.Octets;
 import sothoth.ocean.base.Utils;
 
 import java.util.concurrent.ConcurrentHashMap;

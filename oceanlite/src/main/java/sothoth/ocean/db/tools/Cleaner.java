@@ -1,11 +1,11 @@
 package sothoth.ocean.db.tools;
 
+import meta.common.io.Octets;
+import sothoth.ocean.db.pagefile.HashFile;
+
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
-
-import sothoth.common.Octets;
-import sothoth.ocean.db.pagefile.HashFile;
 
 public final class Cleaner
 {

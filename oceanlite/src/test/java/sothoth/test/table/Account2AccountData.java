@@ -2,7 +2,7 @@
 
 package sothoth.test.table;
 
-import sothoth.common.Octets;
+import meta.common.io.Octets;
 import sothoth.ocean.tablemodel.FileTable;
 import sothoth.ocean.tablemodel.Table;
 import sothoth.test.bean.AccountData;

@@ -1,6 +1,6 @@
 package sothoth.ocean;
 
-import sothoth.common.Octets;
+import meta.common.io.Octets;
 
 public interface TimerCallBack
 {

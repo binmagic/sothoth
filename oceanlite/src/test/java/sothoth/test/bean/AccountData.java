@@ -2,6 +2,7 @@
 
 package sothoth.test.bean;
 
+import meta.common.io.Octets;
 import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
@@ -9,7 +10,6 @@ import sothoth.ocean.base.Log;
 import sothoth.ocean.base.change.BasicChange;
 import sothoth.ocean.transaction.Transaction;
 import sothoth.ocean.transaction.log.BasicLog;
-import sothoth.common.Octets;
 
 public final class AccountData extends Bean
 {

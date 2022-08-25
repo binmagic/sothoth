@@ -1,9 +1,9 @@
 package sothoth.ocean.db.meta;
 
+import meta.common.io.Octets;
+
 import java.util.ArrayList;
 import java.util.List;
-
-import sothoth.common.Octets;
 
 final class ListVariable extends AbstractVariable<List<Object>>
 {

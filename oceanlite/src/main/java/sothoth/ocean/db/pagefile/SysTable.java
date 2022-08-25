@@ -1,7 +1,7 @@
 package sothoth.ocean.db.pagefile;
 
+import meta.common.io.Octets;
 import sothoth.ocean.base.Conf;
-import sothoth.common.Octets;
 import sothoth.ocean.base.Utils;
 
 import java.io.File;

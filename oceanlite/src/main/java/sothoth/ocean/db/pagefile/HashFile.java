@@ -1,6 +1,6 @@
 package sothoth.ocean.db.pagefile;
 
-import sothoth.common.Octets;
+import meta.common.io.Octets;
 
 import java.io.File;
 import java.io.IOException;

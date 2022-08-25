@@ -1,7 +1,7 @@
 package sothoth.ocean.db.mongodb;
 
+import meta.common.io.Octets;
 import sothoth.ocean.base.Conf;
-import sothoth.common.Octets;
 import sothoth.ocean.db.OceanDb;
 
 public class MongodbOceanDb implements OceanDb

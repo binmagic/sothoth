@@ -1,9 +1,9 @@
 package sothoth.ocean.db.meta;
 
+import meta.common.io.Octets;
+
 import java.util.HashSet;
 import java.util.Set;
-
-import sothoth.common.Octets;
 
 final class SetVariable extends AbstractVariable<Set<Object>>
 {

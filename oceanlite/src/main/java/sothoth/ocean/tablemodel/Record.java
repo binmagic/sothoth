@@ -1,15 +1,15 @@
 package sothoth.ocean.tablemodel;
 
-import java.util.HashMap;
-import java.util.Map;
-
-import sothoth.common.Octets;
+import meta.common.io.Octets;
 import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
 import sothoth.ocean.base.LogNotify;
 import sothoth.ocean.transaction.Transaction;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 记录是一个实例化了的Bean？记录是Table的组成元素

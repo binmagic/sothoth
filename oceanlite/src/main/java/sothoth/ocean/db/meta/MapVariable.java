@@ -1,10 +1,10 @@
 package sothoth.ocean.db.meta;
 
+import meta.common.io.Octets;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-
-import sothoth.common.Octets;
 
 class MapVariable extends AbstractVariable<Map<Object, Object>>
 {

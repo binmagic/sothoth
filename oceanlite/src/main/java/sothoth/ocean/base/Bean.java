@@ -1,9 +1,9 @@
 package sothoth.ocean.base;
 
-import java.util.Map;
+import meta.common.io.Marshal;
+import meta.common.io.Octets;
 
-import sothoth.common.Marshal;
-import sothoth.common.Octets;
+import java.util.Map;
 
 public abstract class Bean implements Marshal
 {

@@ -1,9 +1,9 @@
 package sothoth.ocean.db.pagefile;
 
+import meta.common.io.Octets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sothoth.ocean.base.Conf;
-import sothoth.common.Octets;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.meta.Meta;

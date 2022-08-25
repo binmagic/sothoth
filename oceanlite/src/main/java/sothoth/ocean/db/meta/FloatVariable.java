@@ -1,6 +1,6 @@
 package sothoth.ocean.db.meta;
 
-import sothoth.common.Octets;
+import meta.common.io.Octets;
 
 final class FloatVariable extends AbstractVariable<Float>
 {

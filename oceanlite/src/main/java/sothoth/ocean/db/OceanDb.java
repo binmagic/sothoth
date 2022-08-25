@@ -1,7 +1,7 @@
 package sothoth.ocean.db;
 
+import meta.common.io.Octets;
 import sothoth.ocean.base.Conf;
-import sothoth.common.Octets;
 
 import java.io.IOException;
 
