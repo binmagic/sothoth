@@ -7,7 +7,7 @@
 	<groupId>ext.sothoth</groupId>
 	<artifactId>sothoth</artifactId>
 	<inceptionYear>2022</inceptionYear>
-	<version>1.0</version>
+	<version>${revision}</version>
 	<packaging>pom</packaging>
 	
 	<name>SOTHOTH ALL ${project.version}</name>
@@ -73,7 +73,7 @@
 		<sonar-maven-plugin.version>3.0.2</sonar-maven-plugin.version>
 		<maven-failsafe-plugin.version>2.19.1</maven-failsafe-plugin.version>
 		<maven-assembly-plugin.version>3.0.0</maven-assembly-plugin.version>
-		<maven-checkstyle-plugin.version>3.1.2</maven-checkstyle-plugin.version>
+		<maven-checkstyle-plugin.version>3.2.0</maven-checkstyle-plugin.version>
 		<maven-flatten-version>1.1.0</maven-flatten-version>
 		
 		<!-- dependency version related to plugin -->
@@ -81,11 +81,8 @@
 		<p3c-pmd.version>1.3.0</p3c-pmd.version>
 		
 		<!-- dependency version -->
-		<junit.version>4.13-beta-3</junit.version>
-		<log4j.version>1.2.17</log4j.version>
-		<snakeyaml.version>1.30</snakeyaml.version>
+		<meta.version>1.0.1</meta.version>
 		<concurrentlinkedhashmap-lru.version>1.4.2</concurrentlinkedhashmap-lru.version>
-		<guava.verson>31.1-jre</guava.verson>
 		<lombok.version>1.18.24</lombok.version>
 		<concurrent.version>0.0.1-SNAPSHOT</concurrent.version>
 	
@@ -94,71 +91,29 @@
 	<!-- Default dependencies in all subprojects -->
 	<dependencies>
 		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>log4j</groupId>
-			<artifactId>log4j</artifactId>
-			<scope>compile</scope>
+			<groupId>ext.meta</groupId>
+			<artifactId>meta-common</artifactId>
 		</dependency>
 	</dependencies>
 	
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
-				<groupId>junit</groupId>
-				<artifactId>junit</artifactId>
-				<version>${junit.version}</version>
-				<scope>test</scope>
+				<groupId>ext.meta</groupId>
+				<artifactId>meta-common</artifactId>
+				<version>${meta.version}</version>
 			</dependency>
-			<dependency>
-				<groupId>log4j</groupId>
-				<artifactId>log4j</artifactId>
-				<version>${log4j.version}</version>
-			</dependency>
-			
-			<dependency>
-				<groupId>org.yaml</groupId>
-				<artifactId>snakeyaml</artifactId>
-				<version>${snakeyaml.version}</version>
-			</dependency>
-			
 			<dependency>
 				<groupId>com.googlecode.concurrentlinkedhashmap</groupId>
 				<artifactId>concurrentlinkedhashmap-lru</artifactId>
 				<version>${concurrentlinkedhashmap-lru.version}</version>
 			</dependency>
-			
-			<!-- https://mvnrepository.com/artifact/com.google.guava/guava -->
-			<dependency>
-				<groupId>com.google.guava</groupId>
-				<artifactId>guava</artifactId>
-				<exclusions>
-					<exclusion>
-						<groupId>com.google.errorprone</groupId>
-						<artifactId>error_prone_annotations</artifactId>
-					</exclusion>
-					<exclusion>
-						<groupId>org.slf4j</groupId>
-						<artifactId>slf4j-api</artifactId>
-					</exclusion>
-					<exclusion>
-						<groupId>org.checkerframework</groupId>
-						<artifactId>checker-qual</artifactId>
-					</exclusion>
-				</exclusions>
-				<version>${guava.verson}</version>
-			</dependency>
-			
 			<dependency>
 				<groupId>org.projectlombok</groupId>
 				<artifactId>lombok</artifactId>
 				<version>${lombok.version}</version>
 				<scope>compile</scope>
 			</dependency>
-			
 			<dependency>
 				<groupId>ext.sothoth</groupId>
 				<artifactId>concurrent</artifactId>

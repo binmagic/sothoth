@@ -4,7 +4,7 @@ import org.apache.log4j.Logger;
 
 public abstract class Task implements Runnable
 {
-    private static final Logger LOGGER = Logger.getLogger("ocean");
+    private static final Logger LOGGER = Logger.getLogger("concurrent");
 
     public final String key;
     private TaskQueue taskQueue;

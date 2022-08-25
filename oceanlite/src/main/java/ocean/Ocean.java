@@ -1,9 +1,8 @@
 package ocean;
 
 import common.Conf;
-import concurrent.DefaultThreadFactory;
-import concurrent.ScheduleExecutor;
 import concurrent.SerializedRunnableExecutor;
+import meta.common.util.concurrent.NameThreadFactory;
 import ocean.db.OceanDb;
 import ocean.tablemodel.FileTable;
 import ocean.tablemodel.TableManager;
@@ -32,7 +31,7 @@ public final class Ocean
     private final Map<String, Integer> lockName2Order;
 
     private SerializedRunnableExecutor serializedExecutor;
-    private ScheduleExecutor scheduleExecutor;
+    private ScheduledExecutorService scheduleExecutor;
     /**
      * 单线程实现的定时任务线程池。 执行flush、backup和cleanupLocks三个定时任务。 使用单线程是为了避免上述任务并发执行吗？
      */
@@ -94,7 +93,7 @@ public final class Ocean
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
 
         flushPeriod = conf.getFlushPeriod();
-        flushExecutor = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("ocean-flush-thread"));
+        flushExecutor = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("ocean-flush-thread"));
         flushLock = new ReentrantReadWriteLock();
     }
 
@@ -125,6 +124,10 @@ public final class Ocean
         LOGGER.info("start to shutdown procedure executor");
         serializedExecutor.shutdown();
         scheduleExecutor.shutdown();
+        if (scheduleExecutor.awaitTermination(1, TimeUnit.SECONDS))
+        {
+            LOGGER.info("shutdown procedure executor success");
+        }
 
         LOGGER.info("start to shutdown flush executor");
         flushExecutor.execute(() -> flush(true));
@@ -149,12 +152,12 @@ public final class Ocean
         this.serializedExecutor = serializedExecutor;
     }
 
-    public ScheduleExecutor getScheduleExecutor()
+    public ScheduledExecutorService getScheduleExecutor()
     {
         return scheduleExecutor;
     }
 
-    public void setScheduleExecutor(ScheduleExecutor scheduleExecutor)
+    public void setScheduleExecutor(ScheduledExecutorService scheduleExecutor)
     {
         this.scheduleExecutor = scheduleExecutor;
     }

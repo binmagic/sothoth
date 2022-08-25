@@ -3,7 +3,7 @@ package concurrent;
 /**
  * 其主要特点是确保相同serializedKey的runnable不会并发执行
  */
-public interface SerializedRunnableExecutor extends Shutdown
+public interface SerializedRunnableExecutor
 {
     /**
      * 把需要异步执行的任务提交到队列里，相同queueKey的任务必须在同一个队列里排队，避免并发执行
@@ -30,4 +30,6 @@ public interface SerializedRunnableExecutor extends Shutdown
     {
         addQueueTask(queueKey, task);
     }
+
+    void shutdown() throws InterruptedException;
 }

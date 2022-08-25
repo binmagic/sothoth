@@ -1,5 +1,9 @@
 package concurrent;
 
+import org.apache.log4j.Logger;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 /**
@@ -9,14 +13,15 @@ import java.util.stream.Stream;
  */
 public class AsyncActuator implements SerializedRunnableExecutor
 {
-    private RunnableExecutor taskExecutor;
+    private static final Logger LOGGER = Logger.getLogger("concurrent");
+    private ExecutorService taskExecutor;
     private TaskQueue[] taskQueues;
     /**
      * 专门保存耗时操作的队列
      */
     private TaskQueue[] slowTaskQueues;
 
-    public void init(int taskQueueNum, int slowTaskQueueNum, RunnableExecutor executor)
+    public void init(int taskQueueNum, int slowTaskQueueNum, ExecutorService executor)
     {
         this.taskExecutor = executor;
         taskQueues = Stream.generate(this::createTaskQueue).limit(taskQueueNum).toArray(TaskQueue[]::new);
@@ -81,6 +86,10 @@ public class AsyncActuator implements SerializedRunnableExecutor
         if (taskExecutor != null)
         {
             taskExecutor.shutdown();
+            if (taskExecutor.awaitTermination(1, TimeUnit.SECONDS))
+            {
+                LOGGER.info("shutdown procedure executor success");
+            }
         }
     }
 

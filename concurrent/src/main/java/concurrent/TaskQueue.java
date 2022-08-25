@@ -1,17 +1,18 @@
 package concurrent;
 
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 class TaskQueue
 {
-    private RunnableExecutor taskExecutor;
+    private Executor executor;
     private ConcurrentLinkedQueue<Task> queue = new ConcurrentLinkedQueue<>();
     private AtomicBoolean isRunning = new AtomicBoolean(false);
 
-    TaskQueue(RunnableExecutor taskExecutor)
+    TaskQueue(Executor executor)
     {
-        this.taskExecutor = taskExecutor;
+        this.executor = executor;
     }
 
     /**
@@ -33,7 +34,7 @@ class TaskQueue
         Runnable next = this.queue.peek();
         if (next != null)
         {
-            taskExecutor.execute(next);
+            executor.execute(next);
         }
         else
         {
@@ -42,7 +43,7 @@ class TaskQueue
             next = this.queue.peek();
             if (next != null && this.isRunning.compareAndSet(false, true))
             {
-                taskExecutor.execute(next);
+                executor.execute(next);
             }
         }
         return next;
