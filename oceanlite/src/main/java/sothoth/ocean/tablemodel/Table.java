@@ -350,6 +350,8 @@ public abstract class Table<K, V> implements ITable
             switch (record.getState())
             {
                 case NO_CHANGE:
+                case CHANGE:
+                case REPLACE:
                     cache.addOld(key, record.removeValue());
                     record.setState(Record.State.REMOVE);
                     break;
@@ -357,12 +359,6 @@ public abstract class Table<K, V> implements ITable
                 case ADD:
                     record.setValue(null);
                     cache.remove(key);
-                    break;
-
-                case CHANGE:
-                case REPLACE:
-                    cache.addOld(key, record.removeValue());
-                    record.setState(Record.State.REMOVE);
                     break;
                 default:
                     break;
@@ -397,6 +393,8 @@ public abstract class Table<K, V> implements ITable
             switch (record.getState())
             {
                 case NO_CHANGE:
+                case CHANGE:
+                case REPLACE:
                     cache.addOld(key, record.removeValue());
                     record.setState(Record.State.REMOVE);
                     break;
@@ -404,12 +402,6 @@ public abstract class Table<K, V> implements ITable
                 case ADD:
                     record.setValue(null);
                     cache.remove(key);
-                    break;
-
-                case CHANGE:
-                case REPLACE:
-                    cache.addOld(key, record.removeValue());
-                    record.setState(Record.State.REMOVE);
                     break;
                 default:
                     break;

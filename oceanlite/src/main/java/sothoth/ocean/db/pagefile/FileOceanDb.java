@@ -48,11 +48,11 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
 
     public FileOceanDb()
     {
-        tableConfs = new HashMap<Integer, TableConf>();
-        id2tables = new HashMap<Integer, HashFile>();
-        id2fullTables = new HashMap<Integer, HashFile>();
-        id2fullTables2 = new HashMap<Integer, HashFile>();
-        name2FileTables = new HashMap<String, HashFile>();
+        tableConfs = new HashMap<>();
+        id2tables = new HashMap<>();
+        id2fullTables = new HashMap<>();
+        id2fullTables2 = new HashMap<>();
+        name2FileTables = new HashMap<>();
     }
 
     public void init(Conf conf) throws Exception
@@ -520,6 +520,9 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         return id2fullTables2.get(tableId);
     }
 
+    /**
+     * 启动一个定时任务，定时修改备份标记。不是执行备份操作，只是改变一个标记
+     */
     private void startFullBakTask(Conf conf)
     {
         final int fullBakMonthDay = conf.getFullBakMonthDay();
@@ -583,8 +586,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         {
             LOGGER.info("full bak begin...");
 
-            File dataDirFile = new File(bakDataDir,
-                    String.format("data_%d_%s", this.dbLogger.getLastLogId(), new SimpleDateFormat("yyyyMMddHHmmss").format(new Date())));
+            File dataDirFile = new File(bakDataDir, String.format("data_%d_%s", this.dbLogger.getLastLogId(), new SimpleDateFormat("yyyyMMddHHmmss").format(new Date())));
             if (dataDirFile.exists())
             {
                 throw new RuntimeException("data dir: " + dataDirFile.getCanonicalPath() + " exist already");

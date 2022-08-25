@@ -30,8 +30,13 @@ public final class Ocean
     private Conf conf;
     private int id;
     private final Map<String, Integer> lockName2Order;
-
+    /**
+     * 异步任务串行化执行器，由任务的queueKey决定是否需要串行
+     */
     private SerializedRunnableExecutor serializedExecutor;
+    /**
+     * 定时任务执行器，暂不支持任务串行执行，所有任务都并行执行。如果需要支持串行，后续可以升级
+     */
     private ScheduledExecutorService scheduleExecutor;
     /**
      * 单线程实现的定时任务线程池。 执行flush、backup和cleanupLocks三个定时任务。 使用单线程是为了避免上述任务并发执行吗？
@@ -80,7 +85,11 @@ public final class Ocean
         }
         TableManager.getInstance().setId(id);
 
+        // 初始化落盘存储的子模块
         OceanDb.getIns().init(conf);
+        // 检查数据库是否需要迁移。
+        // 所谓迁移，是指元数据发生了变化，已经存储的旧数据需要根据新的元数据的定义进行转换
+        // 框架事先存储了旧的元数据，就是db/data/_meta_文件，所以框架才能对新旧元数据进行比较
         if (OceanDb.getIns().checkNeedTransform())
         {
             System.exit(200);
@@ -91,6 +100,7 @@ public final class Ocean
         {
             tablesClassName = "sothoth.test.table.Tables";
         }
+        // 这里是为了执行一下Tables类的构建器
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
 
         flushPeriod = conf.getFlushPeriod();
@@ -174,6 +184,11 @@ public final class Ocean
         return flushLock.readLock();
     }
 
+    public Lock getFlushWriteLock()
+    {
+        return flushLock.writeLock();
+    }
+
     /**
      * FIXME 应该改成监听接口？
      */
@@ -208,18 +223,7 @@ public final class Ocean
 
     public Integer getLockOrder(String lockName)
     {
-        Integer order = lockName2Order.get(lockName);
-        if (order == null)
-        {
-            order = lockName2Order.size() + 1;
-            lockName2Order.put(lockName, order);
-        }
-        return order;
-    }
-
-    public Lock getFlushWriteLock()
-    {
-        return flushLock.writeLock();
+        return lockName2Order.computeIfAbsent(lockName, k -> lockName2Order.size() + 1);
     }
 
     public void startFlush()
@@ -230,53 +234,25 @@ public final class Ocean
     private void flush(boolean stop)
     {
         LOGGER.info("ocean snapshot begin");
-        Lock lock = flushLock.writeLock();
+        Lock lock = getFlushWriteLock();
+        List<FileTable<?, ?>> changedTables;
         try
         {
             while (!lock.tryLock(1000L, TimeUnit.MILLISECONDS))
             {
-                StringBuilder sb = new StringBuilder();
-                sb.append(String.format("ocean flush try lock timeout, next procedure id is %d, %d running procedure are ", Procedure.NEXT_ID.get(),
-                    runningProcedureCount.get()));
-                sb.append('{');
-                boolean first = true;
-                for (Map.Entry<Class<? extends Procedure>, ProcedureStat> entry : procedureStats.entrySet())
-                {
-                    if (entry.getValue().getRunningCount() <= 0)
-                    {
-                        continue;
-                    }
-
-                    if (!first)
-                    {
-                        sb.append(',');
-                    }
-
-                    first = false;
-                    sb.append(entry.getKey().getName());
-                    sb.append(':');
-                    sb.append(entry.getValue());
-                }
-
-                sb.append('}');
-                LOGGER.warn(sb.toString());
-
+                onWriteLockFetchFailure();
                 Thread.sleep(1000L);
             }
+            changedTables = TableManager.getInstance().getChangedTables();
         }
         catch (InterruptedException e)
         {
             LOGGER.error("ocean flush try lock Interrupted!");
             return;
         }
-
-        List<FileTable<?, ?>> changedTables;
-        try
-        {
-            changedTables = TableManager.getInstance().getChangedTables();
-        }
         finally
         {
+            // 释放写锁
             lock.unlock();
         }
 
@@ -307,10 +283,42 @@ public final class Ocean
         LOGGER.info("ocean flush end");
     }
 
+    /**
+     * 数据落盘时，获取写锁失败的操作
+     */
+    private void onWriteLockFetchFailure()
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.append(
+            String.format("ocean flush try lock timeout, next procedure id is %d, %d running procedure are ", Procedure.NEXT_ID.get(), runningProcedureCount.get()));
+        sb.append('{');
+        boolean first = true;
+        for (Map.Entry<Class<? extends Procedure>, ProcedureStat> entry : procedureStats.entrySet())
+        {
+            if (entry.getValue().getRunningCount() <= 0)
+            {
+                continue;
+            }
+
+            if (!first)
+            {
+                sb.append(',');
+            }
+
+            first = false;
+            sb.append(entry.getKey().getName());
+            sb.append(':');
+            sb.append(entry.getValue());
+        }
+
+        sb.append('}');
+        LOGGER.warn(sb.toString());
+    }
+
     private void cleanupLocks()
     {
         LOGGER.info("ocean cleanup locks begin");
-        Lock lock = flushLock.writeLock();
+        Lock lock = getFlushWriteLock();
         lock.lock();
         try
         {
