@@ -1,7 +1,7 @@
 package test.junit;
 
-import common.Conf;
-import ocean.Ocean;
+import sothoth.common.Conf;
+import sothoth.ocean.Ocean;
 import org.junit.AfterClass;
 import org.junit.Assert;
 import org.junit.BeforeClass;

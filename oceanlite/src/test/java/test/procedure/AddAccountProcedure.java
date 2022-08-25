@@ -1,8 +1,8 @@
 package test.procedure;
 
-import ocean.Procedure;
-import ocean.bean.AccountData;
-import ocean.table.Account2AccountData;
+import sothoth.ocean.Procedure;
+import sothoth.ocean.bean.AccountData;
+import sothoth.ocean.table.Account2AccountData;
 
 public class AddAccountProcedure extends Procedure
 {

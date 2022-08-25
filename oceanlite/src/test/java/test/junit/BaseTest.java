@@ -1,10 +1,10 @@
 package test.junit;
 
-import common.Conf;
-import ocean.Ocean;
-import ocean.Procedure;
-import ocean.bean.AccountData;
-import ocean.table.Account2AccountData;
+import sothoth.common.Conf;
+import sothoth.ocean.Ocean;
+import sothoth.ocean.Procedure;
+import sothoth.ocean.bean.AccountData;
+import sothoth.ocean.table.Account2AccountData;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;

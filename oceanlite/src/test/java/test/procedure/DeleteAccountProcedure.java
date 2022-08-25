@@ -1,7 +1,7 @@
 package test.procedure;
 
-import ocean.Procedure;
-import ocean.table.Account2AccountData;
+import sothoth.ocean.Procedure;
+import sothoth.ocean.table.Account2AccountData;
 
 public class DeleteAccountProcedure extends Procedure
 {

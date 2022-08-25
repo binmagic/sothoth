@@ -1,8 +1,8 @@
 package test.junit;
 
-import ocean.Procedure;
-import ocean.bean.AccountData;
-import ocean.table.Account2AccountData;
+import sothoth.ocean.Procedure;
+import sothoth.ocean.bean.AccountData;
+import sothoth.ocean.table.Account2AccountData;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
