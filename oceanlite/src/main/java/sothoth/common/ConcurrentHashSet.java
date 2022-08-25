@@ -1,4 +1,4 @@
-package sothoth.concurrent;
+package sothoth.common;
 
 import java.io.Serializable;
 import java.util.AbstractSet;
@@ -15,12 +15,12 @@ public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, Seri
 
     public ConcurrentHashSet()
     {
-        m = new ConcurrentHashMap<E, Boolean>();
+        m = new ConcurrentHashMap<>();
     }
 
     public ConcurrentHashSet(int concurrencyLevel)
     {
-        m = new ConcurrentHashMap<E, Boolean>(16, 0.75f, concurrencyLevel);
+        m = new ConcurrentHashMap<>(16, 0.75f, concurrencyLevel);
     }
 
     public void clear()

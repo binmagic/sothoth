@@ -13,7 +13,7 @@ import java.util.stream.Stream;
  */
 public class AsyncActuator implements SerializedRunnableExecutor
 {
-    private static final Logger LOGGER = Logger.getLogger("sothoth/concurrent");
+    private static final Logger LOGGER = Logger.getLogger("concurrent");
     private ExecutorService taskExecutor;
     private TaskQueue[] taskQueues;
     /**

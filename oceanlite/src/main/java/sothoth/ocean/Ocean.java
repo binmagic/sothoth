@@ -23,7 +23,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public final class Ocean
 {
-    private static final Logger LOGGER = Logger.getLogger("sothoth/ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     public static final Ocean INSTANCE = new Ocean();
 
     private Conf conf;
@@ -88,7 +88,7 @@ public final class Ocean
         String tablesClassName = conf.getTablesClassName();
         if (tablesClassName == null || tablesClassName.isEmpty())
         {
-            tablesClassName = "ocean.table.Tables";
+            tablesClassName = "sothoth.ocean.table.Tables";
         }
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
 

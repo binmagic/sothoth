@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
 
 public class FileOceanDb implements OceanDb, TableFilePathGetter
 {
-    private static final Logger LOGGER = Logger.getLogger("sothoth/ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     private Conf conf;
     private String dataDir = "db/data/";
     private String fullDataDir = null;

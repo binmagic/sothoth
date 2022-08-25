@@ -16,7 +16,7 @@ import java.util.concurrent.locks.Lock;
  */
 public abstract class Procedure extends Task
 {
-    private static final Logger LOGGER = Logger.getLogger("sothoth/ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     public static final AtomicLong NEXT_ID = new AtomicLong();
 
     // stats

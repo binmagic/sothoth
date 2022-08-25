@@ -20,7 +20,7 @@ import java.util.Map;
 
 public final class DbLogger
 {
-    private static final Logger LOGGER = Logger.getLogger("sothoth/ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     public static final String LOG_FILE_NAME = "ocean.olog";
 
     private static final int ST_NORMAL = 0;

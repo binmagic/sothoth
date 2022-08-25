@@ -14,7 +14,7 @@ import java.util.Objects;
 
 public final class Meta
 {
-    private static final Logger LOGGER = Logger.getLogger("sothoth/ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     Map<String, Bean> beans = new HashMap<>();
     Map<String, MetaTable> tables = new HashMap<>();
 

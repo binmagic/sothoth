@@ -1,6 +1,6 @@
 package sothoth.ocean.base;
 
-import sothoth.concurrent.ConcurrentHashSet;
+import sothoth.common.ConcurrentHashSet;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;

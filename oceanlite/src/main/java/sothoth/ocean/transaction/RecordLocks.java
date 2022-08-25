@@ -14,7 +14,7 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 public final class RecordLocks
 {
-    private static final Logger LOGGER = Logger.getLogger("sothoth/ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     public static final RecordLocks INS = new RecordLocks();
 
     private static final int MAX_SEGMENTS = 1 << 16;

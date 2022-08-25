@@ -13,4 +13,4 @@ backupLogTime: -1
 backupLogSize: 100
 backupPeriod: -1
 autoMerge: true
-tablesClassName: ocean.table.Tables
+tablesClassName: sothoth.ocean.table.Tables

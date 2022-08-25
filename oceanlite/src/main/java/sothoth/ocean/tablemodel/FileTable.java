@@ -4,7 +4,7 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheStats;
 import sothoth.common.Octets;
-import sothoth.concurrent.ConcurrentHashSet;
+import sothoth.common.ConcurrentHashSet;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public abstract class FileTable<K, V> extends Table<K, V>
 {
-    private static final Logger LOGGER = Logger.getLogger("sothoth/ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     private final Cache<K, Record<K, V>> cached;
     private final AtomicLong nextKey = new AtomicLong();
 

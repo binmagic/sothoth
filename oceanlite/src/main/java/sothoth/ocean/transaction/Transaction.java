@@ -15,7 +15,7 @@ import java.util.Set;
  */
 public class Transaction
 {
-    private static final Logger LOGGER = Logger.getLogger("sothoth/ocean");
+    private static final Logger LOGGER = Logger.getLogger("ocean");
     private static final ThreadLocal<Transaction> THREAD_LOCAL_TRANSACTION = ThreadLocal.withInitial(Transaction::new);
 
     /**
