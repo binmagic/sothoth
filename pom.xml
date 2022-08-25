@@ -86,6 +86,7 @@
         <concurrentlinkedhashmap-lru.version>1.4.2</concurrentlinkedhashmap-lru.version>
         <lombok.version>1.18.24</lombok.version>
         <concurrent.version>0.0.1-SNAPSHOT</concurrent.version>
+        <mongodb-driver-sync.version>4.6.0</mongodb-driver-sync.version>
     
     </properties>
     
@@ -129,6 +130,11 @@
                 <groupId>ext.sothoth</groupId>
                 <artifactId>concurrent</artifactId>
                 <version>${concurrent.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mongodb</groupId>
+                <artifactId>mongodb-driver-sync</artifactId>
+                <version>${mongodb-driver-sync.version}</version>
             </dependency>
         </dependencies>
     
