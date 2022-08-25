@@ -1,6 +1,6 @@
 package sothoth.ocean.db.pagefile;
 
-import sothoth.common.Conf;
+import sothoth.ocean.base.Conf;
 import sothoth.common.Octets;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;

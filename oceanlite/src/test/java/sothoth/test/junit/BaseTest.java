@@ -1,17 +1,17 @@
-package test.junit;
+package sothoth.test.junit;
 
-import sothoth.common.Conf;
+import sothoth.ocean.base.Conf;
 import sothoth.ocean.Ocean;
 import sothoth.ocean.Procedure;
-import sothoth.ocean.bean.AccountData;
-import sothoth.ocean.table.Account2AccountData;
+import sothoth.test.bean.AccountData;
+import sothoth.test.table.Account2AccountData;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import test.procedure.AddAccountProcedure;
-import test.procedure.DeleteAccountProcedure;
-import test.procedure.ResultEnum;
-import test.procedure.UpdateAccountProcedure;
+import sothoth.test.procedure.AddAccountProcedure;
+import sothoth.test.procedure.DeleteAccountProcedure;
+import sothoth.test.procedure.ResultEnum;
+import sothoth.test.procedure.UpdateAccountProcedure;
 
 /**
  * 测试基本的增删改查。这里的每个Procedure都非常简单，只执行一个单一操作

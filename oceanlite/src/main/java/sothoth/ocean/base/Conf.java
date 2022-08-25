@@ -1,4 +1,4 @@
-package sothoth.common;
+package sothoth.ocean.base;
 
 import lombok.Getter;
 import lombok.Setter;

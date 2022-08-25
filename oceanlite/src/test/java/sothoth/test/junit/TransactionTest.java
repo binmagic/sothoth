@@ -1,14 +1,14 @@
-package test.junit;
+package sothoth.test.junit;
 
 import sothoth.ocean.Procedure;
-import sothoth.ocean.bean.AccountData;
-import sothoth.ocean.table.Account2AccountData;
+import sothoth.test.bean.AccountData;
+import sothoth.test.table.Account2AccountData;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import test.procedure.CombineProcedure;
-import test.procedure.DeleteAccountProcedure;
-import test.procedure.ResultEnum;
+import sothoth.test.procedure.CombineProcedure;
+import sothoth.test.procedure.DeleteAccountProcedure;
+import sothoth.test.procedure.ResultEnum;
 
 /**
  * 这里对复杂的Procedure进行验证，利用CombineProcedure，里面包含对其他Procedure的嵌套调用

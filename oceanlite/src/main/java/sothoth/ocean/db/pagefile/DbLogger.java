@@ -1,6 +1,6 @@
 package sothoth.ocean.db.pagefile;
 
-import sothoth.common.Conf;
+import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.util.BufferedFileChannelReader;
 import sothoth.ocean.util.BufferedFileChannelWriter;

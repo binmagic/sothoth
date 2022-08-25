@@ -1,6 +1,6 @@
 package sothoth.ocean.db.tools;
 
-import sothoth.common.Conf;
+import sothoth.ocean.base.Conf;
 import sothoth.ocean.db.OceanDb;
 import org.yaml.snakeyaml.Yaml;
 

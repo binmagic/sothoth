@@ -1,6 +1,6 @@
 package sothoth.ocean.db.mongodb;
 
-import sothoth.common.Conf;
+import sothoth.ocean.base.Conf;
 import sothoth.common.Octets;
 import sothoth.ocean.db.OceanDb;
 

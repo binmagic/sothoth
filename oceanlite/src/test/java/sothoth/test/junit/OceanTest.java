@@ -1,6 +1,6 @@
-package test.junit;
+package sothoth.test.junit;
 
-import sothoth.common.Conf;
+import sothoth.ocean.base.Conf;
 import sothoth.ocean.Ocean;
 import org.junit.AfterClass;
 import org.junit.Assert;

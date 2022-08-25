@@ -1,4 +1,4 @@
-package test.procedure;
+package sothoth.test.procedure;
 
 public enum ResultEnum
 {

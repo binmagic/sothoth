@@ -1,11 +1,11 @@
 /** 此代码由工具自动生成，请勿手动修改 */
 
-package sothoth.ocean.table;
+package sothoth.test.table;
 
-import sothoth.ocean.bean.AccountData;
+import sothoth.common.Octets;
 import sothoth.ocean.tablemodel.FileTable;
 import sothoth.ocean.tablemodel.Table;
-import sothoth.common.Octets;
+import sothoth.test.bean.AccountData;
 
 public final class Account2AccountData
 {

@@ -1,463 +1,474 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-	<modelVersion>4.0.0</modelVersion>
-	
-	<groupId>ext.sothoth</groupId>
-	<artifactId>sothoth</artifactId>
-	<inceptionYear>2022</inceptionYear>
-	<version>${revision}</version>
-	<packaging>pom</packaging>
-	
-	<name>SOTHOTH ALL ${project.version}</name>
-	<description>Top sothoth project pom.xml file</description>
-	
-	<!-- Submodule management -->
-	<modules>
-		<module>oceanlite</module>
-		<module>concurrent</module>
-	</modules>
-	
-	<licenses>
-		<license>
-			<name>Apache License, Version 2.0</name>
-			<url>https://www.apache.org/licenses/LICENSE-2.0</url>
-		</license>
-	</licenses>
-	
-	<scm>
-		<url>https://github.com/binmagic/sothoth.git</url>
-		<connection>scm:git@github.com:binmagic/sothoth.git</connection>
-		<developerConnection>scm:git@github.com:binmagic/sothoth.git</developerConnection>
-		<tag>HEAD</tag>
-	</scm>
-	
-	<distributionManagement>
-		<repository>
-			<!-- id 要和maven/conf/settings.xml中配置的一致-->
-			<id>nexus-releases</id>
-			<url>http://10.0.13.25:8099/repository/maven-releases/</url>
-		</repository>
-		<snapshotRepository>
-			<!-- id 要和maven/conf/settings.xml中配置的一致-->
-			<id>nexus-snapshots</id>
-			<url>http://10.0.13.25:8099/repository/maven-snapshots/</url>
-		</snapshotRepository>
-	</distributionManagement>
-	
-	<properties>
-		<revision>1.0</revision>
-		<app.encoding>UTF-8</app.encoding>
-		<maven.build.timestamp.format>yyyy-MM-dd HH:mm:ss</maven.build.timestamp.format>
-		
-		<maven.compiler.source>11</maven.compiler.source>
-		<maven.compiler.target>11</maven.compiler.target>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		
-		<!-- Exclude all generated code -->
-		<sonar.exclusions>file:**/generated-sources/**,**/test/**</sonar.exclusions>
-		
-		<!-- plugin version -->
-		<versions-maven-plugin.version>2.2</versions-maven-plugin.version>
-		<dependency-mediator-maven-plugin.version>1.0.2</dependency-mediator-maven-plugin.version>
-		<clirr-maven-plugin.version>2.7</clirr-maven-plugin.version>
-		<maven-enforcer-plugin.version>1.4.1</maven-enforcer-plugin.version>
-		<maven-compiler-plugin.version>3.5.1</maven-compiler-plugin.version>
-		<maven-javadoc-plugin.version>2.10.4</maven-javadoc-plugin.version>
-		<maven-source-plugin.version>3.0.1</maven-source-plugin.version>
-		<maven-resources-plugin.version>3.0.2</maven-resources-plugin.version>
-		<jacoco-maven-plugin.version>0.8.7</jacoco-maven-plugin.version>
-		<maven-surefire-plugin.version>2.20</maven-surefire-plugin.version>
-		<findbugs-maven-plugin.version>3.0.4</findbugs-maven-plugin.version>
-		<sonar-maven-plugin.version>3.0.2</sonar-maven-plugin.version>
-		<maven-failsafe-plugin.version>2.19.1</maven-failsafe-plugin.version>
-		<maven-assembly-plugin.version>3.0.0</maven-assembly-plugin.version>
-		<maven-checkstyle-plugin.version>3.2.0</maven-checkstyle-plugin.version>
-		<maven-flatten-version>1.1.0</maven-flatten-version>
-		
-		<!-- dependency version related to plugin -->
-		<extra-enforcer-rules.version>1.0-beta-4</extra-enforcer-rules.version>
-		<p3c-pmd.version>1.3.0</p3c-pmd.version>
-		
-		<!-- dependency version -->
-		<meta.version>1.0.1</meta.version>
-		<concurrentlinkedhashmap-lru.version>1.4.2</concurrentlinkedhashmap-lru.version>
-		<lombok.version>1.18.24</lombok.version>
-		<concurrent.version>0.0.1-SNAPSHOT</concurrent.version>
-	
-	</properties>
-	
-	<!-- Default dependencies in all subprojects -->
-	<dependencies>
-		<dependency>
-			<groupId>ext.meta</groupId>
-			<artifactId>meta-common</artifactId>
-		</dependency>
-	</dependencies>
-	
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>ext.meta</groupId>
-				<artifactId>meta-common</artifactId>
-				<version>${meta.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.googlecode.concurrentlinkedhashmap</groupId>
-				<artifactId>concurrentlinkedhashmap-lru</artifactId>
-				<version>${concurrentlinkedhashmap-lru.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.projectlombok</groupId>
-				<artifactId>lombok</artifactId>
-				<version>${lombok.version}</version>
-				<scope>compile</scope>
-			</dependency>
-			<dependency>
-				<groupId>ext.sothoth</groupId>
-				<artifactId>concurrent</artifactId>
-				<version>${concurrent.version}</version>
-			</dependency>
-		</dependencies>
-		
-	</dependencyManagement>
-	
-	
-	<!-- == -->
-	<!-- =========================================================Build plugins================================================ -->
-	<!-- == -->
-	
-	<build>
-		<pluginManagement>
-		</pluginManagement>
-		<plugins>
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>versions-maven-plugin</artifactId>
-				<version>${versions-maven-plugin.version}</version>
-			</plugin>
-			
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>clirr-maven-plugin</artifactId>
-				<version>${clirr-maven-plugin.version}</version>
-			</plugin>
-			
-			<plugin>
-				<artifactId>maven-enforcer-plugin</artifactId>
-				<version>${maven-enforcer-plugin.version}</version>
-				<executions>
-					<execution>
-						<id>enforce-ban-circular-dependencies</id>
-						<goals>
-							<goal>enforce</goal>
-						</goals>
-					</execution>
-				</executions>
-				<configuration>
-					<rules>
-						<banCircularDependencies/>
-					</rules>
-					<fail>true</fail>
-				</configuration>
-				<dependencies>
-					<dependency>
-						<groupId>org.codehaus.mojo</groupId>
-						<artifactId>extra-enforcer-rules</artifactId>
-						<version>${extra-enforcer-rules.version}</version>
-					</dependency>
-				</dependencies>
-			</plugin>
-			
-			<plugin>
-				<artifactId>maven-compiler-plugin</artifactId>
-				<version>${maven-compiler-plugin.version}</version>
-				<configuration>
-					<source>${maven.compiler.source}</source>
-					<target>${maven.compiler.target}</target>
-					<compilerVersion>${maven.compiler.source}</compilerVersion>
-					<showDeprecation>true</showDeprecation>
-					<showWarnings>true</showWarnings>
-				</configuration>
-			</plugin>
-			
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-javadoc-plugin</artifactId>
-				<version>${maven-javadoc-plugin.version}</version>
-				<configuration>
-					<charset>UTF-8</charset>
-					<skip>${skip-javadoc}</skip>
-				</configuration>
-				<executions>
-					<execution>
-						<id>attach-javadocs</id>
-						<goals>
-							<goal>jar</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
-			
-			<!-- jar source -->
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-source-plugin</artifactId>
-				<version>${maven-source-plugin.version}</version>
-				<configuration>
-					<skipSource>${skip-source}</skipSource>
-				</configuration>
-				<executions>
-					<execution>
-						<id>attach-sources</id>
-						<phase>generate-sources</phase><!--  要绑定到的生命周期的阶段 在verify之后，install之前执行下面指定的goal -->
-						<goals>
-							<goal>jar-no-fork</goal><!-- 类似执行mvn source:jar -->
-						</goals>
-						
-						<configuration>
-							<excludes>
-								<exclude>${project.artifactId}-${project.version}-sources.jar</exclude>
-							</excludes>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-checkstyle-plugin</artifactId>
-				<version>${maven-checkstyle-plugin.version}</version>
-				<configuration>
-					<skip>${skip-checkstyle}</skip>
-					<configLocation>codestyle/checkstyle.xml</configLocation>
-					<!-- 不需要检测的类的文件的位置 -->
-					<!--<suppressionsLocation>codestyle/suppressions.xml</suppressionsLocation>-->
-					<includeTestSourceDirectory>true</includeTestSourceDirectory>
-					<encoding>UTF-8</encoding>
-					<consoleOutput>true</consoleOutput>
-					<failsOnError>true</failsOnError>
-					<excludes>**/test/**</excludes>
-				</configuration>
-				<executions>
-					<execution>
-						<id>validate</id>
-						<phase>validate</phase>
-						<goals>
-							<goal>check</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
-			
-			<plugin>
-				<artifactId>maven-resources-plugin</artifactId>
-				<version>${maven-resources-plugin.version}</version>
-				<configuration>
-					<!-- We are not suppose to setup the customer resources here -->
-					<encoding>${project.build.sourceEncoding}</encoding>
-				</configuration>
-			</plugin>
-			
-			<plugin>
-				<groupId>org.jacoco</groupId>
-				<artifactId>jacoco-maven-plugin</artifactId>
-				<version>${jacoco-maven-plugin.version}</version>
-				<configuration>
-					<skip>${skip-jacoco}</skip>
-					<destFile>${project.build.directory}/coverage-reports/jacoco-unit.exec</destFile>
-					<dataFile>${project.build.directory}/coverage-reports/jacoco-unit.exec</dataFile>
-					<output>file</output>
-					<append>true</append>
-				</configuration>
-				<executions>
-					<execution>
-						<id>default-prepare-agent</id>
-						<goals>
-							<goal>prepare-agent</goal>
-						</goals>
-					</execution>
-					<execution>
-						<id>default-report</id>
-						<phase>test</phase>
-						<goals>
-							<goal>report</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
-			
-			<plugin>
-				<artifactId>maven-surefire-plugin</artifactId>
-				<version>${maven-surefire-plugin.version}</version>
-				<configuration>
-					<skip>${skip-tests}</skip>
-				</configuration>
-			</plugin>
-			
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>findbugs-maven-plugin</artifactId>
-				<version>${findbugs-maven-plugin.version}</version>
-			</plugin>
-			
-			<plugin>
-				<groupId>org.sonarsource.scanner.maven</groupId>
-				<artifactId>sonar-maven-plugin</artifactId>
-				<version>${sonar-maven-plugin.version}</version>
-			</plugin>
-			
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-assembly-plugin</artifactId>
-				<version>${maven-assembly-plugin.version}</version>
-			</plugin>
-			
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>flatten-maven-plugin</artifactId>
-				<version>${maven-flatten-version}</version>
-				<configuration>
-					<updatePomFile>true</updatePomFile>
-					<flattenMode>resolveCiFriendliesOnly</flattenMode>
-					<pomElements>
-						<dependencies>expand</dependencies>
-					</pomElements>
-				</configuration>
-				<executions>
-					<execution>
-						<id>flatten</id>
-						<phase>process-resources</phase>
-						<goals>
-							<goal>flatten</goal>
-						</goals>
-					</execution>
-					<execution>
-						<id>flatten.clean</id>
-						<phase>clean</phase>
-						<goals>
-							<goal>clean</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
-		
-		</plugins>
-	
-	</build>
-	
-	
-	<profiles>
-		<!-- JDK11 -->
-		<profile>
-			<id>java11</id>
-			<activation>
-				<jdk>11</jdk>
-			</activation>
-			<properties>
-				<argLine.java9.extras />
-				<!-- Export some stuff which is used during our tests -->
-				<argLine.java9>--illegal-access=deny ${argLine.java9.extras}</argLine.java9>
-				<!-- Not use alpn agent as Java11+ supports alpn out of the box -->
-				<argLine.alpnAgent />
-				<forbiddenapis.skip>true</forbiddenapis.skip>
-				<!-- 1.4.x does not work in Java10+ -->
-				<jboss.marshalling.version>2.0.5.Final</jboss.marshalling.version>
-				<!-- pax-exam does not work on latest Java11 build -->
-				<skipOsgiTestsuite>true</skipOsgiTestsuite>
-				<!--profiles.active是自定义的字段（名字随便起），自定义字段可以有多个-->
-				<profiles.active>jdk11</profiles.active>
-				<skip-javadoc>false</skip-javadoc>
-				<skip-source>false</skip-source>
-				<skip-tests>true</skip-tests>
-				<skip-jacoco>true</skip-jacoco>
-				<skip-sonar>true</skip-sonar>
-				<skip-checkstyle>false</skip-checkstyle>
-				<cover-original>false</cover-original>
-				<!--加install的目的是为了不执行shade-->
-				<shade.phase>install</shade.phase>
-				<skip-jar>false</skip-jar>
-				<enable-instrument>true</enable-instrument>
-			</properties>
-		</profile>
-		
-		<profile>
-			<!--不同环境Profile的唯一id-->
-			<id>dev</id>
-			<properties>
-				<!--profiles.active是自定义的字段（名字随便起），自定义字段可以有多个-->
-				<profiles.active>dev</profiles.active>
-				<skip-javadoc>true</skip-javadoc>
-				<skip-source>false</skip-source>
-				<skip-tests>true</skip-tests>
-				<skip-jacoco>true</skip-jacoco>
-				<skip-sonar>true</skip-sonar>
-				<skip-checkstyle>false</skip-checkstyle>
-				<cover-original>false</cover-original>
-				<!--加install的目的是为了不执行shade-->
-				<shade.phase>install</shade.phase>
-				<skip-jar>false</skip-jar>
-				<enable-instrument>true</enable-instrument>
-			</properties>
-			<activation>
-				<activeByDefault>true</activeByDefault>
-			</activation>
-		</profile>
-		
-		<profile>
-			<id>release</id>
-			<properties>
-				<profiles.active>release</profiles.active>
-				<skip-javadoc>true</skip-javadoc>
-				<skip-source>true</skip-source>
-				<skip-tests>true</skip-tests>
-				<skip-jacoco>true</skip-jacoco>
-				<skip-sonar>true</skip-sonar>
-				<skip-checkstyle>false</skip-checkstyle>
-				<cover-original>false</cover-original>
-				<!--加install的目的是为了不执行shade-->
-				<shade.phase>install</shade.phase>
-				<skip-jar>false</skip-jar>
-				<enable-instrument>true</enable-instrument>
-			</properties>
-		</profile>
-		
-		<profile>
-			<id>test</id>
-			<properties>
-				<profiles.active>test</profiles.active>
-				<skip-javadoc>true</skip-javadoc>
-				<skip-source>false</skip-source>
-				<skip-tests>true</skip-tests>
-				<skip-jacoco>true</skip-jacoco>
-				<skip-sonar>true</skip-sonar>
-				<skip-checkstyle>true</skip-checkstyle>
-				<cover-original>false</cover-original>
-				<!--加install的目的是为了不执行shade-->
-				<shade.phase>install</shade.phase>
-				<skip-jar>false</skip-jar>
-				<enable-instrument>true</enable-instrument>
-			</properties>
-		</profile>
-		
-		<profile>
-			<id>release-stress</id>
-			<properties>
-				<profiles.active>release</profiles.active>
-				<skip-javadoc>true</skip-javadoc>
-				<skip-source>true</skip-source>
-				<skip-tests>true</skip-tests>
-				<skip-jacoco>true</skip-jacoco>
-				<skip-sonar>true</skip-sonar>
-				<skip-checkstyle>false</skip-checkstyle>
-				<cover-original>false</cover-original>
-				<!--加install的目的是为了不执行shade-->
-				<shade.phase>install</shade.phase>
-				<skip-jar>false</skip-jar>
-				<enable-instrument>false</enable-instrument>
-			</properties>
-		</profile>
-	</profiles>
-	
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    
+    <groupId>ext.sothoth</groupId>
+    <artifactId>sothoth</artifactId>
+    <inceptionYear>2022</inceptionYear>
+    <version>${revision}</version>
+    <packaging>pom</packaging>
+    
+    <name>SOTHOTH ALL ${project.version}</name>
+    <description>Top sothoth project pom.xml file</description>
+    
+    <!-- Submodule management -->
+    <modules>
+        <module>oceanlite</module>
+        <module>concurrent</module>
+    </modules>
+    
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+    </licenses>
+    
+    <scm>
+        <url>https://github.com/binmagic/sothoth.git</url>
+        <connection>scm:git@github.com:binmagic/sothoth.git</connection>
+        <developerConnection>scm:git@github.com:binmagic/sothoth.git</developerConnection>
+        <tag>HEAD</tag>
+    </scm>
+    
+    <distributionManagement>
+        <repository>
+            <!-- id 要和maven/conf/settings.xml中配置的一致-->
+            <id>nexus-releases</id>
+            <url>http://10.0.13.25:8099/repository/maven-releases/</url>
+        </repository>
+        <snapshotRepository>
+            <!-- id 要和maven/conf/settings.xml中配置的一致-->
+            <id>nexus-snapshots</id>
+            <url>http://10.0.13.25:8099/repository/maven-snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
+    
+    <properties>
+        <revision>1.0</revision>
+        <app.encoding>UTF-8</app.encoding>
+        <maven.build.timestamp.format>yyyy-MM-dd HH:mm:ss</maven.build.timestamp.format>
+        
+        <maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>11</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        
+        <!-- Exclude all generated code -->
+        <sonar.exclusions>file:**/generated-sources/**,**/test/**</sonar.exclusions>
+        
+        <!-- plugin version -->
+        <versions-maven-plugin.version>2.2</versions-maven-plugin.version>
+        <dependency-mediator-maven-plugin.version>1.0.2</dependency-mediator-maven-plugin.version>
+        <clirr-maven-plugin.version>2.7</clirr-maven-plugin.version>
+        <maven-enforcer-plugin.version>1.4.1</maven-enforcer-plugin.version>
+        <maven-compiler-plugin.version>3.5.1</maven-compiler-plugin.version>
+        <maven-javadoc-plugin.version>2.10.4</maven-javadoc-plugin.version>
+        <maven-source-plugin.version>3.0.1</maven-source-plugin.version>
+        <maven-resources-plugin.version>3.0.2</maven-resources-plugin.version>
+        <jacoco-maven-plugin.version>0.8.7</jacoco-maven-plugin.version>
+        <maven-surefire-plugin.version>2.20</maven-surefire-plugin.version>
+        <findbugs-maven-plugin.version>3.0.4</findbugs-maven-plugin.version>
+        <sonar-maven-plugin.version>3.0.2</sonar-maven-plugin.version>
+        <maven-failsafe-plugin.version>2.19.1</maven-failsafe-plugin.version>
+        <maven-assembly-plugin.version>3.0.0</maven-assembly-plugin.version>
+        <maven-checkstyle-plugin.version>3.2.0</maven-checkstyle-plugin.version>
+        <maven-flatten-version>1.1.0</maven-flatten-version>
+        
+        <!-- dependency version related to plugin -->
+        <extra-enforcer-rules.version>1.0-beta-4</extra-enforcer-rules.version>
+        <p3c-pmd.version>1.3.0</p3c-pmd.version>
+        
+        <!-- dependency version -->
+        <junit.version>4.13-beta-3</junit.version>
+        <meta.version>1.0.1</meta.version>
+        <concurrentlinkedhashmap-lru.version>1.4.2</concurrentlinkedhashmap-lru.version>
+        <lombok.version>1.18.24</lombok.version>
+        <concurrent.version>0.0.1-SNAPSHOT</concurrent.version>
+    
+    </properties>
+    
+    <!-- Default dependencies in all subprojects -->
+    <dependencies>
+        <dependency>
+            <groupId>ext.meta</groupId>
+            <artifactId>meta-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+        </dependency>
+    </dependencies>
+    
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>junit</groupId>
+                <artifactId>junit</artifactId>
+                <version>${junit.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>ext.meta</groupId>
+                <artifactId>meta-common</artifactId>
+                <version>${meta.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.googlecode.concurrentlinkedhashmap</groupId>
+                <artifactId>concurrentlinkedhashmap-lru</artifactId>
+                <version>${concurrentlinkedhashmap-lru.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+                <scope>compile</scope>
+            </dependency>
+            <dependency>
+                <groupId>ext.sothoth</groupId>
+                <artifactId>concurrent</artifactId>
+                <version>${concurrent.version}</version>
+            </dependency>
+        </dependencies>
+    
+    </dependencyManagement>
+    
+    
+    <!-- == -->
+    <!-- =========================================================Build plugins================================================ -->
+    <!-- == -->
+    
+    <build>
+        <pluginManagement>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>versions-maven-plugin</artifactId>
+                <version>${versions-maven-plugin.version}</version>
+            </plugin>
+            
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>clirr-maven-plugin</artifactId>
+                <version>${clirr-maven-plugin.version}</version>
+            </plugin>
+            
+            <plugin>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>${maven-enforcer-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>enforce-ban-circular-dependencies</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <rules>
+                        <banCircularDependencies/>
+                    </rules>
+                    <fail>true</fail>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>extra-enforcer-rules</artifactId>
+                        <version>${extra-enforcer-rules.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+            
+            <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                <configuration>
+                    <source>${maven.compiler.source}</source>
+                    <target>${maven.compiler.target}</target>
+                    <compilerVersion>${maven.compiler.source}</compilerVersion>
+                    <showDeprecation>true</showDeprecation>
+                    <showWarnings>true</showWarnings>
+                </configuration>
+            </plugin>
+            
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>${maven-javadoc-plugin.version}</version>
+                <configuration>
+                    <charset>UTF-8</charset>
+                    <skip>${skip-javadoc}</skip>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>attach-javadocs</id>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            
+            <!-- jar source -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>${maven-source-plugin.version}</version>
+                <configuration>
+                    <skipSource>${skip-source}</skipSource>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <phase>generate-sources</phase><!--  要绑定到的生命周期的阶段 在verify之后，install之前执行下面指定的goal -->
+                        <goals>
+                            <goal>jar-no-fork</goal><!-- 类似执行mvn source:jar -->
+                        </goals>
+                        
+                        <configuration>
+                            <excludes>
+                                <exclude>${project.artifactId}-${project.version}-sources.jar</exclude>
+                            </excludes>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>${maven-checkstyle-plugin.version}</version>
+                <configuration>
+                    <skip>${skip-checkstyle}</skip>
+                    <configLocation>codestyle/checkstyle.xml</configLocation>
+                    <!-- 不需要检测的类的文件的位置 -->
+                    <!--<suppressionsLocation>codestyle/suppressions.xml</suppressionsLocation>-->
+                    <includeTestSourceDirectory>true</includeTestSourceDirectory>
+                    <!--					<encoding>UTF-8</encoding>-->
+                    <consoleOutput>true</consoleOutput>
+                    <failsOnError>true</failsOnError>
+                    <excludes>**/test/**</excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>validate</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            
+            <plugin>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>${maven-resources-plugin.version}</version>
+                <configuration>
+                    <!-- We are not suppose to setup the customer resources here -->
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                </configuration>
+            </plugin>
+            
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco-maven-plugin.version}</version>
+                <configuration>
+                    <skip>${skip-jacoco}</skip>
+                    <destFile>${project.build.directory}/coverage-reports/jacoco-unit.exec</destFile>
+                    <dataFile>${project.build.directory}/coverage-reports/jacoco-unit.exec</dataFile>
+                    <output>file</output>
+                    <append>true</append>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>default-prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>default-report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+                <configuration>
+                    <skip>${skip-tests}</skip>
+                </configuration>
+            </plugin>
+            
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>findbugs-maven-plugin</artifactId>
+                <version>${findbugs-maven-plugin.version}</version>
+            </plugin>
+            
+            <plugin>
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <version>${sonar-maven-plugin.version}</version>
+            </plugin>
+            
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <version>${maven-assembly-plugin.version}</version>
+            </plugin>
+            
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>${maven-flatten-version}</version>
+                <configuration>
+                    <updatePomFile>true</updatePomFile>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                    <pomElements>
+                        <dependencies>expand</dependencies>
+                    </pomElements>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten.clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        
+        </plugins>
+    
+    </build>
+    
+    
+    <profiles>
+        <!-- JDK11 -->
+        <profile>
+            <id>java11</id>
+            <activation>
+                <jdk>11</jdk>
+            </activation>
+            <properties>
+                <argLine.java9.extras/>
+                <!-- Export some stuff which is used during our tests -->
+                <argLine.java9>--illegal-access=deny ${argLine.java9.extras}</argLine.java9>
+                <!-- Not use alpn agent as Java11+ supports alpn out of the box -->
+                <argLine.alpnAgent/>
+                <forbiddenapis.skip>true</forbiddenapis.skip>
+                <!-- 1.4.x does not work in Java10+ -->
+                <jboss.marshalling.version>2.0.5.Final</jboss.marshalling.version>
+                <!-- pax-exam does not work on latest Java11 build -->
+                <skipOsgiTestsuite>true</skipOsgiTestsuite>
+                <!--profiles.active是自定义的字段（名字随便起），自定义字段可以有多个-->
+                <profiles.active>jdk11</profiles.active>
+                <skip-javadoc>false</skip-javadoc>
+                <skip-source>false</skip-source>
+                <skip-tests>true</skip-tests>
+                <skip-jacoco>true</skip-jacoco>
+                <skip-sonar>true</skip-sonar>
+                <skip-checkstyle>false</skip-checkstyle>
+                <cover-original>false</cover-original>
+                <!--加install的目的是为了不执行shade-->
+                <shade.phase>install</shade.phase>
+                <skip-jar>false</skip-jar>
+                <enable-instrument>true</enable-instrument>
+            </properties>
+        </profile>
+        
+        <profile>
+            <!--不同环境Profile的唯一id-->
+            <id>dev</id>
+            <properties>
+                <!--profiles.active是自定义的字段（名字随便起），自定义字段可以有多个-->
+                <profiles.active>dev</profiles.active>
+                <skip-javadoc>true</skip-javadoc>
+                <skip-source>false</skip-source>
+                <skip-tests>true</skip-tests>
+                <skip-jacoco>true</skip-jacoco>
+                <skip-sonar>true</skip-sonar>
+                <skip-checkstyle>false</skip-checkstyle>
+                <cover-original>false</cover-original>
+                <!--加install的目的是为了不执行shade-->
+                <shade.phase>install</shade.phase>
+                <skip-jar>false</skip-jar>
+                <enable-instrument>true</enable-instrument>
+            </properties>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+        </profile>
+        
+        <profile>
+            <id>release</id>
+            <properties>
+                <profiles.active>release</profiles.active>
+                <skip-javadoc>true</skip-javadoc>
+                <skip-source>true</skip-source>
+                <skip-tests>true</skip-tests>
+                <skip-jacoco>true</skip-jacoco>
+                <skip-sonar>true</skip-sonar>
+                <skip-checkstyle>false</skip-checkstyle>
+                <cover-original>false</cover-original>
+                <!--加install的目的是为了不执行shade-->
+                <shade.phase>install</shade.phase>
+                <skip-jar>false</skip-jar>
+                <enable-instrument>true</enable-instrument>
+            </properties>
+        </profile>
+        
+        <profile>
+            <id>test</id>
+            <properties>
+                <profiles.active>test</profiles.active>
+                <skip-javadoc>true</skip-javadoc>
+                <skip-source>false</skip-source>
+                <skip-tests>true</skip-tests>
+                <skip-jacoco>true</skip-jacoco>
+                <skip-sonar>true</skip-sonar>
+                <skip-checkstyle>true</skip-checkstyle>
+                <cover-original>false</cover-original>
+                <!--加install的目的是为了不执行shade-->
+                <shade.phase>install</shade.phase>
+                <skip-jar>false</skip-jar>
+                <enable-instrument>true</enable-instrument>
+            </properties>
+        </profile>
+        
+        <profile>
+            <id>release-stress</id>
+            <properties>
+                <profiles.active>release</profiles.active>
+                <skip-javadoc>true</skip-javadoc>
+                <skip-source>true</skip-source>
+                <skip-tests>true</skip-tests>
+                <skip-jacoco>true</skip-jacoco>
+                <skip-sonar>true</skip-sonar>
+                <skip-checkstyle>false</skip-checkstyle>
+                <cover-original>false</cover-original>
+                <!--加install的目的是为了不执行shade-->
+                <shade.phase>install</shade.phase>
+                <skip-jar>false</skip-jar>
+                <enable-instrument>false</enable-instrument>
+            </properties>
+        </profile>
+    </profiles>
+
 </project>

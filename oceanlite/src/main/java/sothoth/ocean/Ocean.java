@@ -1,8 +1,8 @@
 package sothoth.ocean;
 
-import sothoth.common.Conf;
 import sothoth.concurrent.SerializedRunnableExecutor;
 import meta.common.util.concurrent.NameThreadFactory;
+import sothoth.ocean.base.Conf;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.tablemodel.FileTable;
 import sothoth.ocean.tablemodel.TableManager;
@@ -88,7 +88,7 @@ public final class Ocean
         String tablesClassName = conf.getTablesClassName();
         if (tablesClassName == null || tablesClassName.isEmpty())
         {
-            tablesClassName = "sothoth.ocean.table.Tables";
+            tablesClassName = "sothoth.test.table.Tables";
         }
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
 
@@ -122,11 +122,17 @@ public final class Ocean
     {
         LOGGER.info("ocean stop begin");
         LOGGER.info("start to shutdown procedure executor");
-        serializedExecutor.shutdown();
-        scheduleExecutor.shutdown();
-        if (scheduleExecutor.awaitTermination(1, TimeUnit.SECONDS))
+        if (serializedExecutor != null)
         {
-            LOGGER.info("shutdown procedure executor success");
+            serializedExecutor.shutdown();
+        }
+        if (scheduleExecutor != null)
+        {
+            scheduleExecutor.shutdown();
+            if (scheduleExecutor.awaitTermination(1, TimeUnit.SECONDS))
+            {
+                LOGGER.info("shutdown procedure executor success");
+            }
         }
 
         LOGGER.info("start to shutdown flush executor");
