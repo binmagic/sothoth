@@ -231,7 +231,7 @@
 				<version>${maven-checkstyle-plugin.version}</version>
 				<configuration>
 					<skip>${skip-checkstyle}</skip>
-					<configLocation>tools/codestyle/checkstyle.xml</configLocation>
+					<configLocation>codestyle/checkstyle.xml</configLocation>
 					<!-- 不需要检测的类的文件的位置 -->
 					<!--<suppressionsLocation>codestyle/suppressions.xml</suppressionsLocation>-->
 					<includeTestSourceDirectory>true</includeTestSourceDirectory>
