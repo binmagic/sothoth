@@ -1,9 +1,10 @@
 package sothoth.ocean.transaction;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
-import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -15,7 +16,7 @@ import java.util.Set;
  */
 public class Transaction
 {
-    private static final Logger LOGGER = Logger.getLogger("ocean");
+    private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     private static final ThreadLocal<Transaction> THREAD_LOCAL_TRANSACTION = ThreadLocal.withInitial(Transaction::new);
 
     /**

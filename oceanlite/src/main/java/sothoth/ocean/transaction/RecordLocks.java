@@ -1,7 +1,8 @@
 package sothoth.ocean.transaction;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import sothoth.ocean.util.ObjectPool;
-import org.apache.log4j.Logger;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -14,7 +15,7 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 public final class RecordLocks
 {
-    private static final Logger LOGGER = Logger.getLogger("ocean");
+    private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     public static final RecordLocks INS = new RecordLocks();
 
     private static final int MAX_SEGMENTS = 1 << 16;

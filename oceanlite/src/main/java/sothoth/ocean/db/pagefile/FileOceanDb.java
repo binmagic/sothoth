@@ -1,5 +1,7 @@
 package sothoth.ocean.db.pagefile;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import sothoth.ocean.base.Conf;
 import sothoth.common.Octets;
 import sothoth.ocean.base.Utils;
@@ -7,7 +9,6 @@ import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.meta.Meta;
 import sothoth.ocean.db.meta.MetaTable;
 import sothoth.ocean.util.TableConf;
-import org.apache.log4j.Logger;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
@@ -26,7 +27,7 @@ import java.util.concurrent.TimeUnit;
 
 public class FileOceanDb implements OceanDb, TableFilePathGetter
 {
-    private static final Logger LOGGER = Logger.getLogger("ocean");
+    private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     private Conf conf;
     private String dataDir = "db/data/";
     private String fullDataDir = null;
@@ -86,7 +87,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         id2tables.put(0, this.sysTable.getHashFile());
         name2FileTables.put(this.sysTable.getName(), this.sysTable.getHashFile());
         initTables(conf);
-        LOGGER.info(String.format("oceandb %d init success", region));
+        LOGGER.info("oceandb {} init success", region);
     }
 
     public boolean checkNeedTransform() throws Exception
@@ -346,7 +347,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         }
         catch (Exception e)
         {
-            LOGGER.error(String.format("table %d find error", tableId), e);
+            LOGGER.error("table {} find error", tableId, e);
             throw new RuntimeException(String.format("table %d find error", tableId));
         }
     }
@@ -395,7 +396,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         }
         catch (Throwable e)
         {
-            LOGGER.fatal("fatal error on db flush", e);
+            LOGGER.error("fatal error on db flush", e);
             System.exit(3);
         }
     }

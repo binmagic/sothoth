@@ -3,12 +3,13 @@ package sothoth.ocean.tablemodel;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheStats;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import sothoth.common.Octets;
 import sothoth.common.ConcurrentHashSet;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
-import org.apache.log4j.Logger;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -17,7 +18,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public abstract class FileTable<K, V> extends Table<K, V>
 {
-    private static final Logger LOGGER = Logger.getLogger("ocean");
+    private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     private final Cache<K, Record<K, V>> cached;
     private final AtomicLong nextKey = new AtomicLong();
 
@@ -43,8 +44,8 @@ public abstract class FileTable<K, V> extends Table<K, V>
     {
         super(id, name, lockName);
         oceanDb = OceanDbEnum.FILE.oceanDb;
-        CacheBuilder<Object, Object> cacheBuilder = CacheBuilder.newBuilder().concurrencyLevel(256).maximumSize(localCacheSize)
-                                                            .expireAfterAccess(expireMinutes, TimeUnit.MINUTES);
+        CacheBuilder<Object, Object> cacheBuilder =
+            CacheBuilder.newBuilder().concurrencyLevel(256).maximumSize(localCacheSize).expireAfterAccess(expireMinutes, TimeUnit.MINUTES);
         if (oceanDb.getRecordStatus())
         {
             cached = cacheBuilder.recordStats().build();
@@ -233,9 +234,8 @@ public abstract class FileTable<K, V> extends Table<K, V>
             try
             {
                 CacheStats stats = cached.stats();
-                LOGGER.info(String.format("[Cache],table=%s,size=%s,total=%s,hit=%s,hitRate=%s,miss=%s,missRate=%s,loadAvg=%s,eviction=%s", this.name,
-                        cached.size(), stats.requestCount(), stats.hitCount(), stats.hitRate(), stats.missCount(), stats.missRate(), stats.averageLoadPenalty(),
-                        stats.evictionCount()));
+                LOGGER.info("[Cache],table={},size={},total={},hit={},hitRate={},miss={},missRate={},loadAvg={},eviction={}", this.name, cached.size(),
+                    stats.requestCount(), stats.hitCount(), stats.hitRate(), stats.missCount(), stats.missRate(), stats.averageLoadPenalty(), stats.evictionCount());
             }
             catch (Exception e)
             {

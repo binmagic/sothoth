@@ -1,6 +1,7 @@
 package sothoth.ocean.db.meta;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -14,7 +15,7 @@ import java.util.Objects;
 
 public final class Meta
 {
-    private static final Logger LOGGER = Logger.getLogger("ocean");
+    private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     Map<String, Bean> beans = new HashMap<>();
     Map<String, MetaTable> tables = new HashMap<>();
 

@@ -1,10 +1,11 @@
 package sothoth.ocean.db.pagefile;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.util.BufferedFileChannelReader;
 import sothoth.ocean.util.BufferedFileChannelWriter;
-import org.apache.log4j.Logger;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -20,7 +21,7 @@ import java.util.Map;
 
 public final class DbLogger
 {
-    private static final Logger LOGGER = Logger.getLogger("ocean");
+    private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     public static final String LOG_FILE_NAME = "ocean.olog";
 
     private static final int ST_NORMAL = 0;
@@ -236,7 +237,7 @@ public final class DbLogger
     {
         try
         {
-            LOGGER.info(String.format("clean old logs before %d begin ...", maxLogId));
+            LOGGER.info("clean old logs before {} begin ...", maxLogId);
 
             File[] files = new File(dir).listFiles();
             for (File file : files)
@@ -255,17 +256,17 @@ public final class DbLogger
                 {
                     if (!file.delete())
                     {
-                        LOGGER.warn(String.format("delete log file %s failed", file.getPath()));
+                        LOGGER.warn("delete log file {} failed", file.getPath());
                     }
                 }
             }
 
-            LOGGER.info(String.format("clean old logs before %d end", maxLogId));
+            LOGGER.info("clean old logs before {} end", maxLogId);
 
         }
         catch (Exception e)
         {
-            LOGGER.error(String.format("clean old logs before %d error", maxLogId), e);
+            LOGGER.error("clean old logs before {} error", maxLogId, e);
         }
     }
 
@@ -277,7 +278,7 @@ public final class DbLogger
         LogFrameInfo totalLogFrame = new LogFrameInfo();
         totalLogFrame.logId = Long.MAX_VALUE;
         totalLogFrame.logTime = Long.MAX_VALUE;
-        totalLogFrame.tablePages = new HashMap<String, Map<Long, Page>>();
+        totalLogFrame.tablePages = new HashMap<>();
         while (reader.position() < reader.size())
         {
             LogFrameInfo logFrame = new LogFrameInfo();
@@ -496,7 +497,7 @@ public final class DbLogger
                     long pos = reader.position();
                     redoLogFrame(redoTableFiles, reader, frameStart, tableFilePathGetter);
                     reader.position(pos);
-                    LOGGER.info(String.format("log %d redo success", logId));
+                    LOGGER.info("log {} redo success", logId);
                 }
             }
             catch (IOException e)
