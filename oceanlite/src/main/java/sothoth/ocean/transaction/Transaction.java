@@ -27,6 +27,9 @@ public class Transaction
     private Set<ITable> visitedTables = new HashSet<>();
     private Set<RecordKey> locks = new HashSet<>();
     private boolean readOnly = false;
+    /**
+     * 表示当前锁的获取顺序是不是正确（从大到小），如果不正确，后续就不能继续加锁了
+     */
     private boolean lockOrderIsRight = true;
 
     public final void setProcedureId(long pId)

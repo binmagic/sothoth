@@ -122,9 +122,13 @@ public final class Ocean
             int initialDelay = flushPeriod / 2 + flushPeriod;
             flushExecutor.scheduleAtFixedRate(oceanDb::checkAndBackup, initialDelay, flushPeriod, TimeUnit.SECONDS);
         }
+        // 每隔10分钟清理一次锁
         flushExecutor.scheduleAtFixedRate(this::cleanupLocks, 10, 10, TimeUnit.MINUTES);
     }
 
+    /**
+     * 这里主要是关闭各个线程池里的线程
+     */
     public void stop() throws Exception
     {
         LOGGER.info("ocean stop begin");
@@ -235,6 +239,7 @@ public final class Ocean
         List<FileTable<?, ?>> changedTables;
         try
         {
+            // Stop the world
             while (!lock.tryLock(1000L, TimeUnit.MILLISECONDS))
             {
                 // 没有获得写锁，打行日志，等1秒，然后再次尝试获取锁
@@ -272,12 +277,9 @@ public final class Ocean
             {
                 LOGGER.error("table {} flush error", fileTable.getId(), e);
             }
-
             fileTable.clearFlush();
         }
-
         OceanDb.getIns().flush(stop);
-
         LOGGER.info("ocean flush end");
     }
 
@@ -296,6 +298,7 @@ public final class Ocean
     {
         LOGGER.info("ocean cleanup locks begin");
         Lock lock = getFlushWriteLock();
+        // Stop the world
         lock.lock();
         try
         {

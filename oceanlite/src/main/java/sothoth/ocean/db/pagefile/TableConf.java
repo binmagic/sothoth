@@ -1,23 +1,23 @@
-package sothoth.ocean.util;
+package sothoth.ocean.db.pagefile;
 
 import sothoth.ocean.base.Utils;
 
 import org.w3c.dom.Element;
 
-public final class TableConf
+final class TableConf
 {
-    public static final int DEFAULT_RECORD_CACHE_SIZE = 10000;
-    public static final int DEFAULT_PAGE_CACHE_SIZE = 256;
-    public static final int DEFAULT_HASH_BUCKET_NUM = 10000;
+    static final int DEFAULT_RECORD_CACHE_SIZE = 10000;
+    static final int DEFAULT_PAGE_CACHE_SIZE = 256;
+    static final int DEFAULT_HASH_BUCKET_NUM = 10000;
 
-    public final int id;
-    public final String name;
-    public final String lockName;
-    public final String persist;
-    public final int recordCacheSize;
-    public final int pageCacheSize;
+    final int id;
+    final String name;
+    final String lockName;
+    final String persist;
+    final int recordCacheSize;
+    final int pageCacheSize;
 
-    public TableConf(Element element)
+    TableConf(Element element)
     {
         id = Utils.getIntValue(element, "id", -1);
         name = element.getAttribute("name").toLowerCase();

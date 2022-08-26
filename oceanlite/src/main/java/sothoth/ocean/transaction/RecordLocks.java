@@ -4,11 +4,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sothoth.ocean.util.ObjectPool;
 
-import java.util.Collection;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
+import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.stream.Stream;
 
 /**
  * 管理全局所有的记录锁。 这些锁分成各个段（Segment）保存，避免严重的并发冲突，只在Segment内部需要加锁
@@ -22,8 +23,8 @@ public final class RecordLocks
 
     private final int segmentShift;
     private final int segmentMask;
-    private Segment[] segments;
-    private LockPool lockPool = new LockPool(10000);
+    private final Segment[] segments;
+    private final LockPool lockPool = new LockPool(10000);
 
     public RecordLocks()
     {
@@ -50,37 +51,30 @@ public final class RecordLocks
         }
         this.segmentShift = 32 - i;
         this.segmentMask = j - 1;
-        this.segments = new Segment[j];
-        for (int k = 0; k < this.segments.length; k++)
-        {
-            this.segments[k] = new Segment();
-        }
+        this.segments = Stream.generate(Segment::new).limit(j).toArray(Segment[]::new);
     }
 
     public void checkAndLock(RecordKey lockKey, long arg)
     {
-        Lock lock = segmentFor(lockKey.hashCode()).get(lockKey);
+        RecordLock lock = segmentFor(lockKey.hashCode()).get(lockKey);
         lock.checkAndLock(arg);
     }
 
     public boolean lockAndCheck(RecordKey lockKey, long arg)
     {
-        Lock lock = segmentFor(lockKey.hashCode()).get(lockKey);
+        RecordLock lock = segmentFor(lockKey.hashCode()).get(lockKey);
         return lock.lockAndCheck(arg);
     }
 
     public void unlock(RecordKey lockKey, long arg)
     {
-        Lock lock = segmentFor(lockKey.hashCode()).get(lockKey);
+        RecordLock lock = segmentFor(lockKey.hashCode()).get(lockKey);
         lock.unlock(arg);
     }
 
     public void cleanup()
     {
-        for (Segment segment : segments)
-        {
-            segment.cleanup();
-        }
+        Arrays.stream(segments).forEach(Segment::cleanup);
     }
 
     private Segment segmentFor(int hashcode)
@@ -102,55 +96,24 @@ public final class RecordLocks
      */
     private static final class Segment
     {
-        private final HashMap<RecordKey, Lock> locksMap;
-        private final ReentrantLock sync = new ReentrantLock();
+        private final Map<RecordKey, RecordLock> locksMap = new LinkedHashMap<>();
 
-        Segment()
+        public synchronized RecordLock get(RecordKey key)
         {
-            this.locksMap = new LinkedHashMap<>();
+            return locksMap.computeIfAbsent(key, k -> INS.lockPool.allocate());
         }
 
-        public Lock get(RecordKey key)
+        /**
+         * 把锁对象全部归还给对象池
+         */
+        public synchronized void cleanup()
         {
-            sync.lock();
-            try
-            {
-                Lock lock = locksMap.get(key);
-                if (lock == null)
-                {
-                    lock = INS.lockPool.allocate();
-                    locksMap.put(key, lock);
-                }
-
-                return lock;
-            }
-            finally
-            {
-                sync.unlock();
-            }
-        }
-
-        public void cleanup()
-        {
-            sync.lock();
-            try
-            {
-                Collection<Lock> values = locksMap.values();
-                for (Lock lock : values)
-                {
-                    INS.lockPool.recycle(lock);
-                }
-
-                locksMap.clear();
-            }
-            finally
-            {
-                sync.unlock();
-            }
+            locksMap.values().forEach(INS.lockPool::recycle);
+            locksMap.clear();
         }
     }
 
-    private static final class LockPool extends ObjectPool<Lock>
+    private static final class LockPool extends ObjectPool<RecordLock>
     {
         LockPool(int capacity)
         {
@@ -158,78 +121,85 @@ public final class RecordLocks
         }
 
         @Override
-        protected Lock createObject()
+        protected RecordLock createObject()
         {
-            return new Lock();
+            return new RecordLock();
         }
 
         @Override
-        protected void initObject(Lock obj)
+        protected void initObject(RecordLock lock)
         {
-            obj.reset();
+            lock.reset();
         }
     }
 
-    private static final class Lock
+    private static final class RecordLock
     {
         private final ReentrantLock sync = new ReentrantLock(true);
-        private final LinkedList<Long> waittingList = new LinkedList<>();
+        // FIXME waitingList里元素的大小是什么含义？
+        private final LinkedList<Long> waitingList = new LinkedList<>();
 
         public void checkAndLock(long arg)
         {
+            // 这个arg不能比waitingList最后一个元素大，只能更小，然后arg放到列表的尾部，
+            // 那就是说，waitingList从大到小排序了
+            // 从应用层可以看出，arg是Procedure的编号，从零开始递增
+            // arg是当前锁的拥有者吗，也就是哪个Procedure拥有锁
             synchronized (this)
             {
-                if (waittingList.size() > 0)
+                if (!waitingList.isEmpty())
                 {
-                    long tail = waittingList.peekLast();
-                    if (arg > tail)
+                    if (arg > waitingList.peekLast())
                     {
                         throw new LockOrderException();
                     }
                 }
-
-                waittingList.addLast(arg);
+                waitingList.addLast(arg);
             }
 
             while (true)
             {
                 sync.lock();
-
                 synchronized (this)
                 {
-                    if (waittingList.peekFirst() == arg)
+                    if (waitingList.peekFirst() == arg)
                     {
+                        // 这里退出循环，sync锁没有释放，也就表示被调用者拥有了
                         break;
                     }
                 }
-
                 sync.unlock();
             }
         }
 
+        /**
+         * 先强制获取锁，然后返回获取锁的顺序是不是正确的。
+         *
+         * @param arg 锁的拥有者
+         * @return waitingList的顺序是不是降序，true-是降序
+         */
         public boolean lockAndCheck(long arg)
         {
             sync.lock();
 
             synchronized (this)
             {
-                if (waittingList.size() == 0)
-                {
-                    waittingList.addFirst(arg);
-                    return true;
-                }
-
-                long head = waittingList.peekFirst();
-                waittingList.addFirst(arg);
-                return arg > head;
+                boolean result = waitingList.isEmpty() || arg > waitingList.peekFirst();
+                waitingList.addFirst(arg);
+                return result;
             }
         }
 
+        /**
+         * 释放锁。按正常逻辑，此时waitingList的第一个元素应该就是arg
+         *
+         * @param arg 锁的拥有者
+         */
         public void unlock(long arg)
         {
             synchronized (this)
             {
-                if (waittingList.removeFirst() != arg)
+                if (waitingList.removeFirst() != arg)
                 {
                     LOGGER.error("unlock error");
                     return;
@@ -243,7 +213,7 @@ public final class RecordLocks
         {
             synchronized (this)
             {
-                waittingList.clear();
+                waitingList.clear();
             }
         }
     }

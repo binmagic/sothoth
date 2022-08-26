@@ -109,7 +109,7 @@ public abstract class Procedure extends Task
             trans.setProcedureId(id);
             boolean result = false;
             boolean needRedo = false;
-            // 这里获得的是一个读锁，也就是当系统flush的时候不能操作
+            // 这里获得的是一个Ocean框架全局读锁，也就是当系统flush或者清理锁的时候不能执行Procedure
             final Lock lock = Ocean.getInstance().getFlushReadLock();
             lock.lock();
 

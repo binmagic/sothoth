@@ -8,7 +8,6 @@ import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.meta.Meta;
 import sothoth.ocean.db.meta.MetaTable;
-import sothoth.ocean.util.TableConf;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
