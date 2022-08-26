@@ -93,6 +93,7 @@ public final class RecordLocks
 
     /**
      * 保存锁的分段
+     * FIXME 如果把locksMap换成ConcurrentHashMap，是不是就不需要Segment了？
      */
     private static final class Segment
     {
@@ -105,6 +106,7 @@ public final class RecordLocks
 
         /**
          * 把锁对象全部归还给对象池
+         * FIXME 因为Ocean.cleanupLocks加了全局写锁，这里已经不需要同步了
          */
         public synchronized void cleanup()
         {

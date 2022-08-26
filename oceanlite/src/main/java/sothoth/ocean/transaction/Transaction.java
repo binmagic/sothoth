@@ -99,15 +99,15 @@ public class Transaction
         if (locks.isEmpty())
         {
             lockOrderIsRight = RecordLocks.INS.lockAndCheck(lockKey, procedureId);
-            locks.add(lockKey);
-            return true;
         }
-        if (!lockOrderIsRight)
+        else if (lockOrderIsRight)
+        {
+            RecordLocks.INS.checkAndLock(lockKey, procedureId);
+        }
+        else
         {
             throw new LockOrderException();
         }
-
-        RecordLocks.INS.checkAndLock(lockKey, procedureId);
         locks.add(lockKey);
         return true;
     }
@@ -139,7 +139,6 @@ public class Transaction
         }
         catch (Throwable throwable)
         {
-            // TODO： 所有的日志，全都换成log4j的日志行式
             LOGGER.error("transaction rollback error", throwable);
             Runtime.getRuntime().halt(1000);
         }

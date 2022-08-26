@@ -30,6 +30,10 @@ public final class Ocean
 
     private Conf conf;
     private int id;
+    /**
+     * 保存lockName和lockOrder的映射关系。
+     * lockOrder与lockName之间没有内在的逻辑关系，lockOrder是根据查询顺序生成的
+     */
     private final Map<String, Integer> lockName2Order;
     /**
      * 异步任务串行化执行器，由任务的queueKey决定是否需要串行
@@ -255,18 +259,23 @@ public final class Ocean
         }
         finally
         {
-            // 释放写锁
+            // 释放写锁，世界恢复运转
             lock.unlock();
         }
 
+        flushChangedTables(changedTables);
+        OceanDb.getIns().flush(stop);
+        LOGGER.info("ocean flush end");
+    }
+
+    private void flushChangedTables(List<FileTable<?, ?>> changedTables)
+    {
         if (changedTables.isEmpty())
         {
             LOGGER.info("ocean snapshot end, no change");
             return;
         }
-
         LOGGER.info("ocean flush begin, changed table num:{}", changedTables.size());
-
         for (FileTable<?, ?> fileTable : changedTables)
         {
             try
@@ -279,8 +288,6 @@ public final class Ocean
             }
             fileTable.clearFlush();
         }
-        OceanDb.getIns().flush(stop);
-        LOGGER.info("ocean flush end");
     }
 
     /**

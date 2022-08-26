@@ -9,6 +9,7 @@ import sothoth.ocean.transaction.RecordKey;
 import sothoth.ocean.transaction.Transaction;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -17,6 +18,12 @@ public abstract class Table<K, V> implements ITable
     protected final int id;
     protected final String name;
     protected final String lockName;
+    /**
+     * 只要lockName不一样，lockOrder一定不一样，它就是lockName的另一种表达。
+     * <br>
+     * 此外，lockOrder会变成RecordKey的id。这样，RecordKey实际表达的是lockName+表记录的主键
+     * FIXME 试想，如果把RecordKey里的id换成lockName，那么这个lockOrder是不是不需要了？
+     */
     protected final int lockOrder;
     Map<String, Change> initialChanges = null;
     final ListenerMap<K, V> listeners = new ListenerMap<>();
@@ -31,12 +38,7 @@ public abstract class Table<K, V> implements ITable
         this.id = id;
         this.name = name;
         this.lockName = lockName.toLowerCase();
-        Integer order = Ocean.INSTANCE.getLockOrder(this.lockName);
-        if (order == null)
-        {
-            throw new RuntimeException("table " + name + " not assign lock order");
-        }
-        lockOrder = order;
+        lockOrder = Ocean.INSTANCE.getLockOrder(this.lockName);
         TableManager.getInstance().addTable(this);
     }
 
@@ -329,8 +331,7 @@ public abstract class Table<K, V> implements ITable
 
         K key = nextKey();
 
-        RecordKey lock = new RecordKey(lockOrder, key);
-        transaction.addLock(lock);
+        transaction.addLock(new RecordKey(lockOrder, key));
         TableLocalCache<K, V> cache = localCache.get();
         cache.put(new Record<K, V>(this, key, value, Record.State.ADD), true);
         return key;
@@ -451,7 +452,7 @@ public abstract class Table<K, V> implements ITable
         return record == null ? null : record.getValue();
     }
 
-    public final void lock(java.util.Collection<K> keys)
+    public final void lock(Collection<K> keys)
     {
         Transaction transaction = Transaction.current();
         transaction.visitTable(this);
@@ -551,9 +552,8 @@ public abstract class Table<K, V> implements ITable
     {
         Transaction transaction = Transaction.current();
         transaction.visitTable(this);
-        Record<K, V> record = null;
-        RecordKey lock = new RecordKey(lockOrder, key);
-        transaction.addLock(lock);
+        Record<K, V> record;
+        transaction.addLock(new RecordKey(lockOrder, key));
         record = findRecord(key, true);
 
         return record;
@@ -563,9 +563,8 @@ public abstract class Table<K, V> implements ITable
     {
         Transaction transaction = Transaction.current();
         transaction.visitTable(this);
-        Record<K, V> record = null;
-        RecordKey lock = new RecordKey(lockOrder, key);
-        transaction.addLock(lock);
+        Record<K, V> record;
+        transaction.addLock(new RecordKey(lockOrder, key));
         record = findRecordInCache(key);
 
         return record;
