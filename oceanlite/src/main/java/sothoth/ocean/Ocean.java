@@ -32,6 +32,7 @@ public final class Ocean
     private int id;
     /**
      * 保存lockName和lockOrder的映射关系。
+     * <br>
      * lockOrder与lockName之间没有内在的逻辑关系，lockOrder是根据查询顺序生成的
      */
     private final Map<String, Integer> lockName2Order;
@@ -209,7 +210,6 @@ public final class Ocean
     public void onProcedureRunEnd(Procedure p, long usedTime)
     {
         runningProcedureCount.decrementAndGet();
-
         ProcedureStat stat = procedureStats.get(p.getClass());
         stat.onRunEnd(usedTime);
     }
@@ -301,6 +301,15 @@ public final class Ocean
         LOGGER.warn(content);
     }
 
+    /**
+     * 把所有的锁（也就是RecordLock）放回对象池，作为顶层调用者，必须保证没有任何线程正在使用这些锁。
+     * <br>
+     * 保证的方法是两点：
+     * <br>
+     * 一：Procedure在执行前需要获取FlushLock的读锁，能获取得到说明没有写锁在使用
+     * <br>
+     * 二：释放锁之前先获取FlushLock的写锁，能获取到说明没有读锁在使用，也就是没有Procedure在执行事务
+     */
     private void cleanupLocks()
     {
         LOGGER.info("ocean cleanup locks begin");

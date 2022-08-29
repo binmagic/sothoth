@@ -72,6 +72,9 @@ public final class RecordLocks
         lock.unlock(arg);
     }
 
+    /**
+     * 把所有的锁（也就是RecordLock）放回对象池。当然必须确保没有任何线程正在使用锁，这需要调用者来保证
+     */
     public void cleanup()
     {
         Arrays.stream(segments).forEach(Segment::cleanup);

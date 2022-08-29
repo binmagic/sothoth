@@ -1,8 +1,17 @@
 package sothoth.ocean;
 
+/**
+ * 对某一种Procedure（Procedure的一个子类）的执行情况进行统计
+ */
 public class ProcedureStat
 {
-    private String name;
+    /**
+     * Procedure的Class Name
+     */
+    private final String name;
+    /**
+     * 这种Procedure是否正在执行，执行前+1，执行后-1
+     */
     public long runningCount;
     public long totalRunNum;
     public long totalRunTime;
@@ -14,28 +23,21 @@ public class ProcedureStat
         this.name = name;
     }
 
-    public void onRunBegin()
+    public synchronized void onRunBegin()
     {
-        synchronized (this)
-        {
-            ++runningCount;
-            ++totalRunNum;
-        }
-
+        ++runningCount;
+        ++totalRunNum;
     }
 
-    public void onRunEnd(long timeUsed)
+    public synchronized void onRunEnd(long timeUsed)
     {
-        synchronized (this)
+        --runningCount;
+        totalRunTime += timeUsed;
+        if (timeUsed > maxRunTime)
         {
-            --runningCount;
-            totalRunTime += timeUsed;
-            if (timeUsed > maxRunTime)
-            {
-                maxRunTime = timeUsed;
-            }
-            lastRunTime = timeUsed;
+            maxRunTime = timeUsed;
         }
+        lastRunTime = timeUsed;
     }
 
     boolean isProcedureRunning()
