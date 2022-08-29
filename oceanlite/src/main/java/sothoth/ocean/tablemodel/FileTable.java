@@ -184,7 +184,7 @@ public abstract class FileTable<K, V> extends Table<K, V>
     @Override
     protected void putRecord(Record<K, V> record)
     {
-        K key = (K)record.getKey();
+        K key = record.getKey();
         cached.put(key, record);
         changed.put(key, record);
         removed.remove(key);
@@ -211,9 +211,6 @@ public abstract class FileTable<K, V> extends Table<K, V>
 
     public void flush() throws Exception
     {
-        // TODO： 这块完全可以改成成员变量， 并抽象出来
-        //  ocean.db.OceanDb oceanDb = ocean.db.OceanDb.getIns();
-
         if (flushingNextKey != oceanDb.getNextKey(id))
         {
             oceanDb.setNextKey(id, flushingNextKey);

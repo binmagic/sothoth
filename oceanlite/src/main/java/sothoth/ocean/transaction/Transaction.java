@@ -27,6 +27,9 @@ public class Transaction
     private Set<ITable> visitedTables = new HashSet<>();
     private Set<RecordKey> locks = new HashSet<>();
     private boolean readOnly = false;
+    /**
+     * 表示当前锁的获取顺序是不是正确（从大到小），如果不正确，后续就不能继续加锁了
+     */
     private boolean lockOrderIsRight = true;
 
     public final void setProcedureId(long pId)
@@ -96,15 +99,15 @@ public class Transaction
         if (locks.isEmpty())
         {
             lockOrderIsRight = RecordLocks.INS.lockAndCheck(lockKey, procedureId);
-            locks.add(lockKey);
-            return true;
         }
-        if (!lockOrderIsRight)
+        else if (lockOrderIsRight)
+        {
+            RecordLocks.INS.checkAndLock(lockKey, procedureId);
+        }
+        else
         {
             throw new LockOrderException();
         }
-
-        RecordLocks.INS.checkAndLock(lockKey, procedureId);
         locks.add(lockKey);
         return true;
     }
@@ -136,7 +139,6 @@ public class Transaction
         }
         catch (Throwable throwable)
         {
-            // TODO： 所有的日志，全都换成log4j的日志行式
             LOGGER.error("transaction rollback error", throwable);
             Runtime.getRuntime().halt(1000);
         }

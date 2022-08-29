@@ -6,6 +6,9 @@ import org.yaml.snakeyaml.Yaml;
 
 import java.io.InputStream;
 
+/**
+ * 当元数据改变时，对数据库进行迁移的工具
+ */
 public final class Transform
 {
     public static void main(String[] args) throws Exception

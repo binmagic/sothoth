@@ -40,6 +40,8 @@ public interface OceanDb
 
     boolean checkNeedTransform() throws Exception;
 
+    boolean isSupportBackup();
+
     void checkAndBackup();
 
     void flush(boolean stop);

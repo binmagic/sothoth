@@ -73,9 +73,15 @@ public class MongodbOceanDb implements OceanDb
     }
 
     @Override
+    public boolean isSupportBackup()
+    {
+        return false;
+    }
+
+    @Override
     public void checkAndBackup()
     {
-
+        throw new UnsupportedOperationException();
     }
 
     @Override
