@@ -351,10 +351,22 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         }
     }
 
+    @Override
+    public <K, V> V find(String name, String keyName, K key, Class<V> clazz)
+    {
+        return null;
+    }
+
     public void put(final int tableId, final Octets key, final Octets value) throws IOException
     {
         HashFile table = id2tables.get(tableId);
         table.put(key, value);
+    }
+
+    @Override
+    public <V> void put(String name, V value, Class<V> clazz)
+    {
+
     }
 
     public void remove(final int tableId, final Octets key) throws IOException

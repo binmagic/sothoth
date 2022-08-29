@@ -1,9 +1,11 @@
-/** 此代码由工具自动生成，请勿手动修改 */
+/**
+ * 此代码由工具自动生成，请勿手动修改
+ */
 
 package sothoth.test.table;
 
 import meta.common.io.Octets;
-import sothoth.ocean.tablemodel.FileTable;
+import sothoth.ocean.tablemodel.MongoDBTable;
 import sothoth.ocean.tablemodel.Table;
 import sothoth.test.bean.AccountData;
 
@@ -37,6 +39,7 @@ public final class Account2AccountData
 
     public static boolean add(String key, AccountData value)
     {
+        value.setId(key);
         return INS.add(key, value);
     }
 
@@ -74,7 +77,7 @@ public final class Account2AccountData
         INS = new InnerAccount2AccountData();
     }
 
-    private static final class InnerAccount2AccountData extends FileTable<String, AccountData>
+    private static final class InnerAccount2AccountData extends MongoDBTable<String, AccountData>
     {
         private InnerAccount2AccountData()
         {
@@ -107,6 +110,12 @@ public final class Account2AccountData
             AccountData value = new AccountData();
             oc.pop(value);
             return value;
+        }
+
+        @Override
+        protected Class<AccountData> getValueClass()
+        {
+            return AccountData.class;
         }
     }
 }

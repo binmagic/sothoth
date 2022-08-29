@@ -3,7 +3,6 @@ package sothoth.ocean.tablemodel;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheStats;
-import meta.common.io.Octets;
 import meta.common.util.concurrent.ConcurrentHashSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,7 +10,6 @@ import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
 
-import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -125,13 +123,15 @@ public abstract class MongoDBTable<K, V> extends FlushableTable<K, V>
             return null;
         }
 
-        Octets value = oceanDb.find(id, marshalKey(key));
-        if (value == null)
-        {
-            return null;
-        }
+        //        Octets value = oceanDb.find(id, marshalKey(key));
+        //        if (value == null)
+        //        {
+        //            return null;
+        //        }
+        //        record = new Record<>(this, key, unmarshalValue(value));
 
-        record = new Record<>(this, key, unmarshalValue(value));
+        V v = oceanDb.find(name, getKeyName(), key, getValueClass());
+        record = new Record<>(this, key, v);
         cached.put(key, record);
         return record;
     }
@@ -225,10 +225,12 @@ public abstract class MongoDBTable<K, V> extends FlushableTable<K, V>
             oceanDb.remove(id, marshalKey(key));
         }
 
-        for (Map.Entry<K, Record<K, V>> entry : flushingChanged.entrySet())
-        {
-            oceanDb.put(id, marshalKey(entry.getKey()), marshalValue(entry.getValue().getValue()));
-        }
+        //        for (Map.Entry<K, Record<K, V>> entry : flushingChanged.entrySet())
+        //        {
+        //            oceanDb.put(id, marshalKey(entry.getKey()), marshalValue(entry.getValue().getValue()));
+        //        }
+
+        flushingChanged.values().forEach(record -> oceanDb.put(name, record.getValue(), getValueClass()));
 
         if (oceanDb.getRecordStatus())
         {
@@ -245,6 +247,13 @@ public abstract class MongoDBTable<K, V> extends FlushableTable<K, V>
             }
         }
     }
+
+    protected String getKeyName()
+    {
+        return "_id";
+    }
+
+    protected abstract Class<V> getValueClass();
 
     @Override
     public void clearFlush()

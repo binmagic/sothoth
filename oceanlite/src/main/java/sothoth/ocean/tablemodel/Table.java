@@ -333,7 +333,7 @@ public abstract class Table<K, V> implements ITable
 
         transaction.addLock(new RecordKey(lockOrder, key));
         TableLocalCache<K, V> cache = localCache.get();
-        cache.put(new Record<K, V>(this, key, value, Record.State.ADD), true);
+        cache.put(new Record<>(this, key, value, Record.State.ADD), true);
         return key;
     }
 

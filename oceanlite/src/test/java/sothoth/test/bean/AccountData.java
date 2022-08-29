@@ -1,8 +1,11 @@
-/** 此代码由工具自动生成，请勿手动修改 */
+/**
+ * 此代码由工具自动生成，请勿手动修改
+ */
 
 package sothoth.test.bean;
 
 import meta.common.io.Octets;
+import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
@@ -13,7 +16,7 @@ import sothoth.ocean.transaction.log.BasicLog;
 
 public final class AccountData extends Bean
 {
-    private long id;
+    private String id;
     private long roleId;
     private int createTime;
 
@@ -32,6 +35,16 @@ public final class AccountData extends Bean
         assign(data);
     }
 
+    public String getId()
+    {
+        return id;
+    }
+
+    public void setId(String id)
+    {
+        this.id = id;
+    }
+
     public long getRoleId()
     {
         return roleId;
@@ -44,43 +57,47 @@ public final class AccountData extends Bean
 
     public void setRoleId(long v)
     {
-        Transaction.current().addLog(new Field(this, "roleId")
+        if (Procedure.isInProcedure())
         {
-            @Override
-            public Log createLog()
+            Transaction.current().addLog(new Field(this, "roleId")
             {
-                return new BasicLog<Long>(this, roleId)
+                @Override
+                public Log createLog()
                 {
-                    @Override
-                    public void rollback()
+                    return new BasicLog<Long>(this, roleId)
                     {
-                        roleId = old;
-                    }
-                };
-            }
-        });
-
+                        @Override
+                        public void rollback()
+                        {
+                            roleId = old;
+                        }
+                    };
+                }
+            });
+        }
         roleId = v;
     }
 
     public void setCreateTime(int v)
     {
-        Transaction.current().addLog(new Field(this, "createTime")
+        if (Procedure.isInProcedure())
         {
-            @Override
-            public Log createLog()
+            Transaction.current().addLog(new Field(this, "createTime")
             {
-                return new BasicLog<Integer>(this, createTime)
+                @Override
+                public Log createLog()
                 {
-                    @Override
-                    public void rollback()
+                    return new BasicLog<Integer>(this, createTime)
                     {
-                        createTime = old;
-                    }
-                };
-            }
-        });
-
+                        @Override
+                        public void rollback()
+                        {
+                            createTime = old;
+                        }
+                    };
+                }
+            });
+        }
         createTime = v;
     }
 

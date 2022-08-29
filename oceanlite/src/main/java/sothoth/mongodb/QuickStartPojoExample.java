@@ -25,8 +25,8 @@ public class QuickStartPojoExample
         try (MongoClient mongoClient = MongoClients.create(uri))
         {
             MongoDatabase database = mongoClient.getDatabase("sample").withCodecRegistry(pojoCodecRegistry);
-            testPut(database);
-//            testFind(database);
+            //            testPut(database);
+            testFindAccount(database);
         }
     }
 
@@ -56,5 +56,18 @@ public class QuickStartPojoExample
     {
         MongoCollection<T> collection = database.getCollection("movies", clazz);
         return collection.find(eq("title", key)).first();
+    }
+
+    private static void testFindAccount(MongoDatabase database)
+    {
+        AccountData result = find(database, "account2accountdata", "createTime", 1661762900, AccountData.class);
+        System.out.println(result);
+        System.out.println(result.getId().getTimestamp());
+    }
+
+    private static <T> T find(MongoDatabase database, String name, String keyName, Object key, Class<T> clazz)
+    {
+        MongoCollection<T> collection = database.getCollection(name, clazz);
+        return collection.find(eq(keyName, key)).first();
     }
 }

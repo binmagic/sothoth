@@ -7,8 +7,8 @@ import java.util.Map;
 
 public abstract class Bean implements Marshal
 {
-    protected Field field;
-    final int hash = super.hashCode();
+    protected transient Field field;
+    transient final int hash = super.hashCode();
 
     public Bean()
     {
@@ -73,7 +73,7 @@ public abstract class Bean implements Marshal
         return null;
     }
 
-    public Log getFieldLog()
+    public Log createFieldLog()
     {
         return new FieldLog();
     }

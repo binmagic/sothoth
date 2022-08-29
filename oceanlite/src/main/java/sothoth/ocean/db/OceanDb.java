@@ -32,7 +32,11 @@ public interface OceanDb
 
     Octets find(int id, Octets marshalKey);
 
+    <K, V> V find(String name, String keyName, K key, Class<V> clazz);
+
     void put(int id, Octets marshalKey, Octets marshalValue) throws IOException;
+
+    <V> void put(String name, V value, Class<V> clazz);
 
     void remove(int id, Octets marshalKey) throws IOException;
 

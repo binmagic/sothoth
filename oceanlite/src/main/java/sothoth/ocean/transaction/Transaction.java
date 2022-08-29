@@ -9,6 +9,7 @@ import sothoth.ocean.base.Log;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -237,7 +238,7 @@ public class Transaction
         if (obj instanceof Bean)
         {
             Bean bean = (Bean)obj;
-            Log log = bean.getFieldLog();
+            Log log = bean.createFieldLog();
             bean.setField(field);
             Transaction.current().addLog(new Field(bean, "field"), log);
         }
