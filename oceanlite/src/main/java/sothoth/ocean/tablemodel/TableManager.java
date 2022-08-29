@@ -42,9 +42,9 @@ public final class TableManager
         }
     }
 
-    public List<FileTable<?, ?>> getChangedTables()
+    public List<Flushable> getChangedTables()
     {
-        return tables.values().stream().filter(t -> t instanceof FileTable).map(t -> (FileTable<?, ?>)t).filter(FileTable::snapshot).collect(Collectors.toList());
+        return tables.values().stream().filter(t -> t instanceof Flushable).map(t -> (Flushable)t).filter(Flushable::snapshot).collect(Collectors.toList());
     }
 
     public String dumpFileTableCacheSize()
