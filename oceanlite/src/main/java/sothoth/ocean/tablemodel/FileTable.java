@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
-public abstract class FileTable<K, V> extends Table<K, V>
+public abstract class FileTable<K, V> extends Table<K, V> implements Flushable
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     private final Cache<K, Record<K, V>> cached;
@@ -190,6 +190,7 @@ public abstract class FileTable<K, V> extends Table<K, V>
         removed.remove(key);
     }
 
+    @Override
     public boolean snapshot()
     {
         if (changed.isEmpty() && removed.isEmpty() && flushingNextKey == nextKey.get())
@@ -209,6 +210,7 @@ public abstract class FileTable<K, V> extends Table<K, V>
         return true;
     }
 
+    @Override
     public void flush() throws Exception
     {
         if (flushingNextKey != oceanDb.getNextKey(id))
@@ -242,6 +244,7 @@ public abstract class FileTable<K, V> extends Table<K, V>
         }
     }
 
+    @Override
     public void clearFlush()
     {
         flushingChanged = Utils.newConcurrentHashMap();

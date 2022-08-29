@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 import sothoth.concurrent.SerializedRunnableExecutor;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.db.OceanDb;
-import sothoth.ocean.tablemodel.FileTable;
+import sothoth.ocean.tablemodel.Flushable;
 import sothoth.ocean.tablemodel.TableManager;
 import sothoth.ocean.transaction.RecordLocks;
 
@@ -240,7 +240,7 @@ public final class Ocean
     {
         LOGGER.info("ocean snapshot begin");
         Lock lock = getFlushWriteLock();
-        List<FileTable<?, ?>> changedTables;
+        List<Flushable> changedTables;
         try
         {
             // Stop the world
@@ -268,7 +268,7 @@ public final class Ocean
         LOGGER.info("ocean flush end");
     }
 
-    private void flushChangedTables(List<FileTable<?, ?>> changedTables)
+    private void flushChangedTables(List<Flushable> changedTables)
     {
         if (changedTables.isEmpty())
         {
@@ -276,7 +276,7 @@ public final class Ocean
             return;
         }
         LOGGER.info("ocean flush begin, changed table num:{}", changedTables.size());
-        for (FileTable<?, ?> fileTable : changedTables)
+        for (Flushable fileTable : changedTables)
         {
             try
             {
