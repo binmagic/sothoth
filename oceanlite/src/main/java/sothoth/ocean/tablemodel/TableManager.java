@@ -44,7 +44,8 @@ public final class TableManager
 
     public List<Flushable> getChangedTables()
     {
-        return tables.values().stream().filter(t -> t instanceof Flushable).map(t -> (Flushable)t).filter(Flushable::snapshot).collect(Collectors.toList());
+        return tables.values().stream().filter(t -> t instanceof FlushableTable).map(t -> (FlushableTable<?, ?>)t).filter(FlushableTable::snapshot)
+                   .collect(Collectors.toList());
     }
 
     public String dumpFileTableCacheSize()

@@ -28,4 +28,5 @@ public class Conf
     private boolean cleanLogsWhenFullBak = true;
     private boolean recordStatus;
     private String tablesClassName;
+    private String oceanDB;
 }

@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
-public abstract class FileTable<K, V> extends Table<K, V> implements Flushable
+public abstract class FileTable<K, V> extends FlushableTable<K, V>
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     private final Cache<K, Record<K, V>> cached;
@@ -199,11 +199,13 @@ public abstract class FileTable<K, V> extends Table<K, V> implements Flushable
         }
 
         ConcurrentHashMap<K, Record<K, V>> tmpChanged = changed;
-        final ConcurrentHashSet<K> tmpRemoved = removed;
         changed = flushingChanged;
-        removed = flushingRemoved;
         flushingChanged = tmpChanged;
+
+        ConcurrentHashSet<K> tmpRemoved = removed;
+        removed = flushingRemoved;
         flushingRemoved = tmpRemoved;
+
         flushingNextKey = nextKey.get();
         isFlushing = true;
 

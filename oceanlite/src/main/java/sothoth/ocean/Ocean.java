@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import sothoth.concurrent.SerializedRunnableExecutor;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.db.OceanDb;
+import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.tablemodel.Flushable;
 import sothoth.ocean.tablemodel.TableManager;
 import sothoth.ocean.transaction.RecordLocks;
@@ -30,6 +31,7 @@ public final class Ocean
 
     private Conf conf;
     private int id;
+    private OceanDb oceanDb;
     /**
      * 保存lockName和lockOrder的映射关系。
      * <br>
@@ -94,12 +96,13 @@ public final class Ocean
         }
         TableManager.getInstance().setId(id);
 
+        oceanDb = OceanDb.getIns(OceanDbEnum.valueOf(conf.getOceanDB()));
         // 初始化落盘存储的子模块
-        OceanDb.getIns().init(conf);
+        oceanDb.init(conf);
         // 检查数据库是否需要迁移。
         // 所谓迁移，是指元数据发生了变化，已经存储的旧数据需要根据新的元数据的定义进行转换
         // 框架事先存储了旧的元数据，就是db/data/_meta_文件，所以框架才能对新旧元数据进行比较
-        if (OceanDb.getIns().checkNeedTransform())
+        if (oceanDb.checkNeedTransform())
         {
             System.exit(200);
         }
@@ -119,7 +122,6 @@ public final class Ocean
 
     public void start()
     {
-        OceanDb oceanDb = OceanDb.getIns();
         flushExecutor.scheduleAtFixedRate(this::flush, flushPeriod, flushPeriod, TimeUnit.SECONDS);
         // 备份
         if (oceanDb.isSupportBackup())
@@ -161,7 +163,7 @@ public final class Ocean
         }
         LOGGER.info("shutdown flush executor success");
 
-        OceanDb.getIns().shutdown();
+        oceanDb.shutdown();
     }
 
     public SerializedRunnableExecutor getSerializedExecutor()
@@ -264,7 +266,7 @@ public final class Ocean
         }
 
         flushChangedTables(changedTables);
-        OceanDb.getIns().flush(stop);
+        oceanDb.flush(stop);
         LOGGER.info("ocean flush end");
     }
 

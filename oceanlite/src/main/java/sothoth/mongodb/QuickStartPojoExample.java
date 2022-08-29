@@ -26,7 +26,7 @@ public class QuickStartPojoExample
         {
             MongoDatabase database = mongoClient.getDatabase("sample").withCodecRegistry(pojoCodecRegistry);
             testPut(database);
-            testFind(database);
+//            testFind(database);
         }
     }
 
@@ -36,6 +36,7 @@ public class QuickStartPojoExample
         movie.setTitle("Hello");
         movie.setPlot("Back to the Future");
         movie.setGenres(List.of("Tina", "Nicole"));
+        movie.setId(100);
         put(database, movie, Movie.class);
     }
 

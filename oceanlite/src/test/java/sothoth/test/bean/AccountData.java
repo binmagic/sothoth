@@ -13,6 +13,7 @@ import sothoth.ocean.transaction.log.BasicLog;
 
 public final class AccountData extends Bean
 {
+    private long id;
     private long roleId;
     private int createTime;
 
