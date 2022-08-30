@@ -4,6 +4,7 @@ import meta.common.io.Octets;
 import sothoth.ocean.base.Conf;
 
 import java.io.IOException;
+import java.util.concurrent.ScheduledExecutorService;
 
 // TODO： 这个的设计目的是啥，这个相关的好像是不需要的， 看看应用层
 public interface OceanDb
@@ -15,7 +16,7 @@ public interface OceanDb
 
     void init(Conf conf) throws Exception;
 
-    void start() throws Exception;
+    void start(ScheduledExecutorService executorService);
 
     void shutdown() throws Exception;
 
@@ -37,13 +38,7 @@ public interface OceanDb
 
     <K> void remove(String name, String keyName, K key);
 
-    boolean transform(String arg) throws Exception;
-
-    boolean checkNeedTransform() throws Exception;
-
-    boolean isSupportBackup();
-
-    void checkAndBackup();
+    boolean isUnAvailable();
 
     void flush(boolean stop);
 }

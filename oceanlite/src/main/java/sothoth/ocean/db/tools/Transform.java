@@ -4,6 +4,7 @@ import sothoth.ocean.base.Conf;
 import sothoth.ocean.db.OceanDb;
 import org.yaml.snakeyaml.Yaml;
 import sothoth.ocean.db.OceanDbEnum;
+import sothoth.ocean.db.pagefile.FileOceanDb;
 
 import java.io.InputStream;
 
@@ -25,7 +26,7 @@ public final class Transform
             InputStream is = Conf.class.getClassLoader().getResourceAsStream(args[0]);
             Yaml yaml = new Yaml();
             Conf config = yaml.loadAs(is, Conf.class);
-            OceanDb oceanDb = OceanDb.getIns(OceanDbEnum.FILE);
+            FileOceanDb oceanDb = (FileOceanDb)OceanDb.getIns(OceanDbEnum.FILE);
             oceanDb.init(config);
             if (oceanDb.checkNeedTransform())
             {

@@ -99,10 +99,7 @@ public final class Ocean
         oceanDb = OceanDb.getIns(OceanDbEnum.valueOf(conf.getOceanDB()));
         // 初始化落盘存储的子模块
         oceanDb.init(conf);
-        // 检查数据库是否需要迁移。
-        // 所谓迁移，是指元数据发生了变化，已经存储的旧数据需要根据新的元数据的定义进行转换
-        // 框架事先存储了旧的元数据，就是db/data/_meta_文件，所以框架才能对新旧元数据进行比较
-        if (oceanDb.checkNeedTransform())
+        if (oceanDb.isUnAvailable())
         {
             System.exit(200);
         }
@@ -123,14 +120,9 @@ public final class Ocean
     public void start()
     {
         flushExecutor.scheduleAtFixedRate(this::flush, flushPeriod, flushPeriod, TimeUnit.SECONDS);
-        // 备份
-        if (oceanDb.isSupportBackup())
-        {
-            int initialDelay = flushPeriod / 2 + flushPeriod;
-            flushExecutor.scheduleAtFixedRate(oceanDb::checkAndBackup, initialDelay, flushPeriod, TimeUnit.SECONDS);
-        }
         // 每隔10分钟清理一次锁
         flushExecutor.scheduleAtFixedRate(this::cleanupLocks, 10, 10, TimeUnit.MINUTES);
+        oceanDb.start(flushExecutor);
     }
 
     /**

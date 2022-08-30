@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ScheduledExecutorService;
 
 import static com.mongodb.MongoClientSettings.getDefaultCodecRegistry;
 import static com.mongodb.client.model.Filters.eq;
@@ -44,9 +45,8 @@ public class MongodbOceanDb implements OceanDb
     }
 
     @Override
-    public void start() throws Exception
+    public void start(ScheduledExecutorService executorService)
     {
-
     }
 
     @Override
@@ -104,34 +104,17 @@ public class MongodbOceanDb implements OceanDb
     }
 
     @Override
+    public boolean isUnAvailable()
+    {
+        return false;
+    }
+
+    @Override
     public void remove(String name, String keyName, Object key)
     {
         removed.computeIfAbsent(name, k -> new ArrayList<>()).add(eq(keyName, key));
     }
 
-    @Override
-    public boolean transform(String arg)
-    {
-        return false;
-    }
-
-    @Override
-    public boolean checkNeedTransform()
-    {
-        return false;
-    }
-
-    @Override
-    public boolean isSupportBackup()
-    {
-        return false;
-    }
-
-    @Override
-    public void checkAndBackup()
-    {
-        throw new UnsupportedOperationException();
-    }
 
     @Override
     public void flush(boolean stop)

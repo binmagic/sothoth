@@ -89,6 +89,25 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         LOGGER.info("oceandb {} init success", region);
     }
 
+    @Override
+    public void start(ScheduledExecutorService executorService)
+    {
+        // 备份
+        int flushPeriod = conf.getFlushPeriod();
+        int initialDelay = flushPeriod / 2 + flushPeriod;
+        executorService.scheduleAtFixedRate(this::checkAndBackup, initialDelay, flushPeriod, TimeUnit.SECONDS);
+    }
+
+    /**
+     * 检查数据库是否需要迁移。
+     * <br>
+     * 所谓迁移，是指元数据发生了变化，已经存储的旧数据需要根据新的元数据的定义进行转换
+     * <br>
+     * 框架事先存储了旧的元数据，就是db/data/_meta_文件，所以框架才能对新旧元数据进行比较
+     *
+     * @return
+     * @throws Exception
+     */
     public boolean checkNeedTransform() throws Exception
     {
         LOGGER.info("checking need transform...");
@@ -389,6 +408,20 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         throw new UnsupportedOperationException();
     }
 
+    @Override
+    public boolean isUnAvailable()
+    {
+        try
+        {
+            return checkNeedTransform();
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     public void flush(boolean stop)
     {
         try
@@ -416,12 +449,6 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
             LOGGER.error("fatal error on db flush", e);
             System.exit(3);
         }
-    }
-
-    @Override
-    public boolean isSupportBackup()
-    {
-        return true;
     }
 
     public void checkAndBackup()
