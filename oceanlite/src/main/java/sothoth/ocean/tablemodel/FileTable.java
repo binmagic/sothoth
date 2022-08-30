@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
+import sothoth.ocean.db.pagefile.FileOceanDb;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,7 +29,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     private ConcurrentHashSet<K> flushingRemoved;
     private long flushingNextKey = 0;
     private volatile boolean isFlushing = false;
-    private OceanDb oceanDb;
+    private FileOceanDb oceanDb;
 
     protected FileTable(int id, String name, String lockName)
     {
@@ -43,7 +44,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     protected FileTable(int id, String name, String lockName, int localCacheSize, int expireMinutes)
     {
         super(id, name, lockName);
-        oceanDb = OceanDbEnum.FILE.oceanDb;
+        oceanDb = (FileOceanDb)OceanDb.getIns(OceanDbEnum.FILE);
         CacheBuilder<Object, Object> cacheBuilder =
             CacheBuilder.newBuilder().concurrencyLevel(256).maximumSize(localCacheSize).expireAfterAccess(expireMinutes, TimeUnit.MINUTES);
         if (oceanDb.getRecordStatus())

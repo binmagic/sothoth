@@ -26,18 +26,6 @@ public interface OceanDb
 
     void setNextKey(int id, long flushingNextKey) throws Exception;
 
-    Octets find(int id, Octets marshalKey);
-
-    <K, V> V find(String name, String keyName, K key, Class<V> clazz);
-
-    void put(int id, Octets marshalKey, Octets marshalValue) throws IOException;
-
-    void put(String name, String keyName, Object key, Object value);
-
-    void remove(int id, Octets marshalKey) throws IOException;
-
-    <K> void remove(String name, String keyName, K key);
-
     boolean isUnAvailable();
 
     void flush(boolean stop);

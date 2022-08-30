@@ -3,14 +3,14 @@ package sothoth.ocean.db.pagefile;
 import meta.common.io.Octets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.meta.Meta;
 import sothoth.ocean.db.meta.MetaTable;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.File;
@@ -370,22 +370,10 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         }
     }
 
-    @Override
-    public <K, V> V find(String name, String keyName, K key, Class<V> clazz)
-    {
-        throw new UnsupportedOperationException();
-    }
-
     public void put(final int tableId, final Octets key, final Octets value) throws IOException
     {
         HashFile table = id2tables.get(tableId);
         table.put(key, value);
-    }
-
-    @Override
-    public void put(String name, String keyName, Object key, Object value)
-    {
-        throw new UnsupportedOperationException();
     }
 
     public void remove(final int tableId, final Octets key) throws IOException
@@ -400,12 +388,6 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
             HashFile table = id2tables.get(tableId);
             table.put(key, new Octets());
         }
-    }
-
-    @Override
-    public <K> void remove(String name, String keyName, K key)
-    {
-        throw new UnsupportedOperationException();
     }
 
     @Override

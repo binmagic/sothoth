@@ -6,7 +6,6 @@ import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.UpdateOptions;
-import meta.common.io.Octets;
 import org.bson.BsonDocument;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
@@ -74,47 +73,25 @@ public class MongodbOceanDb implements OceanDb
     }
 
     @Override
-    public Octets find(int id, Octets marshalKey)
-    {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public <K, V> V find(String name, String keyName, K key, Class<V> clazz)
-    {
-        return database.getCollection(name, clazz).find(eq(keyName, key)).first();
-    }
-
-    @Override
-    public void put(int id, Octets marshalKey, Octets marshalValue)
-    {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public void put(String name, String keyName, Object key, Object value)
-    {
-        changed.computeIfAbsent(name, k -> new HashMap<>()).put(eq(keyName, key), Document.parse(JSONObject.toJSONString(value)));
-    }
-
-    @Override
-    public void remove(int id, Octets marshalKey)
-    {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
     public boolean isUnAvailable()
     {
         return false;
     }
 
-    @Override
+    public <K, V> V find(String name, String keyName, K key, Class<V> clazz)
+    {
+        return database.getCollection(name, clazz).find(eq(keyName, key)).first();
+    }
+
+    public void put(String name, String keyName, Object key, Object value)
+    {
+        changed.computeIfAbsent(name, k -> new HashMap<>()).put(eq(keyName, key), Document.parse(JSONObject.toJSONString(value)));
+    }
+
     public void remove(String name, String keyName, Object key)
     {
         removed.computeIfAbsent(name, k -> new ArrayList<>()).add(eq(keyName, key));
     }
-
 
     @Override
     public void flush(boolean stop)
