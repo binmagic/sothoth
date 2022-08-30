@@ -39,7 +39,7 @@ public final class Account2AccountData
 
     public static boolean add(String key, AccountData value)
     {
-        value.setId(key);
+        value.set_id(key);
         return INS.add(key, value);
     }
 

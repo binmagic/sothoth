@@ -8,7 +8,7 @@ import java.util.Map;
 public abstract class Bean implements Marshal
 {
     protected transient Field field;
-    transient final int hash = super.hashCode();
+    final transient int hash = super.hashCode();
 
     public Bean()
     {

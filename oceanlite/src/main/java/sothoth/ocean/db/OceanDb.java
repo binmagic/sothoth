@@ -8,11 +8,6 @@ import java.io.IOException;
 // TODO： 这个的设计目的是啥，这个相关的好像是不需要的， 看看应用层
 public interface OceanDb
 {
-    static OceanDb getIns()
-    {
-        return getIns(OceanDbEnum.FILE);
-    }
-
     static OceanDb getIns(OceanDbEnum oceanDbEnum)
     {
         return oceanDbEnum.oceanDb;
@@ -36,9 +31,11 @@ public interface OceanDb
 
     void put(int id, Octets marshalKey, Octets marshalValue) throws IOException;
 
-    <V> void put(String name, V value, Class<V> clazz);
+    void put(String name, String keyName, Object key, Object value);
 
     void remove(int id, Octets marshalKey) throws IOException;
+
+    <K> void remove(String name, String keyName, K key);
 
     boolean transform(String arg) throws Exception;
 

@@ -1,16 +1,25 @@
 package sothoth.ocean.db.mongodb;
 
+import com.alibaba.fastjson.JSONObject;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
-import com.mongodb.client.result.InsertOneResult;
+import com.mongodb.client.model.UpdateOptions;
 import meta.common.io.Octets;
+import org.bson.BsonDocument;
+import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
+import org.bson.conversions.Bson;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.db.OceanDb;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
 import static com.mongodb.MongoClientSettings.getDefaultCodecRegistry;
 import static com.mongodb.client.model.Filters.eq;
@@ -21,6 +30,8 @@ public class MongodbOceanDb implements OceanDb
 {
     MongoClient mongoClient;
     MongoDatabase database;
+    private Map<String, Collection<Bson>> removed = new HashMap<>();
+    private Map<String, Map<Bson, Document>> changed = new HashMap<>();
 
     @Override
     public void init(Conf conf) throws Exception
@@ -65,60 +76,47 @@ public class MongodbOceanDb implements OceanDb
     @Override
     public Octets find(int id, Octets marshalKey)
     {
-        return null;
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public <K, V> V find(String name, String keyName, K key, Class<V> clazz)
     {
-        try
-        {
-            System.out.println("MongodbOceanDb find " + name + ":" + key);
-            MongoCollection<V> collection = database.getCollection(name, clazz);
-            return collection.find(eq(keyName, key)).first();
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-        }
-        return null;
+        return database.getCollection(name, clazz).find(eq(keyName, key)).first();
     }
 
     @Override
     public void put(int id, Octets marshalKey, Octets marshalValue)
     {
-
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public <V> void put(String name, V value, Class<V> clazz)
+    public void put(String name, String keyName, Object key, Object value)
     {
-        try
-        {
-            MongoCollection<V> collection = database.getCollection(name, clazz);
-            InsertOneResult result = collection.insertOne(value);
-            System.out.println(result);
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-        }
+        changed.computeIfAbsent(name, k -> new HashMap<>()).put(eq(keyName, key), Document.parse(JSONObject.toJSONString(value)));
     }
 
     @Override
     public void remove(int id, Octets marshalKey)
     {
-
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public boolean transform(String arg) throws Exception
+    public void remove(String name, String keyName, Object key)
+    {
+        removed.computeIfAbsent(name, k -> new ArrayList<>()).add(eq(keyName, key));
+    }
+
+    @Override
+    public boolean transform(String arg)
     {
         return false;
     }
 
     @Override
-    public boolean checkNeedTransform() throws Exception
+    public boolean checkNeedTransform()
     {
         return false;
     }
@@ -138,6 +136,30 @@ public class MongodbOceanDb implements OceanDb
     @Override
     public void flush(boolean stop)
     {
+        try
+        {
+            // 执行Delete操作
+            Map<String, Collection<Bson>> tmpRemoved = removed;
+            removed = new HashMap<>();
+            tmpRemoved.forEach((name, removed) -> {
+                MongoCollection<Document> col = database.getCollection(name);
+                removed.forEach(col::deleteOne);
+            });
 
+            // 执行Upsert操作
+            Map<String, Map<Bson, Document>> tmpCache = changed;
+            changed = new HashMap<>();
+            tmpCache.forEach((name, map) -> {
+                MongoCollection<Document> col = database.getCollection(name);
+                map.forEach((k, v) -> {
+                    Bson operation = new BsonDocument().append("$set", v.toBsonDocument());
+                    col.updateOne(k, operation, new UpdateOptions().upsert(true));
+                });
+            });
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
     }
 }

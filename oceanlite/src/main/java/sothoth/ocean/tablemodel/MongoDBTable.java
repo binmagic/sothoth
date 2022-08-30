@@ -219,18 +219,19 @@ public abstract class MongoDBTable<K, V> extends FlushableTable<K, V>
         {
             oceanDb.setNextKey(id, flushingNextKey);
         }
-
-        for (K key : flushingRemoved)
-        {
-            oceanDb.remove(id, marshalKey(key));
-        }
+        final String keyName = getKeyName();
+        //        for (K key : flushingRemoved)
+        //        {
+        //            oceanDb.remove(id, marshalKey(key));
+        //        }
+        flushingRemoved.forEach(key -> oceanDb.remove(name, keyName, key));
 
         //        for (Map.Entry<K, Record<K, V>> entry : flushingChanged.entrySet())
         //        {
         //            oceanDb.put(id, marshalKey(entry.getKey()), marshalValue(entry.getValue().getValue()));
         //        }
 
-        flushingChanged.values().forEach(record -> oceanDb.put(name, record.getValue(), getValueClass()));
+        flushingChanged.values().forEach(record -> oceanDb.put(name, keyName, record.getKey(), record.getValue()));
 
         if (oceanDb.getRecordStatus())
         {

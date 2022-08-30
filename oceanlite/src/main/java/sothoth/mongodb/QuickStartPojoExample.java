@@ -48,11 +48,11 @@ public class QuickStartPojoExample
 
     private static void testFind(MongoDatabase database)
     {
-        Movie result = find(database, "Hello", Movie.class);
+        Movie result = findMovie(database, "Hello", Movie.class);
         System.out.println(result);
     }
 
-    private static <T> T find(MongoDatabase database, String key, Class<T> clazz)
+    private static <T> T findMovie(MongoDatabase database, String key, Class<T> clazz)
     {
         MongoCollection<T> collection = database.getCollection("movies", clazz);
         return collection.find(eq("title", key)).first();

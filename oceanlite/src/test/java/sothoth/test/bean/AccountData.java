@@ -16,7 +16,7 @@ import sothoth.ocean.transaction.log.BasicLog;
 
 public final class AccountData extends Bean
 {
-    private String id;
+    private String _id;
     private long roleId;
     private int createTime;
 
@@ -35,14 +35,14 @@ public final class AccountData extends Bean
         assign(data);
     }
 
-    public String getId()
+    public String get_id()
     {
-        return id;
+        return _id;
     }
 
-    public void setId(String id)
+    public void set_id(String id)
     {
-        this.id = id;
+        this._id = id;
     }
 
     public long getRoleId()
