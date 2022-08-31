@@ -2,7 +2,7 @@
  * 此代码由工具自动生成，请勿手动修改
  */
 
-package sothoth.test.bean;
+package sothoth.test.ocean.bean;
 
 import meta.common.io.Octets;
 import sothoth.ocean.Procedure;

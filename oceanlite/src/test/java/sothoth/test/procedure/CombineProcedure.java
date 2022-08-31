@@ -1,8 +1,8 @@
 package sothoth.test.procedure;
 
 import sothoth.ocean.Procedure;
-import sothoth.test.bean.AccountData;
-import sothoth.test.table.Account2AccountData;
+import sothoth.test.ocean.bean.AccountData;
+import sothoth.test.ocean.table.Account2AccountData;
 import org.junit.Assert;
 
 public class CombineProcedure extends Procedure

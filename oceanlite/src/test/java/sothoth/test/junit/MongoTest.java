@@ -2,8 +2,8 @@ package sothoth.test.junit;
 
 import org.junit.Assert;
 import org.junit.Test;
-import sothoth.test.bean.AccountData;
-import sothoth.test.table.Account2AccountData;
+import sothoth.test.ocean.bean.AccountData;
+import sothoth.test.ocean.table.Account2AccountData;
 
 public class MongoTest extends OceanTest
 {

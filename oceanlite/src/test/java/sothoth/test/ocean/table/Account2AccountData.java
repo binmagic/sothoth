@@ -2,12 +2,12 @@
  * 此代码由工具自动生成，请勿手动修改
  */
 
-package sothoth.test.table;
+package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
 import sothoth.ocean.tablemodel.MongoDBTable;
 import sothoth.ocean.tablemodel.Table;
-import sothoth.test.bean.AccountData;
+import sothoth.test.ocean.bean.AccountData;
 
 public final class Account2AccountData
 {
