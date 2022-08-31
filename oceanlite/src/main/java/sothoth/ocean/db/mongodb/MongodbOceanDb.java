@@ -78,7 +78,19 @@ public class MongodbOceanDb implements OceanDb
         return false;
     }
 
-    public <K, V> V find(String name, String keyName, K key, Class<V> clazz)
+    /**
+     * 以（keyName == key）为依据，到集合里查询记录
+     * <br>
+     * FIXME 这里会读到脏数据吗？防止脏读是这个类自身的责任，还是应用层的责任？
+     *
+     * @param name Mongodb的集合名称
+     * @param keyName 查询依据的键名
+     * @param key 查询依据的键值
+     * @param clazz 查询结果的类
+     * @param <V> 查询结果的类
+     * @return
+     */
+    public <V> V find(String name, String keyName, Object key, Class<V> clazz)
     {
         return database.getCollection(name, clazz).find(eq(keyName, key)).first();
     }
