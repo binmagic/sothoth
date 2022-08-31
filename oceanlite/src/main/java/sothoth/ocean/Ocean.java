@@ -107,7 +107,7 @@ public final class Ocean
         String tablesClassName = conf.getTablesClassName();
         if (tablesClassName == null || tablesClassName.isEmpty())
         {
-            tablesClassName = "sothoth.test.table.Tables";
+            tablesClassName = "sothoth.test.ocean.table.Tables";
         }
         // 这里是为了执行一下Tables类的构建器
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();

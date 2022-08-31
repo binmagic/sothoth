@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
-public abstract class MongoDBTable<K, V> extends FlushableTable<K, V>
+public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     private final Cache<K, Record<K, V>> cached;
@@ -29,17 +29,17 @@ public abstract class MongoDBTable<K, V> extends FlushableTable<K, V>
     private volatile boolean isFlushing = false;
     private MongodbOceanDb oceanDb;
 
-    protected MongoDBTable(int id, String name, String lockName)
+    protected MongodbTable(int id, String name, String lockName)
     {
         this(id, name, lockName, 1000, 60);
     }
 
-    protected MongoDBTable(int id, String name, String lockName, int localCacheSize)
+    protected MongodbTable(int id, String name, String lockName, int localCacheSize)
     {
         this(id, name, lockName, localCacheSize, 60);
     }
 
-    protected MongoDBTable(int id, String name, String lockName, int localCacheSize, int expireMinutes)
+    protected MongodbTable(int id, String name, String lockName, int localCacheSize, int expireMinutes)
     {
         super(id, name, lockName);
         oceanDb = (MongodbOceanDb)OceanDb.getIns(OceanDbEnum.MONGODB);

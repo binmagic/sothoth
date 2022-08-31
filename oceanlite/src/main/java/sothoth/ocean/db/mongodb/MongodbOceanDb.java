@@ -97,7 +97,7 @@ public class MongodbOceanDb implements OceanDb
 
     public void put(String name, String keyName, Object key, Object value)
     {
-        changed.computeIfAbsent(name, k -> new HashMap<>()).put(eq(keyName, key), Document.parse(JSONObject.toJSONString(value)));
+        changed.computeIfAbsent(name, k -> new HashMap<>()).put(eq(keyName, key), toDocument(value));
     }
 
     public void remove(String name, String keyName, Object key)
@@ -132,6 +132,18 @@ public class MongodbOceanDb implements OceanDb
         catch (Exception e)
         {
             e.printStackTrace();
+        }
+    }
+
+    private static Document toDocument(Object obj)
+    {
+        if (obj instanceof ValueMap)
+        {
+            return new Document(((ValueMap)obj).toValueMap());
+        }
+        else
+        {
+            return Document.parse(JSONObject.toJSONString(obj));
         }
     }
 }

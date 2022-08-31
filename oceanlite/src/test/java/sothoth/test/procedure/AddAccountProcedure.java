@@ -23,6 +23,7 @@ public class AddAccountProcedure extends Procedure
         AccountData accountData = new AccountData();
         accountData.setRoleId(roleId);
         accountData.setCreateTime((int)(System.currentTimeMillis() / 1000));
+
         boolean result = Account2AccountData.add(account, accountData);
         return resultType.getResult(result);
     }
