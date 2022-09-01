@@ -124,15 +124,14 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
             return null;
         }
 
-        //        Octets value = oceanDb.find(id, marshalKey(key));
-        //        if (value == null)
-        //        {
-        //            return null;
-        //        }
-        //        record = new Record<>(this, key, unmarshalValue(value));
-
-        V v = oceanDb.find(name, getKeyName(), key, getValueClass());
-        record = new Record<>(this, key, v);
+        // Octets value = oceanDb.find(id, marshalKey(key));
+        V value = oceanDb.find(name, getKeyName(), key, getValueClass());
+        if (value == null)
+        {
+            return null;
+        }
+        // record = new Record<>(this, key, unmarshalValue(value));
+        record = new Record<>(this, key, value);
         cached.put(key, record);
         return record;
     }
