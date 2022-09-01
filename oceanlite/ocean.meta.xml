@@ -1,7 +1,19 @@
 <meta>
-    <table id="1028" key="string" lock_name="accountlock" name="Account2AccountData" persist="file" value="AccountData"/>
+    <table id="1025" key="long" lock_name="rolelock" name="TestFileTable" persist="file" value="TestBean"/>
+    <table id="1026" key="long" lock_name="rolelock" name="TestSessionTable" persist="session" value="TestBean"/>
+    <table id="1027" key="long" lock_name="rolelock" name="TestSessionTable1" persist="session" value="int"/>
+    <table id="1028" key="string" lock_name="accountlock" name="Account2AccountData" persist="mongodb" value="AccountData"/>
+    <table id="1024" key="long" lock_name="rolelock" name="TestMemoryTable" persist="memory" value="TestBean"/>
+    <bean name="TestBean">
+        <variable name="version" type="int"/>
+        <variable name="userId" type="int"/>
+        <variable name="sessionKey" type="string"/>
+        <variable name="_id" type="string"/>
+    </bean>
     <bean name="AccountData">
         <variable name="roleId" type="long"/>
         <variable name="createTime" type="int"/>
+        <variable name="_id" type="string"/>
     </bean>
 </meta>
+

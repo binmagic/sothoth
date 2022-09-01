@@ -14,5 +14,3 @@ backupLogSize: 100
 backupPeriod: -1
 autoMerge: true
 tablesClassName: sothoth.test.ocean.table.Tables
-oceanDB: MONGODB
-#oceanDB: FILE

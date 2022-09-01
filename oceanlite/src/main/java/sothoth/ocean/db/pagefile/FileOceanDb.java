@@ -490,9 +490,12 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
             }
 
             TableConf tableConf = new TableConf((Element)node);
-            if (tableConfs.put(tableConf.id, tableConf) != null)
+            if (tableConf.persist.equals("file"))
             {
-                throw new RuntimeException("duplicate table : " + tableConf.id);
+                if (tableConfs.put(tableConf.id, tableConf) != null)
+                {
+                    throw new RuntimeException("duplicate table : " + tableConf.id);
+                }
             }
         }
 

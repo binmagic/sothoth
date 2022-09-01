@@ -13,4 +13,9 @@ public enum OceanDbEnum
     }
 
     OceanDb oceanDb;
+
+    public OceanDb getOceanDb()
+    {
+        return oceanDb;
+    }
 }
