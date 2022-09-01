@@ -12,6 +12,8 @@
     <bean name="AccountData">
         <variable name="roleId" type="long"/>
         <variable name="createTime" type="int"/>
+        <variable key="string" name="testBeanMap" type="map" value="TestBean"/>
+        <variable name="friendList" type="list" value="string"/>
         <variable name="_id" type="string"/>
     </bean>
 </meta>

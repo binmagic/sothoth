@@ -129,6 +129,8 @@ public final class TestBean extends Bean implements ValueMap
         sessionKey = v;
     }
 
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
     public void set_id(String v)
     {
         _id = v;

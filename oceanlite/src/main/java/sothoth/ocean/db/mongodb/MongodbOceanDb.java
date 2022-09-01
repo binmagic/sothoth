@@ -137,13 +137,13 @@ public class MongodbOceanDb implements OceanDb
 
     private static Document toDocument(Object obj)
     {
-        if (obj instanceof ValueMap)
-        {
-            return new Document(((ValueMap)obj).toValueMap());
-        }
-        else
-        {
+//        if (obj instanceof ValueMap)
+//        {
+//            return new Document(((ValueMap)obj).toValueMap());
+//        }
+//        else
+//        {
             return Document.parse(JSONObject.toJSONString(obj));
-        }
+//        }
     }
 }

@@ -31,6 +31,16 @@ public class MongodbTest extends OceanTest
         delProcedure.call();
     }
 
+    //    @Test
+    //    public void testExists()
+    //    {
+    //        AccountData accountData = AccountMongodbTable.getNoLock(account);
+    //        Assert.assertNotNull(accountData);
+    //        Assert.assertEquals(2, accountData.getFriendList().size());
+    //        Assert.assertTrue(accountData.getFriendList().contains("20001"));
+    //        Assert.assertEquals(2, accountData.getTestBeanMap().size());
+    //    }
+
     /**
      * 验证查询失败，也就是不存在的数据确实查不到
      */
@@ -78,6 +88,10 @@ public class MongodbTest extends OceanTest
         int roleId2 = 10002;
         Procedure updateProcedure = new UpdateAccountProcedure(account, accountData, roleId2, ResultEnum.TRUE);
         updateProcedure.call();
+
         Assert.assertEquals(roleId2, accountData.getRoleId());
+        Assert.assertEquals(4, accountData.getFriendList().size());
+        Assert.assertTrue(accountData.getFriendList().contains("20004"));
+        Assert.assertEquals(4, accountData.getTestBeanMap().size());
     }
 }

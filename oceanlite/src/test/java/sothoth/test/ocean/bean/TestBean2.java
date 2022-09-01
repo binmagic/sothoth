@@ -187,6 +187,45 @@ public final class TestBean2 extends Bean implements ValueMap
         level4 = v;
     }
 
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void setMap22(java.util.HashMap<String, Integer> v)
+    {
+        map22.clear();
+        map22.putAll(v);
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void setMap223(java.util.HashMap<String, sothoth.test.ocean.bean.TestBean> v)
+    {
+        map223.clear();
+        map223.putAll(v);
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void setV1(java.util.ArrayList<Integer> v)
+    {
+        v1.clear();
+        v1.addAll(v);
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void setV2(java.util.HashSet<sothoth.test.ocean.bean.TestBean> v)
+    {
+        v2.clear();
+        v2.addAll(v);
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void setBean(sothoth.test.ocean.bean.TestBean v)
+    {
+        bean = v;
+    }
+
     @Override
     public TestBean2 copy()
     {
