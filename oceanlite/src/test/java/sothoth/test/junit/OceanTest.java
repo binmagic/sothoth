@@ -10,7 +10,7 @@ import org.yaml.snakeyaml.Yaml;
 import java.io.IOException;
 import java.io.InputStream;
 
-public class OceanTest
+public abstract class OceanTest
 {
     /**
      * 读取配置文件，初始化Ocean模块，为后续的测试做准备

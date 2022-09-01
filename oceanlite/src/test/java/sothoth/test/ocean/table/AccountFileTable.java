@@ -5,11 +5,11 @@ package sothoth.test.ocean.table;
 import meta.common.io.Octets;
 import sothoth.ocean.tablemodel.Table;
 
-public final class Account2AccountData
+public final class AccountFileTable
 {
     private static Table<String, sothoth.test.ocean.bean.AccountData> INS;
 
-    private Account2AccountData()
+    private AccountFileTable()
     {
     }
 
@@ -70,14 +70,14 @@ public final class Account2AccountData
         {
             throw new RuntimeException("one table must only have one instance");
         }
-        INS = new InnerAccount2AccountData();
+        INS = new InnerAccountFileTable();
     }
 
-    private static final class InnerAccount2AccountData extends sothoth.ocean.tablemodel.MongodbTable<String, sothoth.test.ocean.bean.AccountData>
+    private static final class InnerAccountFileTable extends sothoth.ocean.tablemodel.FileTable<String, sothoth.test.ocean.bean.AccountData>
     {
-        private InnerAccount2AccountData()
+        private InnerAccountFileTable()
         {
-            super(1028, "account2accountdata", "accountlock");
+            super(1026, "accountfiletable", "accountlock", 10000);
         }
 
         @Override
@@ -106,11 +106,6 @@ public final class Account2AccountData
             sothoth.test.ocean.bean.AccountData value = new sothoth.test.ocean.bean.AccountData();
             oc.pop(value);
             return value;
-        }
-        @Override
-        public Class<sothoth.test.ocean.bean.AccountData> getValueClass()
-        {
-            return sothoth.test.ocean.bean.AccountData.class;
         }
     }
 }

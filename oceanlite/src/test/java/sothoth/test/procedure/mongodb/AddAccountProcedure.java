@@ -1,8 +1,9 @@
-package sothoth.test.procedure;
+package sothoth.test.procedure.mongodb;
 
 import sothoth.ocean.Procedure;
 import sothoth.test.ocean.bean.AccountData;
-import sothoth.test.ocean.table.Account2AccountData;
+import sothoth.test.ocean.table.AccountMongodbTable;
+import sothoth.test.procedure.ResultEnum;
 
 public class AddAccountProcedure extends Procedure
 {
@@ -24,7 +25,7 @@ public class AddAccountProcedure extends Procedure
         accountData.setRoleId(roleId);
         accountData.setCreateTime((int)(System.currentTimeMillis() / 1000));
 
-        boolean result = Account2AccountData.add(account, accountData);
+        boolean result = AccountMongodbTable.add(account, accountData);
         return resultType.getResult(result);
     }
 }

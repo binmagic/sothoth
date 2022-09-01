@@ -1,22 +1,23 @@
 package sothoth.test.junit;
 
-import sothoth.ocean.base.Conf;
-import sothoth.ocean.Ocean;
-import sothoth.ocean.Procedure;
-import sothoth.test.ocean.bean.AccountData;
-import sothoth.test.ocean.table.Account2AccountData;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import sothoth.test.procedure.AddAccountProcedure;
-import sothoth.test.procedure.DeleteAccountProcedure;
+import sothoth.ocean.Procedure;
+import sothoth.ocean.tablemodel.MongodbTable;
+import sothoth.test.ocean.bean.AccountData;
+import sothoth.test.ocean.table.AccountMongodbTable;
 import sothoth.test.procedure.ResultEnum;
-import sothoth.test.procedure.UpdateAccountProcedure;
+import sothoth.test.procedure.mongodb.AddAccountProcedure;
+import sothoth.test.procedure.mongodb.DeleteAccountProcedure;
+import sothoth.test.procedure.mongodb.UpdateAccountProcedure;
 
 /**
+ * 使用Mongodb落盘存储的相关测试
+ * <br>
  * 测试基本的增删改查。这里的每个Procedure都非常简单，只执行一个单一操作
  */
-public class BaseTest extends OceanTest
+public class MongodbTest extends OceanTest
 {
     private final String account = "Nicole";
     private final int roleId = 10001;
@@ -24,16 +25,10 @@ public class BaseTest extends OceanTest
     @Before
     public void init()
     {
+        Assert.assertTrue(AccountMongodbTable.getTable() instanceof MongodbTable);
         // 考虑到测试数据可能已经存在，首先要删除数据，确保数据不存在
         Procedure delProcedure = new DeleteAccountProcedure(account, ResultEnum.TRUE);
         delProcedure.call();
-    }
-
-    @Test
-    public void testConfig()
-    {
-        Conf config = Ocean.getInstance().getConf();
-        Assert.assertEquals("ocean.meta.xml", config.getMetaFile());
     }
 
     /**
@@ -42,7 +37,7 @@ public class BaseTest extends OceanTest
     @Test
     public void testNotExists()
     {
-        AccountData accountData = Account2AccountData.getNoLock(account);
+        AccountData accountData = AccountMongodbTable.getNoLock(account);
         Assert.assertNull(accountData);
     }
 
@@ -54,7 +49,7 @@ public class BaseTest extends OceanTest
     {
         Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.FALSE);
         addProcedure.call();
-        AccountData accountData = Account2AccountData.getNoLock(account);
+        AccountData accountData = AccountMongodbTable.getNoLock(account);
         Assert.assertNull(accountData);
     }
 
@@ -66,7 +61,7 @@ public class BaseTest extends OceanTest
     {
         Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.TRUE);
         addProcedure.call();
-        AccountData accountData = Account2AccountData.getNoLock(account);
+        AccountData accountData = AccountMongodbTable.getNoLock(account);
         Assert.assertNotNull(accountData);
         Assert.assertEquals(roleId, accountData.getRoleId());
     }
@@ -79,7 +74,7 @@ public class BaseTest extends OceanTest
     {
         Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.TRUE);
         addProcedure.call();
-        AccountData accountData = Account2AccountData.getNoLock(account);
+        AccountData accountData = AccountMongodbTable.getNoLock(account);
         int roleId2 = 10002;
         Procedure updateProcedure = new UpdateAccountProcedure(account, accountData, roleId2, ResultEnum.TRUE);
         updateProcedure.call();

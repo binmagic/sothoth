@@ -1,9 +1,10 @@
-package sothoth.test.procedure;
+package sothoth.test.procedure.mongodb;
 
+import org.junit.Assert;
 import sothoth.ocean.Procedure;
 import sothoth.test.ocean.bean.AccountData;
-import sothoth.test.ocean.table.Account2AccountData;
-import org.junit.Assert;
+import sothoth.test.ocean.table.AccountMongodbTable;
+import sothoth.test.procedure.ResultEnum;
 
 public class CombineProcedure extends Procedure
 {
@@ -28,7 +29,7 @@ public class CombineProcedure extends Procedure
         Procedure p1 = new AddAccountProcedure(account, roleId, ResultEnum.REAL);
         boolean result = p1.call();
         Assert.assertTrue(result);
-        AccountData accountData = Account2AccountData.getNoLock(account);
+        AccountData accountData = AccountMongodbTable.getNoLock(account);
         Assert.assertNotNull(accountData);
 
         // 修改数据，并验证修改是否成功

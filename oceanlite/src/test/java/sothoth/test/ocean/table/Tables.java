@@ -6,10 +6,9 @@ public final class Tables
 {
     public Tables()
     {
+        AccountMongodbTable.newInstance();
         TestFileTable.newInstance();
-        TestSessionTable.newInstance();
-        TestSessionTable1.newInstance();
-        Account2AccountData.newInstance();
         TestMemoryTable.newInstance();
+        AccountFileTable.newInstance();
     }
 }

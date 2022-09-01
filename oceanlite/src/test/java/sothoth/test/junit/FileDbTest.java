@@ -1,0 +1,83 @@
+package sothoth.test.junit;
+
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+import sothoth.ocean.Procedure;
+import sothoth.ocean.tablemodel.FileTable;
+import sothoth.test.ocean.bean.AccountData;
+import sothoth.test.ocean.table.AccountFileTable;
+import sothoth.test.procedure.ResultEnum;
+import sothoth.test.procedure.file.AddAccountProcedure;
+import sothoth.test.procedure.file.DeleteAccountProcedure;
+import sothoth.test.procedure.file.UpdateAccountProcedure;
+
+/**
+ * 使用文件落盘存储的相关测试
+ * <br>
+ * 测试基本的增删改查。这里的每个Procedure都非常简单，只执行一个单一操作
+ */
+public class FileDbTest extends OceanTest
+{
+    private final String account = "Nicole";
+    private final int roleId = 10001;
+
+    @Before
+    public void init()
+    {
+        Assert.assertTrue(AccountFileTable.getTable() instanceof FileTable);
+        // 考虑到测试数据可能已经存在，首先要删除数据，确保数据不存在
+        Procedure delProcedure = new DeleteAccountProcedure(account, ResultEnum.TRUE);
+        delProcedure.call();
+    }
+
+    /**
+     * 验证查询失败，也就是不存在的数据确实查不到
+     */
+    @Test
+    public void testNotExists()
+    {
+        AccountData accountData = AccountFileTable.getNoLock(account);
+        Assert.assertNull(accountData);
+    }
+
+    /**
+     * 验证添加数据失败，查询不到
+     */
+    @Test
+    public void testAddFailure()
+    {
+        Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.FALSE);
+        addProcedure.call();
+        AccountData accountData = AccountFileTable.getNoLock(account);
+        Assert.assertNull(accountData);
+    }
+
+    /**
+     * 验证添加数据成功，可以查询到，而且内容与预期一致
+     */
+    @Test
+    public void testAddSuccess()
+    {
+        Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.TRUE);
+        addProcedure.call();
+        AccountData accountData = AccountFileTable.getNoLock(account);
+        Assert.assertNotNull(accountData);
+        Assert.assertEquals(roleId, accountData.getRoleId());
+    }
+
+    /**
+     * 验证数据修改，修改后与预期一致
+     */
+    @Test
+    public void testUpdate()
+    {
+        Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.TRUE);
+        addProcedure.call();
+        AccountData accountData = AccountFileTable.getNoLock(account);
+        int roleId2 = 10002;
+        Procedure updateProcedure = new UpdateAccountProcedure(account, accountData, roleId2, ResultEnum.TRUE);
+        updateProcedure.call();
+        Assert.assertEquals(roleId2, accountData.getRoleId());
+    }
+}

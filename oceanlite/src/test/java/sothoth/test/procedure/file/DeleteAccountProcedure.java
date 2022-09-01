@@ -1,7 +1,8 @@
-package sothoth.test.procedure;
+package sothoth.test.procedure.file;
 
 import sothoth.ocean.Procedure;
-import sothoth.test.ocean.table.Account2AccountData;
+import sothoth.test.ocean.table.AccountFileTable;
+import sothoth.test.procedure.ResultEnum;
 
 public class DeleteAccountProcedure extends Procedure
 {
@@ -17,7 +18,7 @@ public class DeleteAccountProcedure extends Procedure
     @Override
     protected boolean process() throws Exception
     {
-        Account2AccountData.remove(account);
+        AccountFileTable.remove(account);
         return resultType.getResult(true);
     }
 }

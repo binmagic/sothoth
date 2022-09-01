@@ -1,8 +1,9 @@
-package sothoth.test.procedure;
+package sothoth.test.procedure.file;
 
 import sothoth.ocean.Procedure;
 import sothoth.test.ocean.bean.AccountData;
-import sothoth.test.ocean.table.Account2AccountData;
+import sothoth.test.ocean.table.AccountFileTable;
+import sothoth.test.procedure.ResultEnum;
 
 public class UpdateAccountProcedure extends Procedure
 {
@@ -23,7 +24,7 @@ public class UpdateAccountProcedure extends Procedure
     protected boolean process() throws Exception
     {
         data.setRoleId(newRoleId);
-        boolean result = Account2AccountData.replace(account, data);
+        boolean result = AccountFileTable.replace(account, data);
         return resultType.getResult(result);
     }
 }
