@@ -88,7 +88,6 @@ public class MongodbOceanDb implements OceanDb
      * @param key 查询依据的键值
      * @param clazz 查询结果的类
      * @param <V> 查询结果的类
-     * @return
      */
     public <V> V find(String name, String keyName, Object key, Class<V> clazz)
     {
@@ -137,13 +136,13 @@ public class MongodbOceanDb implements OceanDb
 
     private static Document toDocument(Object obj)
     {
-//        if (obj instanceof ValueMap)
-//        {
-//            return new Document(((ValueMap)obj).toValueMap());
-//        }
-//        else
-//        {
-            return Document.parse(JSONObject.toJSONString(obj));
-//        }
+        //        if (obj instanceof ValueMap)
+        //        {
+        //            return new Document(((ValueMap)obj).toValueMap());
+        //        }
+        //        else
+        //        {
+        return Document.parse(JSONObject.toJSONString(obj));
+        //        }
     }
 }
