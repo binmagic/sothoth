@@ -7,6 +7,7 @@ import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.yaml.snakeyaml.Yaml;
 
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -20,7 +21,7 @@ public abstract class OceanTest
     {
         Conf config = null;
         String configFile = "config.yaml";
-        try (InputStream is = Conf.class.getClassLoader().getResourceAsStream(configFile);)
+        try (InputStream is = new FileInputStream(configFile);)
         {
             Yaml yaml = new Yaml();
             config = yaml.loadAs(is, Conf.class);
