@@ -11,6 +11,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.ServiceLoader;
 
 public class RepositoryProxyFactory
@@ -23,10 +24,11 @@ public class RepositoryProxyFactory
 
     public static final String EQUALS = "equals";
     public static final String HASH_CODE = "hashCode";
+    public static final String TO_STRING = "toString";
 
-    public static <ID, T> Repository<ID, T> newProxy(Configuration configuration, Class<? extends Repository<ID, T>> interfaceType)
+    public static <ID, T> Repository<ID, T> newProxy(Configuration configuration, Class<? extends Repository> interfaceType)
     {
-        ResolvableType resolvableType = ResolvableType.forClass(interfaceType);
+        ResolvableType resolvableType = ResolvableType.forGenericClass(interfaceType).as(Repository.class);
         ResolvableType idResolvableType = resolvableType.getGeneric(0);
         ResolvableType entityResolvableType = resolvableType.getGeneric(1);
         return newProxy(configuration, idResolvableType.resolve(), entityResolvableType.resolve(), interfaceType);
@@ -35,7 +37,8 @@ public class RepositoryProxyFactory
     /**
      * 将通用仓库封装成指定类型
      */
-    public static <ID, T> Repository<ID, T> newProxy(Configuration configuration, Class<?> idType, Class<?> entityType, Class<? extends Repository<ID, T>> interfaceType)
+    public static <ID, T> Repository<ID, T> newProxy(Configuration configuration, Class<?> idType, Class<?> entityType,
+            Class<? extends Repository> interfaceType)
     {
         Validators.requireNotNull(idType, "idType is not found!");
         Validators.requireNotNull(idType, "targetType is not found!");
@@ -56,47 +59,47 @@ public class RepositoryProxyFactory
                     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable
                     {
                         String methodName = method.getName();
-                        if (ObjectUtils.nullSafeEquals(SAVE_NAME, methodName) && args.length == 2)
+                        if (ObjectUtils.nullSafeEquals(SAVE_NAME, methodName) && isArgsCount(args, 2))
                         {
                             commonRepository.save(args[0], args[1]);
                             return null;
                         }
 
-                        if (ObjectUtils.nullSafeEquals(GET_NAME, methodName) && args.length == 1)
+                        if (ObjectUtils.nullSafeEquals(GET_NAME, methodName) && isArgsCount(args, 1))
                         {
                             return commonRepository.get(args[0]);
                         }
 
-                        if (ObjectUtils.nullSafeEquals(DELETE_NAME, methodName) && args.length == 1)
+                        if (ObjectUtils.nullSafeEquals(DELETE_NAME, methodName) && isArgsCount(args, 1))
                         {
                             commonRepository.delete(args[0]);
                             return null;
                         }
 
-                        if (ObjectUtils.nullSafeEquals(COUNT_NAME, methodName) && args.length == 0)
+                        if (ObjectUtils.nullSafeEquals(COUNT_NAME, methodName) && isArgsCount(args, 0))
                         {
                             return commonRepository.count();
                         }
 
-                        if (ObjectUtils.nullSafeEquals(LIST_NAME, methodName) && args.length == 0)
+                        if (ObjectUtils.nullSafeEquals(LIST_NAME, methodName) && isArgsCount(args, 0))
                         {
                             return commonRepository.list();
-                        }
-
-                        if (ObjectUtils.nullSafeEquals(EQUALS, methodName) && args.length == 1)
-                        {
-                            return proxy.equals(args[0]);
-                        }
-
-                        if (ObjectUtils.nullSafeEquals(HASH_CODE, methodName) && args.length == 0)
-                        {
-                            return proxy.hashCode();
                         }
 
                         return method.invoke(commonRepository, args);
                     }
                 });
         return repository;
+    }
+
+    private static boolean isArgsCount(Object[] args, int count)
+    {
+        return argsNum(args) == count;
+    }
+
+    private static int argsNum(Object[] args)
+    {
+        return args != null ? args.length : 0;
     }
 
     private static ClassLoader getClassLoader()
@@ -123,6 +126,11 @@ public class RepositoryProxyFactory
         return repository;
     }
 
+    /**
+     * 循环通过{@link ServiceLoader}查找指定的 {@link CommonRepository},选择最合适的一个。
+     * <p/>
+     * 比如： FriendRepository -> HashRepository -> Repository, 会先尝试查找HashRepository实现版本的，如果找不到则会在查找Repository版本的实现
+     */
     private static Class<? extends CommonRepository> findCommonRepositoryTypeFromServiceLoader(Class<?> interfaceType)
     {
         List<CommonRepository> candidates = Lists.newArrayList();
@@ -137,18 +145,45 @@ public class RepositoryProxyFactory
             }
         }
 
-        if (candidates.isEmpty())
+        if (!candidates.isEmpty())
+        {
+            int size = candidates.size();
+            if (size > 1)
+            {
+                throw new RuntimeException("duplicate common repository found " + candidates);
+            }
+
+            CommonRepository repository = candidates.get(0);
+            return repository.getClass();
+        }
+
+        if (CommonRepository.class.equals(interfaceType))
         {
             return null;
         }
 
-        int size = candidates.size();
-        if (size > 1)
+        Class<?> superClass = interfaceType.getSuperclass();
+        if (CommonRepository.class.isAssignableFrom(superClass))
         {
-            throw new RuntimeException("duplicate common repository found " + candidates);
+            Class<? extends CommonRepository> targetType = findCommonRepositoryTypeFromServiceLoader(superClass);
+            if (targetType != null)
+            {
+                return targetType;
+            }
         }
 
-        CommonRepository repository = candidates.get(0);
-        return repository.getClass();
+        for (Class<?> superInterface : interfaceType.getInterfaces())
+        {
+            if (CommonRepository.class.isAssignableFrom(superInterface))
+            {
+                Class<? extends CommonRepository> targetType = findCommonRepositoryTypeFromServiceLoader(superInterface);
+                if (targetType != null)
+                {
+                    return targetType;
+                }
+            }
+        }
+        return null;
+
     }
 }
