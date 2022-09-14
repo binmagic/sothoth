@@ -1,0 +1,83 @@
+package sothoth.ocean.repository;
+
+import meta.common.util.debug.Validators;
+import sothoth.ocean.repository.handler.CountResult;
+import sothoth.ocean.repository.handler.GetResult;
+import sothoth.ocean.repository.handler.ListResult;
+import sothoth.ocean.repository.handler.SampleCountInvocation;
+import sothoth.ocean.repository.handler.SampleDeleteInvocation;
+import sothoth.ocean.repository.handler.SampleGetInvocation;
+import sothoth.ocean.repository.handler.SampleListInvocation;
+import sothoth.ocean.repository.handler.SampleSaveInvocation;
+
+import java.util.Collections;
+
+public class SampleRepository implements CommonRepository
+{
+    private EntityMeta entityMeta;
+    private RepositoryInvoker invoker;
+
+    public SampleRepository()
+    {
+    }
+
+    @Override
+    public void init(RepositoryInvoker invoker, EntityMeta entityMeta)
+    {
+        this.invoker = Validators.requireNotNull(invoker, "repository invoker is null");
+        this.entityMeta = Validators.requireNotNull(entityMeta, "entity meta is null!");
+    }
+
+    @Override
+    public EntityMeta getMeta()
+    {
+        return entityMeta;
+    }
+
+    @Override
+    public void save(Object o, Object entity)
+    {
+        this.invoker.save(new SampleSaveInvocation(o, entity, entityMeta.getJavaType()));
+    }
+
+    @Override
+    public Object get(Object o)
+    {
+        GetResult result = this.invoker.get(new SampleGetInvocation(o, entityMeta.getJavaType()));
+        if (result == null)
+        {
+            return null;
+        }
+        return result.getEntity();
+    }
+
+    @Override
+    public void delete(Object o)
+    {
+        this.invoker.delete(new SampleDeleteInvocation(o, entityMeta.getJavaType()));
+    }
+
+    @Override
+    public long count()
+    {
+        CountResult result = this.invoker.count(new SampleCountInvocation(entityMeta.getJavaType()));
+        if (result == null)
+        {
+            return 0;
+        }
+        return result.getCount();
+    }
+
+    @Override
+    public Iterable<Object> list()
+    {
+        ListResult result = this.invoker.list(new SampleListInvocation(entityMeta.getJavaType(), 0, -1));
+        if (result == null)
+        {
+            return Collections.emptyList();
+        }
+        return result.result();
+    }
+
+
+}

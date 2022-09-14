@@ -1,0 +1,34 @@
+package sothoth.ocean.repository;
+
+import sothoth.ocean.repository.handler.CountInvocation;
+import sothoth.ocean.repository.handler.CountResult;
+import sothoth.ocean.repository.handler.DeleteInvocation;
+import sothoth.ocean.repository.handler.GetInvocation;
+import sothoth.ocean.repository.handler.GetResult;
+import sothoth.ocean.repository.handler.Invocation;
+import sothoth.ocean.repository.handler.ListInvocation;
+import sothoth.ocean.repository.handler.ListResult;
+import sothoth.ocean.repository.handler.RepositoryHandler;
+import sothoth.ocean.repository.handler.Result;
+import sothoth.ocean.repository.handler.SaveInvocation;
+
+public interface HandlerPipeline
+{
+    void addLast(String name, RepositoryHandler handler);
+
+    void addFirst(String name, RepositoryHandler handler);
+
+    boolean remove(String name);
+
+    void save(SaveInvocation invocation);
+
+    GetResult get(GetInvocation invocation);
+
+    void delete(DeleteInvocation invocation);
+
+    CountResult count(CountInvocation invocation);
+
+    ListResult list(ListInvocation invocation);
+
+    Result operate(Invocation invocation);
+}
