@@ -1,6 +1,6 @@
 package sothoth.ocean.repository;
 
-public interface CollectionRepository<ID, T> extends Repository<ID, T>
+public interface CollectionRepository<K, T> extends Repository<K, T>
 {
     void offer(T entity);
 

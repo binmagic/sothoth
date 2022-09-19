@@ -81,14 +81,14 @@ public class HandlerContainer
 
     public void invokeSave(SaveInvocation invocation)
     {
-        RepositoryHandler handler = this.handler;
-        if (handler == null)
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
         {
             fireSave(invocation);
             return;
         }
 
-        handler.save(this, invocation);
+        repositoryHandler.save(this, invocation);
     }
 
     public GetResult fireGet(GetInvocation invocation)
@@ -104,13 +104,13 @@ public class HandlerContainer
 
     public GetResult invokeGet(GetInvocation invocation)
     {
-        RepositoryHandler handler = this.handler;
-        if (handler == null)
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
         {
             return fireGet(invocation);
         }
 
-        return handler.get(this, invocation);
+        return repositoryHandler.get(this, invocation);
     }
 
     public void fireDelete(DeleteInvocation invocation)
@@ -126,14 +126,14 @@ public class HandlerContainer
 
     public void invokeDelete(DeleteInvocation invocation)
     {
-        RepositoryHandler handler = this.handler;
-        if (handler == null)
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
         {
             fireDelete(invocation);
             return;
         }
 
-        handler.delete(this, invocation);
+        repositoryHandler.delete(this, invocation);
     }
 
     public CountResult fireCount(CountInvocation invocation)
@@ -149,13 +149,13 @@ public class HandlerContainer
 
     public CountResult invokeCount(CountInvocation invocation)
     {
-        RepositoryHandler handler = this.handler;
-        if (handler == null)
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
         {
             return fireCount(invocation);
         }
 
-        return handler.count(this, invocation);
+        return repositoryHandler.count(this, invocation);
     }
 
     public ListResult fireList(ListInvocation invocation)
@@ -171,13 +171,13 @@ public class HandlerContainer
 
     public ListResult invokeList(ListInvocation invocation)
     {
-        RepositoryHandler handler = this.handler;
-        if (handler == null)
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
         {
             return fireList(invocation);
         }
 
-        return handler.list(this, invocation);
+        return repositoryHandler.list(this, invocation);
     }
 
     public Result fireOperate(Invocation invocation)
@@ -193,12 +193,12 @@ public class HandlerContainer
 
     public Result invokeOperate(Invocation invocation)
     {
-        RepositoryHandler handler = this.handler;
-        if (handler == null)
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
         {
             return fireOperate(invocation);
         }
 
-        return handler.operate(this, invocation);
+        return repositoryHandler.operate(this, invocation);
     }
 }

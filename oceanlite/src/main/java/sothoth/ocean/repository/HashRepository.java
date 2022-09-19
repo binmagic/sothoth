@@ -1,12 +1,12 @@
 package sothoth.ocean.repository;
 
-public interface HashRepository<ID, T> extends Repository<ID, T>
+public interface HashRepository<K, T> extends Repository<K, T>
 {
-    Iterable<String> keys(ID id);
+    Iterable<String> keys(K id);
 
-    Iterable<Object> values(ID id);
+    Iterable<Object> values(K id);
 
-    Object getValue(ID id, String key);
+    Object getValue(K id, String key);
 
-    void put(ID id, String key, Object value);
+    void put(K id, String key, Object value);
 }

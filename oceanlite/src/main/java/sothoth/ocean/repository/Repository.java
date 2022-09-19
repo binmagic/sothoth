@@ -3,10 +3,10 @@ package sothoth.ocean.repository;
 /**
  * 通过代理{@link RepositoryProxyFactory}将通用仓库{@link SampleRepository}包装成用户友好的泛型仓库, 用户无需了解具体实现细节; 同时也可以根据仓库具体应用场景不同，也可能需要其他不同的通用仓库类型。
  *
- * @param <ID> 主键类型
+ * @param <K> 主键类型
  * @param <T> 持久化实体类型
  */
-public interface Repository<ID, T>
+public interface Repository<K, T>
 {
     /**
      * 获取实体meta信息
@@ -16,17 +16,17 @@ public interface Repository<ID, T>
     /**
      * 保存实体
      */
-    void save(ID id, Object entity);
+    void save(K id, Object entity);
 
     /**
      * 获取实体
      */
-    T get(ID id);
+    T get(K id);
 
     /**
      * 删除实体
      */
-    void delete(ID id);
+    void delete(K id);
 
     /**
      * 获取实体数量

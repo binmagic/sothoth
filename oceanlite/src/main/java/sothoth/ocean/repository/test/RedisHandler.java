@@ -36,6 +36,11 @@ public class RedisHandler implements RepositoryHandler
         this.mapper = mapper;
     }
 
+    public RedisData convert2RedisData(String keySpace, byte[] data)
+    {
+        return null;
+    }
+
     private RedisData convert2RedisData(SaveInvocation invocation)
     {
         Object entity = invocation.getEntity();
@@ -155,11 +160,6 @@ public class RedisHandler implements RepositoryHandler
             result.add((T)entity);
         }
         return result;
-    }
-
-    public RedisData convert2RedisData(String keySpace, byte[] data)
-    {
-        return null;
     }
 
     @Override

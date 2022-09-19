@@ -11,7 +11,6 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.ServiceLoader;
 
 public class RepositoryProxyFactory
@@ -26,7 +25,7 @@ public class RepositoryProxyFactory
     public static final String HASH_CODE = "hashCode";
     public static final String TO_STRING = "toString";
 
-    public static <ID, T> Repository<ID, T> newProxy(Configuration configuration, Class<? extends Repository> interfaceType)
+    public static <K, T> Repository<K, T> newProxy(Configuration configuration, Class<? extends Repository> interfaceType)
     {
         ResolvableType resolvableType = ResolvableType.forGenericClass(interfaceType).as(Repository.class);
         ResolvableType idResolvableType = resolvableType.getGeneric(0);
@@ -37,7 +36,7 @@ public class RepositoryProxyFactory
     /**
      * 将通用仓库封装成指定类型
      */
-    public static <ID, T> Repository<ID, T> newProxy(Configuration configuration, Class<?> idType, Class<?> entityType,
+    public static <K, T> Repository<K, T> newProxy(Configuration configuration, Class<?> idType, Class<?> entityType,
             Class<? extends Repository> interfaceType)
     {
         Validators.requireNotNull(idType, "idType is not found!");
@@ -52,7 +51,7 @@ public class RepositoryProxyFactory
             throw new RuntimeException("build common repository failed, interface type is " + interfaceType);
         }
 
-        @SuppressWarnings("unchecked") Repository<ID, T> repository = (Repository<ID, T>)Proxy.newProxyInstance(getClassLoader(), new Class[] {interfaceType},
+        @SuppressWarnings("unchecked") Repository<K, T> repository = (Repository<K, T>)Proxy.newProxyInstance(getClassLoader(), new Class[] {interfaceType},
                 new InvocationHandler()
                 {
                     @Override

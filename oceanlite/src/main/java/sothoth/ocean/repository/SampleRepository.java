@@ -78,6 +78,4 @@ public class SampleRepository implements CommonRepository
         }
         return result.result();
     }
-
-
 }
