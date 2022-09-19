@@ -51,3 +51,4 @@ mainframer
 .flattened-pom.xml
 /oceanlite/db/
 /oceanlite/log/
+/log/ocean.log

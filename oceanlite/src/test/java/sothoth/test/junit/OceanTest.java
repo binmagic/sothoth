@@ -19,9 +19,13 @@ public abstract class OceanTest
     @BeforeClass
     public static void classInit()
     {
+        oceanInit("config.yaml");
+    }
+
+    public static void oceanInit(String configFile)
+    {
         Conf config = null;
-        String configFile = "config.yaml";
-        try (InputStream is = new FileInputStream(configFile);)
+        try (InputStream is = new FileInputStream(configFile))
         {
             Yaml yaml = new Yaml();
             config = yaml.loadAs(is, Conf.class);

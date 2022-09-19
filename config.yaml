@@ -1,0 +1,16 @@
+
+id: 1001
+threadNum: 10
+logCfgPath: oceanlite/log4j.xml
+lockOrderFile: lock_order.xml
+dataDir: oceanlite/db/data
+flushPeriod: 60
+metaFile: oceanlite/ocean.meta.xml
+dataBakDir: oceanlite/db/bak
+fullBakHour: 4
+logDir: oceanlite/db/log
+backupLogTime: -1
+backupLogSize: 100
+backupPeriod: -1
+autoMerge: true
+tablesClassName: sothoth.test.ocean.table.Tables

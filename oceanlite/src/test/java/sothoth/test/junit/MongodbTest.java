@@ -1,6 +1,5 @@
 package sothoth.test.junit;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -13,6 +12,9 @@ import sothoth.test.procedure.mongodb.AddAccountProcedure;
 import sothoth.test.procedure.mongodb.DeleteAccountProcedure;
 import sothoth.test.procedure.mongodb.UpdateAccountProcedure;
 
+import java.io.File;
+import java.io.IOException;
+
 /**
  * 使用Mongodb落盘存储的相关测试
  * <br>
@@ -20,8 +22,8 @@ import sothoth.test.procedure.mongodb.UpdateAccountProcedure;
  */
 public class MongodbTest extends OceanTest
 {
-    private final String account = "Nicole";
-    private final int roleId = 10001;
+    private static final String account = "Nicole";
+    private static final int roleId = 10001;
 
     @Before
     public void init()
@@ -94,5 +96,27 @@ public class MongodbTest extends OceanTest
         Assert.assertEquals(4, accountData.getFriendList().size());
         Assert.assertTrue(accountData.getFriendList().contains("20004"));
         Assert.assertEquals(4, accountData.getTestBeanMap().size());
+    }
+
+    public static void main(String[] args) throws IOException
+    {
+        oceanInit(args[0]);
+        int num = Integer.parseInt(args[1]);
+        Procedure del = new DeleteAccountProcedure(account, ResultEnum.TRUE);
+        del.call();
+        for (int i = 0; i < num; i++)
+        {
+            Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.TRUE);
+            addProcedure.call();
+
+            int roleId2 = 10002;
+            AccountData accountData = AccountMongodbTable.getNoLock(account);
+            Procedure updateProcedure = new UpdateAccountProcedure(account, accountData, roleId2, ResultEnum.TRUE);
+            updateProcedure.call();
+
+            Procedure delProcedure = new DeleteAccountProcedure(account, ResultEnum.TRUE);
+            delProcedure.call();
+        }
+        shutdown();
     }
 }
