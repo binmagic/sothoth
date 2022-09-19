@@ -1,0 +1,40 @@
+package sothoth.ocean.repository.handler;
+
+public class HeadRepositoryHandler implements RepositoryHandler
+{
+    @Override
+    public void save(HandlerContainer container, SaveInvocation invocation)
+    {
+        container.fireSave(invocation);
+    }
+
+    @Override
+    public GetResult get(HandlerContainer container, GetInvocation invocation)
+    {
+        return container.fireGet(invocation);
+    }
+
+    @Override
+    public void delete(HandlerContainer container, DeleteInvocation invocation)
+    {
+        container.fireDelete(invocation);
+    }
+
+    @Override
+    public CountResult count(HandlerContainer container, CountInvocation invocation)
+    {
+        return container.fireCount(invocation);
+    }
+
+    @Override
+    public ListResult list(HandlerContainer container, ListInvocation invocation)
+    {
+        return container.fireList(invocation);
+    }
+
+    @Override
+    public Result operate(HandlerContainer container, Invocation invocation)
+    {
+        return container.invokeOperate(invocation);
+    }
+}

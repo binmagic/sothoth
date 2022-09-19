@@ -1,0 +1,61 @@
+package sothoth.ocean.repository;
+
+import sothoth.ocean.repository.handler.CountInvocation;
+import sothoth.ocean.repository.handler.CountResult;
+import sothoth.ocean.repository.handler.DeleteInvocation;
+import sothoth.ocean.repository.handler.GetInvocation;
+import sothoth.ocean.repository.handler.GetResult;
+import sothoth.ocean.repository.handler.Invocation;
+import sothoth.ocean.repository.handler.ListInvocation;
+import sothoth.ocean.repository.handler.ListResult;
+import sothoth.ocean.repository.handler.Result;
+import sothoth.ocean.repository.handler.SaveInvocation;
+
+/**
+ * 多层的仓库，根据分层实现不同仓库的多层缓存
+ */
+public class PipelineRepositoryInvoker implements RepositoryInvoker
+{
+    private SampleHandlerPipeline pipeline;
+
+    public PipelineRepositoryInvoker(SampleHandlerPipeline pipeline)
+    {
+        this.pipeline = pipeline;
+    }
+
+    @Override
+    public void save(SaveInvocation invocation)
+    {
+        this.pipeline.save(invocation);
+    }
+
+    @Override
+    public GetResult get(GetInvocation invocation)
+    {
+        return this.pipeline.get(invocation);
+    }
+
+    @Override
+    public void delete(DeleteInvocation invocation)
+    {
+        this.pipeline.delete(invocation);
+    }
+
+    @Override
+    public CountResult count(CountInvocation invocation)
+    {
+        return this.pipeline.count(invocation);
+    }
+
+    @Override
+    public ListResult list(ListInvocation invocation)
+    {
+        return this.pipeline.list(invocation);
+    }
+
+    @Override
+    public Result operate(Invocation invocation)
+    {
+        return this.pipeline.operate(invocation);
+    }
+}

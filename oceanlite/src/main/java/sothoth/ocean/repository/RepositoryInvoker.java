@@ -1,0 +1,30 @@
+package sothoth.ocean.repository;
+
+import sothoth.ocean.repository.handler.CountInvocation;
+import sothoth.ocean.repository.handler.CountResult;
+import sothoth.ocean.repository.handler.DeleteInvocation;
+import sothoth.ocean.repository.handler.GetInvocation;
+import sothoth.ocean.repository.handler.GetResult;
+import sothoth.ocean.repository.handler.Invocation;
+import sothoth.ocean.repository.handler.ListInvocation;
+import sothoth.ocean.repository.handler.ListResult;
+import sothoth.ocean.repository.handler.Result;
+import sothoth.ocean.repository.handler.SaveInvocation;
+
+/**
+ * 在pipeline之前多添加一层执行器，以备以后如果有不同想法可以在这里做一下修改
+ */
+public interface RepositoryInvoker
+{
+    void save(SaveInvocation invocation);
+
+    GetResult get(GetInvocation invocation);
+
+    void delete(DeleteInvocation invocation);
+
+    CountResult count(CountInvocation invocation);
+
+    ListResult list(ListInvocation invocation);
+
+    Result operate(Invocation invocation);
+}
