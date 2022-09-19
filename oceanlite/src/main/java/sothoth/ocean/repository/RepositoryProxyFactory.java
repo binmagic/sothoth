@@ -163,7 +163,7 @@ public class RepositoryProxyFactory
         }
 
         Class<?> superClass = interfaceType.getSuperclass();
-        if (CommonRepository.class.isAssignableFrom(superClass))
+        if (superClass != null && CommonRepository.class.isAssignableFrom(superClass))
         {
             Class<? extends CommonRepository> targetType = findCommonRepositoryTypeFromServiceLoader(superClass);
             if (targetType != null)
