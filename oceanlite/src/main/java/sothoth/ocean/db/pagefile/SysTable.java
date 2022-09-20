@@ -1,7 +1,6 @@
 package sothoth.ocean.db.pagefile;
 
 import meta.common.io.Octets;
-import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.PageFileConfig;
 import sothoth.ocean.base.Utils;
 
