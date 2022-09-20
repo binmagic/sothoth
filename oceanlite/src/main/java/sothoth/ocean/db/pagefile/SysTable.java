@@ -2,6 +2,7 @@ package sothoth.ocean.db.pagefile;
 
 import meta.common.io.Octets;
 import sothoth.ocean.base.Conf;
+import sothoth.ocean.base.PageFileConfig;
 import sothoth.ocean.base.Utils;
 
 import java.io.File;
@@ -21,9 +22,9 @@ final class SysTable
     private final Octets tmpKey = new Octets();
     private final Octets tmpValue = new Octets();
 
-    SysTable(Conf conf) throws IOException
+    SysTable(int region, PageFileConfig conf) throws IOException
     {
-        this.region = conf.getId();
+        this.region = region;
         if (region < 0 || region >= 4096)
         {
             throw new RuntimeException("wrong id " + region);
@@ -76,7 +77,7 @@ final class SysTable
         this.logId = id;
     }
 
-    private void create(Conf conf) throws IOException
+    private void create(PageFileConfig conf) throws IOException
     {
         tmpKey.clear();
         tmpValue.clear();

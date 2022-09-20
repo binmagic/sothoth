@@ -3,6 +3,7 @@ package sothoth.ocean.db.pagefile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sothoth.ocean.base.Conf;
+import sothoth.ocean.base.PageFileConfig;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.util.BufferedFileChannelReader;
 import sothoth.ocean.util.BufferedFileChannelWriter;
@@ -49,7 +50,7 @@ public final class DbLogger
     private final ArrayList<Long> commitMagicPosList = new ArrayList<>();
     private TableFilePathGetter tableFilePathGetter;
 
-    public DbLogger(Conf conf, TableFilePathGetter tableFilePathGetter) throws Exception
+    public DbLogger(PageFileConfig conf, TableFilePathGetter tableFilePathGetter) throws Exception
     {
         this.dir = Utils.normalizeDir(conf.getLogDir());
         this.backupLogTimes = conf.getBackupLogTime();

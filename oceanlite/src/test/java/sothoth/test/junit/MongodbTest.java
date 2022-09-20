@@ -12,7 +12,6 @@ import sothoth.test.procedure.mongodb.AddAccountProcedure;
 import sothoth.test.procedure.mongodb.DeleteAccountProcedure;
 import sothoth.test.procedure.mongodb.UpdateAccountProcedure;
 
-import java.io.File;
 import java.io.IOException;
 
 /**
@@ -33,16 +32,6 @@ public class MongodbTest extends OceanTest
         Procedure delProcedure = new DeleteAccountProcedure(account, ResultEnum.TRUE);
         delProcedure.call();
     }
-
-    //    @Test
-    //    public void testExists()
-    //    {
-    //        AccountData accountData = AccountMongodbTable.getNoLock(account);
-    //        Assert.assertNotNull(accountData);
-    //        Assert.assertEquals(2, accountData.getFriendList().size());
-    //        Assert.assertTrue(accountData.getFriendList().contains("20001"));
-    //        Assert.assertEquals(2, accountData.getTestBeanMap().size());
-    //    }
 
     /**
      * 验证查询失败，也就是不存在的数据确实查不到

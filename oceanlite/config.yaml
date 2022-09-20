@@ -1,16 +1,20 @@
-
 id: 1001
 threadNum: 10
-logCfgPath: log4j.xml
-lockOrderFile: lock_order.xml
-dataDir: db/data
 flushPeriod: 60
-metaFile: ocean.meta.xml
-dataBakDir: db/bak
-fullBakHour: 4
-logDir: db/log
-backupLogTime: -1
-backupLogSize: 100
-backupPeriod: -1
-autoMerge: true
 tablesClassName: sothoth.test.ocean.table.Tables
+pageFile:
+  autoMerge: true
+  backupTaskPeriod: 60
+  backupLogTime: -1
+  backupLogSize: 100
+  backupPeriod: -1
+  dataDir: db/data
+  dataBakDir: db/bak
+  fullBakHour: 4
+  logCfgPath: log4j.xml
+  lockOrderFile: lock_order.xml
+  logDir: db/log
+  metaFile: ocean.meta.xml
+mongodb:
+  host: localhost
+  database: sample

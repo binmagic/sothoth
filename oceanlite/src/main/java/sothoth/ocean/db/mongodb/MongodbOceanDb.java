@@ -13,6 +13,7 @@ import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
 import org.bson.conversions.Bson;
 import sothoth.ocean.base.Conf;
+import sothoth.ocean.base.MongodbConfig;
 import sothoth.ocean.db.OceanDb;
 
 import java.util.ArrayList;
@@ -36,11 +37,12 @@ public class MongodbOceanDb implements OceanDb
     @Override
     public void init(Conf conf) throws Exception
     {
+        MongodbConfig mongodb = conf.getMongodb();
         CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).build();
         CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
-        String uri = "mongodb://localhost/";
+        String uri = "mongodb://" + mongodb.getHost() + "/";
         mongoClient = MongoClients.create(uri);
-        database = mongoClient.getDatabase("sample").withCodecRegistry(pojoCodecRegistry);
+        database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
     }
 
     @Override

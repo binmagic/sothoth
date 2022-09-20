@@ -31,7 +31,6 @@ public final class Ocean
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     public static final Ocean INSTANCE = new Ocean();
 
-    private Conf conf;
     private int id;
     private OceanDb[] oceanDbs;
     /**
@@ -78,11 +77,6 @@ public final class Ocean
         return id;
     }
 
-    public Conf getConf()
-    {
-        return conf;
-    }
-
     public long getRunningProcedureCount()
     {
         return runningProcedureCount.get();
@@ -90,7 +84,6 @@ public final class Ocean
 
     public void init(Conf conf) throws Exception
     {
-        this.conf = conf;
         this.id = conf.getId();
         if (id < 0 || id >= 4096)
         {

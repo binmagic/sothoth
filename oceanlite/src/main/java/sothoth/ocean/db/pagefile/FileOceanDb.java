@@ -7,6 +7,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import sothoth.ocean.base.Conf;
+import sothoth.ocean.base.PageFileConfig;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.meta.Meta;
@@ -27,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 public class FileOceanDb implements OceanDb, TableFilePathGetter
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
-    private Conf conf;
+    private PageFileConfig conf;
     private String dataDir = "db/data/";
     private String fullDataDir = null;
     private String fullDataDir2 = null;
@@ -54,23 +55,23 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         name2FileTables = new HashMap<>();
     }
 
-    public void init(Conf conf) throws Exception
+    public void init(Conf config) throws Exception
     {
-        this.conf = conf;
-        this.dataDir = Utils.normalizeDir(this.conf.getDataDir());
-        this.fullDataDir = this.conf.getFullDataDir();
+        this.conf = config.getPageFile();
+        this.dataDir = Utils.normalizeDir(conf.getDataDir());
+        this.fullDataDir = conf.getFullDataDir();
         if (this.fullDataDir != null)
         {
             this.fullDataDir = Utils.normalizeDir(this.fullDataDir);
         }
-        this.fullDataDir2 = this.conf.getFullDataDir2();
+        this.fullDataDir2 = conf.getFullDataDir2();
         if (this.fullDataDir2 != null)
         {
             this.fullDataDir2 = Utils.normalizeDir(this.fullDataDir2);
         }
         this.cleanOldLogsWhenFullBak = conf.isCleanLogsWhenFullBak();
         this.recordStatus = conf.isRecordStatus();
-        String bakDir = Utils.normalizeDir(this.conf.getDataBakDir());
+        String bakDir = Utils.normalizeDir(conf.getDataBakDir());
         this.bakDataDir = new File(bakDir);
         if (!this.bakDataDir.exists() || !this.bakDataDir.isDirectory())
         {
@@ -80,12 +81,12 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         LOGGER.info("init db logger");
         this.dbLogger = new DbLogger(conf, this);
         this.dbLogger.init();
-        this.sysTable = new SysTable(conf);
+        this.sysTable = new SysTable(config.getId(), conf);
         this.dbLogger.checkLogId(this.sysTable.getLogId());
         this.region = sysTable.getRegion();
         id2tables.put(0, this.sysTable.getHashFile());
         name2FileTables.put(this.sysTable.getName(), this.sysTable.getHashFile());
-        initTables(conf);
+        initTables(conf.getMetaFile());
         LOGGER.info("oceandb {} init success", region);
     }
 
@@ -240,9 +241,9 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
     public void start(ScheduledExecutorService executorService)
     {
         // 备份
-        int flushPeriod = conf.getFlushPeriod();
-        int initialDelay = flushPeriod / 2 + flushPeriod;
-        executorService.scheduleAtFixedRate(this::checkAndBackup, initialDelay, flushPeriod, TimeUnit.SECONDS);
+        int backupTaskPeriod = conf.getBackupTaskPeriod();
+        int initialDelay = backupTaskPeriod / 2 + backupTaskPeriod;
+        executorService.scheduleAtFixedRate(this::checkAndBackup, initialDelay, backupTaskPeriod, TimeUnit.SECONDS);
     }
 
     public void shutdown() throws Exception
@@ -465,11 +466,11 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         }
     }
 
-    private void initTables(Conf conf) throws Exception
+    private void initTables(String metaFile) throws Exception
     {
         LOGGER.info("init tables...");
 
-        File file = new File(conf.getMetaFile());
+        File file = new File(metaFile);
         final org.w3c.dom.Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file);
         final org.w3c.dom.Element root = doc.getDocumentElement();
         NodeList nodeList = root.getChildNodes();
@@ -555,7 +556,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
     /**
      * 启动一个定时任务，定时修改备份标记。不是执行备份操作，只是改变一个标记
      */
-    private void startFullBakTask(Conf conf)
+    private void startFullBakTask(PageFileConfig conf)
     {
         final int fullBakMonthDay = conf.getFullBakMonthDay();
         final int fullBakWeekDay = conf.getFullBakWeekDay();
