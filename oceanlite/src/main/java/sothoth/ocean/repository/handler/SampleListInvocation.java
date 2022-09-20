@@ -4,7 +4,7 @@ public class SampleListInvocation implements ListInvocation
 {
     private Class<?> javaType;
     private long offset;
-    private int rows;
+    private int rows = -1;
 
     public SampleListInvocation(Class<?> javaType, long offset, int rows)
     {
