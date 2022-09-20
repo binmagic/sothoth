@@ -3,6 +3,7 @@ package sothoth.concurrent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
@@ -92,6 +93,14 @@ public class AsyncActuator implements SerializedRunnableExecutor
                 LOGGER.info("shutdown procedure executor success");
             }
         }
+    }
+
+    /**
+     * 查询当前队列里所有待处理任务的总数
+     */
+    public int taskSize()
+    {
+        return Arrays.stream(taskQueues).mapToInt(TaskQueue::size).sum();
     }
 
     private int hash(Object k)
