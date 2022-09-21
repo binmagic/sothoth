@@ -156,13 +156,13 @@ public class RepositoryProxyFactory
             return repository.getClass();
         }
 
-        if (CommonRepository.class.equals(interfaceType))
+        if (Repository.class.equals(interfaceType))
         {
             return null;
         }
 
         Class<?> superClass = interfaceType.getSuperclass();
-        if (superClass != null && CommonRepository.class.isAssignableFrom(superClass))
+        if (superClass != null && Repository.class.isAssignableFrom(superClass))
         {
             Class<? extends CommonRepository> targetType = findCommonRepositoryTypeFromServiceLoader(superClass);
             if (targetType != null)
@@ -173,7 +173,7 @@ public class RepositoryProxyFactory
 
         for (Class<?> superInterface : interfaceType.getInterfaces())
         {
-            if (CommonRepository.class.isAssignableFrom(superInterface))
+            if (Repository.class.isAssignableFrom(superInterface))
             {
                 Class<? extends CommonRepository> targetType = findCommonRepositoryTypeFromServiceLoader(superInterface);
                 if (targetType != null)

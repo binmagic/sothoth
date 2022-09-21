@@ -28,6 +28,16 @@ public class SampleRepository implements CommonRepository
         this.entityMeta = Validators.requireNotNull(entityMeta, "entity meta is null!");
     }
 
+    public EntityMeta getEntityMeta()
+    {
+        return entityMeta;
+    }
+
+    public RepositoryInvoker getInvoker()
+    {
+        return invoker;
+    }
+
     @Override
     public EntityMeta getMeta()
     {
