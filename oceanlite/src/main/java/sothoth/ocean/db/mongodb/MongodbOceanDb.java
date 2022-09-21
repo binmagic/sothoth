@@ -5,8 +5,7 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
-import com.mongodb.client.model.UpdateOptions;
-import org.bson.BsonDocument;
+import com.mongodb.client.model.ReplaceOptions;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
@@ -125,8 +124,8 @@ public class MongodbOceanDb implements OceanDb
             tmpCache.forEach((name, map) -> {
                 MongoCollection<Document> col = database.getCollection(name);
                 map.forEach((k, v) -> {
-                    Bson operation = new BsonDocument().append("$set", v.toBsonDocument());
-                    col.updateOne(k, operation, new UpdateOptions().upsert(true));
+                    v.remove("_id");
+                    col.replaceOne(k, v, new ReplaceOptions().upsert(true));
                 });
             });
         }

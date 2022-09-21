@@ -7,8 +7,6 @@ public interface RepositoryHandler
     /**
      * 查询
      *
-     * @param container
-     * @param invocation
      * @return null 没有能够处理的handler
      */
     GetResult get(HandlerContainer container, GetInvocation invocation);
@@ -16,16 +14,12 @@ public interface RepositoryHandler
     /**
      * 删除
      *
-     * @param container
-     * @param invocation
      */
     void delete(HandlerContainer container, DeleteInvocation invocation);
 
     /**
      * 获取数量
      *
-     * @param container
-     * @param invocation
      * @return null 没有能够处理的handler
      */
     CountResult count(HandlerContainer container, CountInvocation invocation);
@@ -33,8 +27,6 @@ public interface RepositoryHandler
     /**
      * 获取列表
      *
-     * @param container
-     * @param invocation
      * @return null 没有能够处理的handler
      */
     ListResult list(HandlerContainer container, ListInvocation invocation);
@@ -42,8 +34,6 @@ public interface RepositoryHandler
     /**
      * 特殊操作
      *
-     * @param container
-     * @param invocation
      * @return null 没有能够处理的handler
      */
     Result operate(HandlerContainer container, Invocation invocation);
