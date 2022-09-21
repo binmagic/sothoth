@@ -148,6 +148,7 @@ public final class TestBean extends Bean implements ValueMap
         version = data.version;
         userId = data.userId;
         sessionKey = data.sessionKey;
+        _id = data._id;
         return this;
     }
 

@@ -155,6 +155,7 @@ public final class AccountData extends Bean implements ValueMap
         {
             friendList.add(v);
         }
+        _id = data._id;
         return this;
     }
 
