@@ -20,8 +20,8 @@ class TaskQueue
      */
     public void enqueue(Task task)
     {
-        this.queue.offer(task);
         task.setTaskQueue(this);
+        this.queue.offer(task);
 
         if (this.isRunning.compareAndSet(false, true))
         {
