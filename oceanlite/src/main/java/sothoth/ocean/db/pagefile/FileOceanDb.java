@@ -73,9 +73,17 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         this.recordStatus = conf.isRecordStatus();
         String bakDir = Utils.normalizeDir(conf.getDataBakDir());
         this.bakDataDir = new File(bakDir);
-        if (!this.bakDataDir.exists() || !this.bakDataDir.isDirectory())
+        // 如果备份用的目录不存在则创建
+        if (!this.bakDataDir.exists())
         {
-            throw new RuntimeException("wrong data bak dir:" + bakDir);
+            if (!bakDataDir.mkdirs())
+            {
+                throw new IOException("create dir " + bakDir + " failed.");
+            }
+        }
+        else if (!this.bakDataDir.isDirectory())
+        {
+            throw new RuntimeException("bak dir(" + bakDir + ") is not directory");
         }
         this.bakExecutor = Executors.newSingleThreadScheduledExecutor();
         LOGGER.info("init db logger");
