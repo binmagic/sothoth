@@ -16,7 +16,7 @@ public interface Repository<K, T>
     /**
      * 保存实体
      */
-    void save(K id, Object entity);
+    void save(Object entity);
 
     /**
      * 获取实体

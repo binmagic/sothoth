@@ -2,26 +2,13 @@ package sothoth.ocean.repository.handler;
 
 public class SampleSaveInvocation implements SaveInvocation
 {
-    private Object id;
     private Object entity;
     private Class<?> javaType;
 
-    public SampleSaveInvocation(Object id, Object entity, Class<?> javaType)
+    public SampleSaveInvocation(Object entity, Class<?> javaType)
     {
-        this.id = id;
         this.entity = entity;
         this.javaType = javaType;
-    }
-
-    @Override
-    public Object getId()
-    {
-        return id;
-    }
-
-    public void setId(Object id)
-    {
-        this.id = id;
     }
 
     @Override

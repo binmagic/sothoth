@@ -36,8 +36,7 @@ public class RepositoryProxyFactory
     /**
      * 将通用仓库封装成指定类型
      */
-    public static <K, T> Repository<K, T> newProxy(Configuration configuration, Class<?> idType, Class<?> entityType,
-            Class<? extends Repository> interfaceType)
+    public static <K, T> Repository<K, T> newProxy(Configuration configuration, Class<?> idType, Class<?> entityType, Class<? extends Repository> interfaceType)
     {
         Validators.requireNotNull(idType, "idType is not found!");
         Validators.requireNotNull(idType, "targetType is not found!");
@@ -58,9 +57,9 @@ public class RepositoryProxyFactory
                     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable
                     {
                         String methodName = method.getName();
-                        if (ObjectUtils.nullSafeEquals(SAVE_NAME, methodName) && isArgsCount(args, 2))
+                        if (ObjectUtils.nullSafeEquals(SAVE_NAME, methodName) && isArgsCount(args, 1))
                         {
-                            commonRepository.save(args[0], args[1]);
+                            commonRepository.save(args[0]);
                             return null;
                         }
 
