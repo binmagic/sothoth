@@ -31,6 +31,7 @@ public final class Ocean
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     public static final Ocean INSTANCE = new Ocean();
 
+    private boolean initFinish;
     private int id;
     private OceanDb[] oceanDbs;
     /**
@@ -72,6 +73,11 @@ public final class Ocean
         return INSTANCE;
     }
 
+    public boolean isInitFinish()
+    {
+        return initFinish;
+    }
+
     public int getId()
     {
         return id;
@@ -84,6 +90,10 @@ public final class Ocean
 
     public void init(Conf conf) throws Exception
     {
+        if (initFinish)
+        {
+            return;
+        }
         this.id = conf.getId();
         if (id < 0 || id >= 4096)
         {
@@ -111,6 +121,7 @@ public final class Ocean
         flushPeriod = conf.getFlushPeriod();
         flushExecutor = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("ocean-flush-thread"));
         flushLock = new ReentrantReadWriteLock();
+        initFinish = true;
     }
 
     public void start()

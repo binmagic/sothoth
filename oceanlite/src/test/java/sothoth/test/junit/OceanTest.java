@@ -1,11 +1,11 @@
 package sothoth.test.junit;
 
-import sothoth.ocean.base.Conf;
-import sothoth.ocean.Ocean;
 import org.junit.AfterClass;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.yaml.snakeyaml.Yaml;
+import sothoth.ocean.Ocean;
+import sothoth.ocean.base.Conf;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -19,7 +19,10 @@ public abstract class OceanTest
     @BeforeClass
     public static void classInit()
     {
-        oceanInit("config.yaml");
+        if (!Ocean.getInstance().isInitFinish())
+        {
+            oceanInit("config.yaml");
+        }
     }
 
     public static void oceanInit(String configFile)
@@ -50,13 +53,13 @@ public abstract class OceanTest
     @AfterClass
     public static void shutdown()
     {
-        try
-        {
-            Ocean.getInstance().stop();
-        }
-        catch (Exception e)
-        {
-            throw new RuntimeException(e);
-        }
+        //        try
+        //        {
+        //            Ocean.getInstance().stop();
+        //        }
+        //        catch (Exception e)
+        //        {
+        //            throw new RuntimeException(e);
+        //        }
     }
 }
