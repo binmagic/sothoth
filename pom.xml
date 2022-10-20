@@ -37,12 +37,12 @@
         <repository>
             <!-- id 要和maven/conf/settings.xml中配置的一致-->
             <id>nexus-releases</id>
-            <url>http://10.0.13.25:8099/repository/maven-releases/</url>
+            <url>http://10.0.81.236:8099/repository/maven-releases/</url>
         </repository>
         <snapshotRepository>
             <!-- id 要和maven/conf/settings.xml中配置的一致-->
             <id>nexus-snapshots</id>
-            <url>http://10.0.13.25:8099/repository/maven-snapshots/</url>
+            <url>http://10.0.81.236:8099/repository/maven-snapshots/</url>
         </snapshotRepository>
     </distributionManagement>
     
