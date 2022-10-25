@@ -15,18 +15,21 @@ public final class TableManager
         return INSTANCE;
     }
 
-    private int id;
+    /**
+     * 整个系统会部署很多组数据库，这是数据库的唯一标识，取值范围是0-4095
+     */
+    private int databaseId;
 
     private final Map<Integer, Table<?, ?>> tables = new HashMap<>();
 
-    public int getId()
+    public int getDatabaseId()
     {
-        return id;
+        return databaseId;
     }
 
-    public void setId(int id)
+    public void setDatabaseId(int databaseId)
     {
-        this.id = id;
+        this.databaseId = databaseId;
     }
 
     public Table<?, ?> getTable(int id)

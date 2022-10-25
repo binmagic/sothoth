@@ -99,7 +99,7 @@ public final class Ocean
         {
             throw new RuntimeException("wrong id " + id);
         }
-        TableManager.getInstance().setId(id);
+        TableManager.getInstance().setDatabaseId(id);
         oceanDbs = Arrays.stream(OceanDbEnum.values()).map(OceanDbEnum::getOceanDb).filter(Objects::nonNull).toArray(OceanDb[]::new);
         // 初始化落盘存储的子模块
         for (OceanDb oceanDb : oceanDbs)

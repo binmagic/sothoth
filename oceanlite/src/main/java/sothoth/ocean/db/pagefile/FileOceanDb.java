@@ -307,7 +307,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         return dataDir + tableName + ".odata";
     }
 
-    public long getNextKey(int tableId) throws Exception
+    public long getNextKey(int tableId)
     {
         final HashFile table = id2tables.get(tableId);
         return table.getNextKey();

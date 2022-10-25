@@ -19,9 +19,9 @@ public interface OceanDb
 
     boolean getRecordStatus();
 
-    long getNextKey(int id) throws Exception;
+    long getNextKey(int tableId);
 
-    void setNextKey(int id, long flushingNextKey) throws Exception;
+    void setNextKey(int tableId, long flushingNextKey) throws Exception;
 
     boolean isUnAvailable();
 

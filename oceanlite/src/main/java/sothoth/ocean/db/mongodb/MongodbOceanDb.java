@@ -28,8 +28,9 @@ import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 
 public class MongodbOceanDb implements OceanDb
 {
-    MongoClient mongoClient;
-    MongoDatabase database;
+    private static final String TABLE_IDX = "tableIdx";
+    private MongoClient mongoClient;
+    private MongoDatabase database;
     private Map<String, Collection<Bson>> removed = new HashMap<>();
     private Map<String, Map<Bson, Document>> changed = new HashMap<>();
 
@@ -62,15 +63,21 @@ public class MongodbOceanDb implements OceanDb
     }
 
     @Override
-    public long getNextKey(int id) throws Exception
+    public long getNextKey(int tableId)
     {
-        return 0;
+        Document document = database.getCollection(TABLE_IDX).find(eq("id", tableId)).first();
+        if (document == null)
+        {
+            return 0;
+        }
+        return document.getLong("key");
     }
 
     @Override
-    public void setNextKey(int id, long flushingNextKey) throws Exception
+    public void setNextKey(int tableId, long flushingNextKey)
     {
-
+        Document value = new Document().append("id", tableId).append("key", flushingNextKey);
+        database.getCollection(TABLE_IDX).replaceOne(eq("id", tableId), value, new ReplaceOptions().upsert(true));
     }
 
     @Override

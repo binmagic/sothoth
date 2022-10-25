@@ -81,7 +81,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     public K nextKey()
     {
         long next = nextKey.getAndIncrement();
-        return (K)(Long)((next << 12) + TableManager.getInstance().getId());
+        return (K)(Long)((next << 12) + TableManager.getInstance().getDatabaseId());
     }
 
     @Override
