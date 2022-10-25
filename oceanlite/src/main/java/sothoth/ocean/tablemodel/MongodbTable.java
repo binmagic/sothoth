@@ -6,7 +6,6 @@ import com.google.common.cache.CacheStats;
 import meta.common.util.concurrent.ConcurrentHashSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
@@ -131,20 +130,17 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         {
             return null;
         }
-        // 执行copy是为了在Bean发生嵌套的时候，给内部的Bean的field字段赋值。field字段在以反射方式序列化的时候没有赋值
-        // 比如BeanA里面有一个map，map的值是BeanB，调用copy是为了给BeanB的field字段赋值。
-        //        if (value instanceof Bean)
-        //        {
-        //            value = (V)((Bean)value).copy();
-        //        }
-        value = copyBeanValue(value);
+        value = regulateValue(value);
         // record = new Record<>(this, key, unmarshalValue(value));
         record = new Record<>(this, key, value);
         cached.put(key, record);
         return record;
     }
 
-    protected V copyBeanValue(V value)
+    /**
+     * 这是专门提供给子类继承用的，对value的值进行某种调整
+     */
+    protected V regulateValue(V value)
     {
         return value;
     }
