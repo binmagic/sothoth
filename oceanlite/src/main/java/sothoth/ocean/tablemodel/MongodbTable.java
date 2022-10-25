@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
-public abstract class MongodbTable<K, V extends Bean> extends FlushableTable<K, V>
+public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     private final Cache<K, Record<K, V>> cached;
@@ -133,11 +133,20 @@ public abstract class MongodbTable<K, V extends Bean> extends FlushableTable<K, 
         }
         // 执行copy是为了在Bean发生嵌套的时候，给内部的Bean的field字段赋值。field字段在以反射方式序列化的时候没有赋值
         // 比如BeanA里面有一个map，map的值是BeanB，调用copy是为了给BeanB的field字段赋值。
-        value = (V)value.copy();
+        //        if (value instanceof Bean)
+        //        {
+        //            value = (V)((Bean)value).copy();
+        //        }
+        value = copyBeanValue(value);
         // record = new Record<>(this, key, unmarshalValue(value));
         record = new Record<>(this, key, value);
         cached.put(key, record);
         return record;
+    }
+
+    protected V copyBeanValue(V value)
+    {
+        return value;
     }
 
     @Override

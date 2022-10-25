@@ -73,11 +73,11 @@ public final class TestFileTable
         INS = new InnerTestFileTable();
     }
 
-    private static final class InnerTestFileTable extends sothoth.ocean.tablemodel.FileTable<Long, sothoth.test.ocean.bean.TestBean>
+    private static final class InnerTestFileTable extends sothoth.ocean.tablemodel.MongodbBeanTable<Long, sothoth.test.ocean.bean.TestBean>
     {
         private InnerTestFileTable()
         {
-            super(1025, "testfiletable", "rolelock", 10000);
+            super(1025, "testfiletable", "rolelock");
         }
 
         @Override
@@ -106,6 +106,11 @@ public final class TestFileTable
             sothoth.test.ocean.bean.TestBean value = new sothoth.test.ocean.bean.TestBean();
             oc.pop(value);
             return value;
+        }
+        @Override
+        public Class<sothoth.test.ocean.bean.TestBean> getValueClass()
+        {
+            return sothoth.test.ocean.bean.TestBean.class;
         }
     }
 }

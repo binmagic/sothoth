@@ -73,7 +73,7 @@ public final class AccountMongodbTable
         INS = new InnerAccountMongodbTable();
     }
 
-    private static final class InnerAccountMongodbTable extends sothoth.ocean.tablemodel.MongodbTable<String, sothoth.test.ocean.bean.AccountData>
+    private static final class InnerAccountMongodbTable extends sothoth.ocean.tablemodel.MongodbBeanTable<String, sothoth.test.ocean.bean.AccountData>
     {
         private InnerAccountMongodbTable()
         {

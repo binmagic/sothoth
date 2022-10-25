@@ -73,11 +73,11 @@ public final class AccountFileTable
         INS = new InnerAccountFileTable();
     }
 
-    private static final class InnerAccountFileTable extends sothoth.ocean.tablemodel.FileTable<String, sothoth.test.ocean.bean.AccountData>
+    private static final class InnerAccountFileTable extends sothoth.ocean.tablemodel.MongodbBeanTable<String, sothoth.test.ocean.bean.AccountData>
     {
         private InnerAccountFileTable()
         {
-            super(1026, "accountfiletable", "accountlock", 10000);
+            super(1026, "accountfiletable", "accountlock");
         }
 
         @Override
@@ -106,6 +106,11 @@ public final class AccountFileTable
             sothoth.test.ocean.bean.AccountData value = new sothoth.test.ocean.bean.AccountData();
             oc.pop(value);
             return value;
+        }
+        @Override
+        public Class<sothoth.test.ocean.bean.AccountData> getValueClass()
+        {
+            return sothoth.test.ocean.bean.AccountData.class;
         }
     }
 }
