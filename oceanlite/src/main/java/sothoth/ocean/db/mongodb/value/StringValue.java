@@ -5,6 +5,7 @@ import lombok.Data;
 @Data
 public class StringValue implements Value
 {
+    @SuppressWarnings("checkstyle:MemberName")
     private Object _id;
     private String value;
 

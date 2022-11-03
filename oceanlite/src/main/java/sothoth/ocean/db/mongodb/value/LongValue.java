@@ -5,6 +5,7 @@ import lombok.Data;
 @Data
 public class LongValue implements Value
 {
+    @SuppressWarnings("checkstyle:MemberName")
     private Object _id;
     private Long value;
 
