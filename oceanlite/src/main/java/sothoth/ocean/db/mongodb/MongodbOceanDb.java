@@ -6,6 +6,7 @@ import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.ReplaceOptions;
+import meta.common.logging.Logger;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
@@ -14,6 +15,8 @@ import org.bson.conversions.Bson;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.MongodbConfig;
 import sothoth.ocean.db.OceanDb;
+import sothoth.ocean.db.mongodb.value.Value;
+import sothoth.ocean.db.mongodb.value.ValueTranslator;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -99,12 +102,37 @@ public class MongodbOceanDb implements OceanDb
      */
     public <V> V find(String name, String keyName, Object key, Class<V> clazz)
     {
-        return database.getCollection(name, clazz).find(eq(keyName, key)).first();
+        try
+        {
+            if (ValueTranslator.isNeedTranslate(clazz))
+            {
+                Value value = database.getCollection(name, ValueTranslator.translate(clazz)).find(eq(keyName, key)).first();
+                if (value == null)
+                {
+                    return null;
+                }
+                return (V)value.getValue();
+            }
+            return database.getCollection(name, clazz).find(eq(keyName, key)).first();
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     public void put(String name, String keyName, Object key, Object value)
     {
-        changed.computeIfAbsent(name, k -> new HashMap<>()).put(eq(keyName, key), toDocument(value));
+        try
+        {
+            Document d = toDocument(ValueTranslator.translate(key, value));
+            changed.computeIfAbsent(name, k -> new HashMap<>()).put(eq(keyName, key), d);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
     }
 
     public void remove(String name, String keyName, Object key)
@@ -130,15 +158,25 @@ public class MongodbOceanDb implements OceanDb
             changed = new HashMap<>();
             tmpCache.forEach((name, map) -> {
                 MongoCollection<Document> col = database.getCollection(name);
-                map.forEach((k, v) -> {
-                    v.remove("_id");
-                    col.replaceOne(k, v, new ReplaceOptions().upsert(true));
-                });
+                map.forEach((k, v) -> replaceOne(col, k, v));
             });
         }
         catch (Exception e)
         {
-            e.printStackTrace();
+            Logger.error("[MongodbOceanDb][flush]", e);
+        }
+    }
+
+    private void replaceOne(MongoCollection<Document> col, Bson k, Document v)
+    {
+        try
+        {
+            v.remove("_id");
+            col.replaceOne(k, v, new ReplaceOptions().upsert(true));
+        }
+        catch (Exception e)
+        {
+            Logger.error("[MongodbOceanDb][flush][replaceOne]", e);
         }
     }
 
