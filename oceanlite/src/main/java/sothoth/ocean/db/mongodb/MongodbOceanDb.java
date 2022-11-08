@@ -117,7 +117,7 @@ public class MongodbOceanDb implements OceanDb
         }
         catch (Exception e)
         {
-            e.printStackTrace();
+            Logger.error("[find_error][name={}][key={}][class={}]", name, key, clazz.getSimpleName(), e);
         }
         return null;
     }
@@ -131,7 +131,7 @@ public class MongodbOceanDb implements OceanDb
         }
         catch (Exception e)
         {
-            e.printStackTrace();
+            Logger.error("[put_error][name={}][key={}][value={}]", name, key, value, e);
         }
     }
 
