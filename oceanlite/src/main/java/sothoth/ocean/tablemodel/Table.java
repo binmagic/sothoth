@@ -113,6 +113,9 @@ public abstract class Table<K, V> implements ITable
         return record.getValue();
     }
 
+    /**
+     * set接近于replace，是强制replace，不会失败。如果不存在就等同于add，如果刚刚删除了，会重新加回来。
+     */
     public final void set(K key, V value)
     {
         if (key == null || value == null)
@@ -158,18 +161,23 @@ public abstract class Table<K, V> implements ITable
         record = lockAndFind(key);
         if (record == null)
         {
-            cache.put(new Record<K, V>(this, key, value, Record.State.ADD), true);
-            return;
+            // 如果数据库里不存在的话，set就转化为add
+            cache.put(new Record<>(this, key, value, Record.State.ADD), true);
         }
+        else
+        {
+            Utils.assertTrue(record.getState() == Record.State.NO_CHANGE);
 
-        Utils.assertTrue(record.getState() == Record.State.NO_CHANGE);
-
-        cache.addOld(key, record.removeValue());
-        record.setValue(value);
-        record.setState(Record.State.REPLACE);
-        cache.put(record, false);
+            cache.addOld(key, record.removeValue());
+            record.setValue(value);
+            record.setState(Record.State.REPLACE);
+            cache.put(record, false);
+        }
     }
 
+    /**
+     * put接近于add，是强制add，无论什么情况都不会失败，比如前面删除了，调用put可以重新加回来
+     */
     public final void put(K key, V value)
     {
         if (key == null || value == null)
@@ -215,18 +223,26 @@ public abstract class Table<K, V> implements ITable
         record = lockAndFindInCache(key);
         if (record == null)
         {
-            cache.put(new Record<K, V>(this, key, value, Record.State.ADD), true);
-            return;
+            cache.put(new Record<>(this, key, value, Record.State.ADD), true);
         }
+        else
+        {
+            Utils.assertTrue(record.getState() == Record.State.NO_CHANGE);
 
-        Utils.assertTrue(record.getState() == Record.State.NO_CHANGE);
-
-        cache.addOld(key, record.removeValue());
-        record.setValue(value);
-        record.setState(Record.State.ADD);
-        cache.put(record, false);
+            cache.addOld(key, record.removeValue());
+            record.setValue(value);
+            record.setState(Record.State.ADD);
+            cache.put(record, false);
+        }
     }
 
+    /**
+     * <p>向数据库里插入内容。插入时推荐使用这个方法</p>
+     * <p>线程级缓存里可以有，但是数据库里不能有，否则添加失败</p>
+     * <p>如果线程级缓存里有的话，状态不能是删除，刚刚删除的记录不能重新添加</p>
+     * <p>如果线程级缓存里有，而且状态不是删除，那么添加被视为更新</p>
+     * <p>add有可能失败，它有一个不会失败的版本：put</p>
+     */
     public final boolean add(K key, V value)
     {
         if (key == null || value == null)
@@ -243,25 +259,32 @@ public abstract class Table<K, V> implements ITable
             {
                 return false;
             }
-
+            // 线程缓存里已经有了，添加就转变为更新
             record.setValue(value);
             record.setState(Record.State.REPLACE);
             return true;
         }
 
         record = lockAndFind(key);
-        if (record != null)
+        boolean isNotExists = record == null;
+        if (isNotExists)
+        {
+            // 线程缓存和数据库里都没有，是最理想的状态，添加成功
+            cache.put(new Record<>(this, key, value, Record.State.ADD), true);
+        }
+        else
         {
             Utils.assertTrue(record.getState() == Record.State.NO_CHANGE);
-
             cache.put(record, false);
-            return false;
         }
-
-        cache.put(new Record<>(this, key, value, Record.State.ADD), true);
-        return true;
+        return isNotExists;
     }
 
+    /**
+     * <p>更新数据库里的记录。更新时推荐使用这个方法</p>
+     * <p>这里的更新会失败，不存在的记录和刚刚删除了的记录都会更新失败</p>
+     * <p>replace有一个不会失败的版本：set</p>
+     */
     public final boolean replace(K key, V value)
     {
         if (key == null || value == null)
@@ -337,6 +360,11 @@ public abstract class Table<K, V> implements ITable
         return key;
     }
 
+    /**
+     * <p>remove和del都是删除记录，remove会去查询数据库，看看有没有要删除的记录，如果没有就什么都不做。</p>
+     * <p>remove的性能比del差，因为它真的去查库了，好处是可以在flush的时候避免删除本不存在的记录.</p>
+     * <p>不推荐使用此方法删除记录</p>
+     */
     public final void remove(K key)
     {
         if (key == null)
@@ -380,6 +408,11 @@ public abstract class Table<K, V> implements ITable
         cache.put(record, false);
     }
 
+    /**
+     * <p>del和remove都是删除记录，del不会查询数据库，它只查询Ocean缓存，如果不存在就生成一条记录，标记为Record.State.REMOVE</p>
+     * <p>del的性能比remove好，推荐使用此方法删除记录</p>
+     * <p>del可能的缺点是，在flush阶段，它会造成数据库尝试删除不存在的记录</p>
+     */
     public final void del(K key)
     {
         if (key == null)
@@ -413,7 +446,7 @@ public abstract class Table<K, V> implements ITable
         record = lockAndFindInCache(key);
         if (record == null)
         {
-            record = new Record<K, V>(this, key, null);
+            record = new Record<>(this, key, null);
         }
 
         Utils.assertTrue(record.getState() == Record.State.NO_CHANGE);
