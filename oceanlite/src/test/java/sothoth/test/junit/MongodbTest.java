@@ -6,9 +6,12 @@ import org.junit.Test;
 import sothoth.ocean.Procedure;
 import sothoth.ocean.tablemodel.MongodbTable;
 import sothoth.test.ocean.bean.AccountData;
+import sothoth.test.ocean.bean.CellBox;
 import sothoth.test.ocean.table.AccountMongodbTable;
+import sothoth.test.ocean.table.CellMongodbTable;
 import sothoth.test.procedure.ResultEnum;
 import sothoth.test.procedure.mongodb.AddAccountProcedure;
+import sothoth.test.procedure.mongodb.AddCellProcedure;
 import sothoth.test.procedure.mongodb.DeleteAccountProcedure;
 import sothoth.test.procedure.mongodb.UpdateAccountProcedure;
 
@@ -85,6 +88,21 @@ public class MongodbTest extends OceanTest
         Assert.assertEquals(4, accountData.getFriendList().size());
         Assert.assertTrue(accountData.getFriendList().contains("20004"));
         Assert.assertEquals(4, accountData.getTestBeanMap().size());
+    }
+
+    /**
+     * 借助CellMongodbTable，测试整数作为map的key的情况
+     */
+    @Test
+    public void testIntMapKey()
+    {
+        CellBox cellBox = CellMongodbTable.getNoLock(5001L);
+        if (cellBox == null)
+        {
+            Procedure procedure = new AddCellProcedure(5001L);
+            boolean b = procedure.call();
+            Assert.assertTrue(b);
+        }
     }
 
     public static void main(String[] args) throws IOException

@@ -1,8 +1,9 @@
 <meta>
+    <table id="1026" key="string" lock_name="accountlock" name="AccountFileTable" persist="mongodb" value="AccountData"/>
     <table id="1027" key="string" lock_name="accountlock" name="AccountMongodbTable" persist="mongodb" value="AccountData"/>
-    <table id="1025" key="long" lock_name="rolelock" name="TestFileTable" persist="file" value="TestBean"/>
+    <table id="1028" key="long" lock_name="rolelock" name="CellMongodbTable" persist="mongodb" value="CellBox"/>
+    <table id="1025" key="long" lock_name="rolelock" name="TestFileTable" persist="mongodb" value="TestBean"/>
     <table id="1024" key="long" lock_name="rolelock" name="TestMemoryTable" persist="memory" value="TestBean"/>
-    <table id="1026" key="string" lock_name="accountlock" name="AccountFileTable" persist="file" value="AccountData"/>
     <bean name="TestBean">
         <variable name="version" type="int"/>
         <variable name="userId" type="int"/>
@@ -15,5 +16,16 @@
         <variable key="string" name="testBeanMap" type="map" value="TestBean"/>
         <variable name="friendList" type="list" value="string"/>
         <variable name="_id" type="string"/>
+    </bean>
+    <bean name="CellBox">
+        <variable name="version" type="long"/>
+        <variable key="int" name="cellInfo" type="map" value="Cell"/>
+        <variable name="numberList" type="list" value="long"/>
+        <variable name="_id" type="string"/>
+    </bean>
+    <bean name="Cell">
+        <variable name="id" type="int"/>
+        <variable name="SchematicId" type="int"/>
+        <variable name="NeedTime" type="float"/>
     </bean>
 </meta>

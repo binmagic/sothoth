@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ScheduledExecutorService;
 
+import static com.alibaba.fastjson.serializer.SerializerFeature.WriteNonStringKeyAsString;
 import static com.mongodb.MongoClientSettings.getDefaultCodecRegistry;
 import static com.mongodb.client.model.Filters.eq;
 import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
@@ -41,7 +42,7 @@ public class MongodbOceanDb implements OceanDb
     public void init(Conf conf) throws Exception
     {
         MongodbConfig mongodb = conf.getMongodb();
-        CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).build();
+        CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).register(new MapPropertyCodecProvider()).build();
         CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
         String uri = "mongodb://" + mongodb.getHost() + "/";
         mongoClient = MongoClients.create(uri);
@@ -122,16 +123,16 @@ public class MongodbOceanDb implements OceanDb
         return null;
     }
 
-    public void put(String name, String keyName, Object key, Object value)
+    public void put(String tableName, String keyName, Object key, Object value)
     {
         try
         {
             Document d = toDocument(ValueTranslator.translate(key, value));
-            changed.computeIfAbsent(name, k -> new HashMap<>()).put(eq(keyName, key), d);
+            changed.computeIfAbsent(tableName, k -> new HashMap<>()).put(eq(keyName, key), d);
         }
         catch (Exception e)
         {
-            Logger.error("[put_error][name={}][key={}][value={}]", name, key, value, e);
+            Logger.error("[put_error][name={}][key={}][value={}]", tableName, key, value, e);
         }
     }
 
@@ -188,7 +189,8 @@ public class MongodbOceanDb implements OceanDb
         //        }
         //        else
         //        {
-        return Document.parse(JSONObject.toJSONString(obj));
+        // 如果Map的主键是数字，需要转化成String，否则结果是不合法的JSON串
+        return Document.parse(JSONObject.toJSONString(obj, WriteNonStringKeyAsString));
         //        }
     }
 }
