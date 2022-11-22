@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
+import java.util.IntSummaryStatistics;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
@@ -96,11 +97,11 @@ public class AsyncActuator implements SerializedRunnableExecutor
     }
 
     /**
-     * 查询当前队列里所有待处理任务的总数
+     * 查询当前队列里所有待处理任务的统计信息
      */
-    public int taskSize()
+    public IntSummaryStatistics taskQueueSummary()
     {
-        return Arrays.stream(taskQueues).mapToInt(TaskQueue::size).sum();
+        return Arrays.stream(taskQueues).mapToInt(TaskQueue::size).summaryStatistics();
     }
 
     private int hash(Object k)
