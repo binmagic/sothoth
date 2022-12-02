@@ -18,4 +18,9 @@ public enum OceanDbEnum
     {
         return oceanDb;
     }
+
+    public static OceanDb getOceanDb(String dbName)
+    {
+        return OceanDbEnum.valueOf(dbName.toUpperCase()).getOceanDb();
+    }
 }

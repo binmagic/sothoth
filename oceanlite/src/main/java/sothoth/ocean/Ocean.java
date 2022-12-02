@@ -11,7 +11,6 @@ import sothoth.ocean.tablemodel.Flushable;
 import sothoth.ocean.tablemodel.TableManager;
 import sothoth.ocean.transaction.RecordLocks;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -100,7 +99,7 @@ public final class Ocean
             throw new RuntimeException("wrong id " + id);
         }
         TableManager.getInstance().setDatabaseId(id);
-        oceanDbs = Arrays.stream(OceanDbEnum.values()).map(OceanDbEnum::getOceanDb).filter(Objects::nonNull).toArray(OceanDb[]::new);
+        oceanDbs = conf.getOceanDbs().stream().map(OceanDbEnum::getOceanDb).filter(Objects::nonNull).toArray(OceanDb[]::new);
         // 初始化落盘存储的子模块
         for (OceanDb oceanDb : oceanDbs)
         {
