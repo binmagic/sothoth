@@ -8,8 +8,14 @@ import sothoth.test.ocean.table.Role2Account;
 import sothoth.test.procedure.mongodb.Role2AccountProcedure;
 import sothoth.test.procedure.mongodb.GlobalNextIDProcedure;
 
+/**
+ * 测试Table的内容不是Bean的表
+ */
 public class ValueTableTest extends OceanTest
 {
+    /**
+     * 测试Table的内容是String的情况，先添加记录，然后查看记录是否存在
+     */
     @Test
     public void testStringTableAdd() throws InterruptedException
     {
@@ -21,6 +27,9 @@ public class ValueTableTest extends OceanTest
         Assert.assertEquals("midamia", Role2Account.getNoLock(402L));
     }
 
+    /**
+     * 测试Table的内容是整数的情况，先添加记录，然后查看记录是否存在
+     */
     @Test
     public void testIntegerTableAdd() throws InterruptedException
     {

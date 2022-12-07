@@ -17,8 +17,13 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 {
+    private static final Object NULL = new Object();
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     private final Cache<K, Record<K, V>> cached;
+    /**
+     * 保存不存在的记录的缓存，减少查询数据库的次数
+     */
+    private final Cache<K, Object> nullCached;
     private final AtomicLong nextKey = new AtomicLong();
 
     private ConcurrentHashMap<K, Record<K, V>> changed;
@@ -31,7 +36,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 
     protected MongodbTable(int id, String name, String lockName)
     {
-        this(id, name, lockName, 1000, 60);
+        this(id, name, lockName, 10000, 60);
     }
 
     protected MongodbTable(int id, String name, String lockName, int localCacheSize)
@@ -39,6 +44,15 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         this(id, name, lockName, localCacheSize, 60);
     }
 
+    /**
+     * Mongodb表构建器
+     *
+     * @param id 表的编号
+     * @param name 表名
+     * @param lockName 表使用的锁名
+     * @param localCacheSize 缓存最大数量
+     * @param expireMinutes 缓存过期时间（分钟）
+     */
     protected MongodbTable(int id, String name, String lockName, int localCacheSize, int expireMinutes)
     {
         super(id, name, lockName);
@@ -53,6 +67,11 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         {
             cached = cacheBuilder.build();
         }
+
+        CacheBuilder<Object, Object> nullCacheBuilder =
+            CacheBuilder.newBuilder().concurrencyLevel(256).maximumSize(localCacheSize).expireAfterAccess(expireMinutes, TimeUnit.MINUTES);
+        nullCached = nullCacheBuilder.build();
+
         changed = Utils.newConcurrentHashMap();
         removed = Utils.newConcurrentHashSet();
         flushingChanged = Utils.newConcurrentHashMap();
@@ -85,6 +104,12 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     @Override
     protected Record<K, V> findRecord(K key, boolean withLock)
     {
+        if (nullCached.getIfPresent(key) == NULL)
+        {
+            LOGGER.info("[快速失败生效][findRecord]");
+            return null;
+        }
+        LOGGER.info("[快速失败没有生效][findRecord]");
         Record<K, V> record = cached.getIfPresent(key);
         if (record != null)
         {
@@ -128,6 +153,8 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         V value = oceanDb.find(name, getKeyName(), key, getValueClass());
         if (value == null)
         {
+            nullCached.put(key, NULL);
+            LOGGER.info("[把数据库里查询不到的记录放入空记录缓存]");
             return null;
         }
         value = regulateValue(value);
@@ -148,6 +175,12 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     @Override
     protected Record<K, V> findRecordInCache(K key)
     {
+        if (nullCached.getIfPresent(key) == NULL)
+        {
+            LOGGER.info("[快速失败生效][findRecordInCache]");
+            return null;
+        }
+        LOGGER.info("[快速失败没有生效][findRecordInCache]");
         Record<K, V> record = cached.getIfPresent(key);
         if (record != null)
         {
@@ -186,6 +219,9 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     protected void removeRecord(K key)
     {
         cached.invalidate(key);
+        // 把被删除的记录放入空记录缓存
+        nullCached.put(key, NULL);
+        LOGGER.info("[把被删除的记录放入空记录缓存]");
         changed.remove(key);
         removed.add(key);
     }
@@ -194,6 +230,9 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     protected void putRecord(Record<K, V> record)
     {
         K key = record.getKey();
+        // 从空记录缓存里移除加入的记录
+        nullCached.invalidate(key);
+        LOGGER.info("[从空记录缓存里移除加入的记录]");
         cached.put(key, record);
         changed.put(key, record);
         removed.remove(key);
@@ -229,17 +268,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
             oceanDb.setNextKey(id, flushingNextKey);
         }
         final String keyName = getKeyName();
-        //        for (K key : flushingRemoved)
-        //        {
-        //            oceanDb.remove(id, marshalKey(key));
-        //        }
         flushingRemoved.forEach(key -> oceanDb.remove(name, keyName, key));
-
-        //        for (Map.Entry<K, Record<K, V>> entry : flushingChanged.entrySet())
-        //        {
-        //            oceanDb.put(id, marshalKey(entry.getKey()), marshalValue(entry.getValue().getValue()));
-        //        }
-
         flushingChanged.values().forEach(record -> oceanDb.put(name, keyName, record.getKey(), record.getValue()));
 
         if (oceanDb.getRecordStatus())

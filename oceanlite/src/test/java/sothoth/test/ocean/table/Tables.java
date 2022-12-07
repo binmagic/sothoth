@@ -11,5 +11,7 @@ public final class Tables
         CellMongodbTable.newInstance();
         TestMemoryTable.newInstance();
         AccountFileTable.newInstance();
+        Role2Account.newInstance();
+        GlobalNextID.newInstance();
     }
 }
