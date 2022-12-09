@@ -19,5 +19,5 @@ pageFile:
   logDir: db/log
   metaFile: ocean.meta.xml
 mongodb:
-  host: localhost
+  uri: "mongodb://localhost/"
   database: sample

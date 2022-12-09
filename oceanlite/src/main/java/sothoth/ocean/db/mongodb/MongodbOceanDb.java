@@ -44,8 +44,7 @@ public class MongodbOceanDb implements OceanDb
         MongodbConfig mongodb = conf.getMongodb();
         CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).register(new MapPropertyCodecProvider()).build();
         CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
-        String uri = "mongodb://" + mongodb.getHost() + "/";
-        mongoClient = MongoClients.create(uri);
+        mongoClient = MongoClients.create(mongodb.getUri());
         database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
     }
 

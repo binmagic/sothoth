@@ -7,6 +7,6 @@ import lombok.Setter;
 @Setter
 public class MongodbConfig
 {
-    private String host;
+    private String uri;
     private String database;
 }
