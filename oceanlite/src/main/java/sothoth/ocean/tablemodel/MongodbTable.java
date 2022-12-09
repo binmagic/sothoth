@@ -76,16 +76,8 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         removed = Utils.newConcurrentHashSet();
         flushingChanged = Utils.newConcurrentHashMap();
         flushingRemoved = Utils.newConcurrentHashSet();
-        try
-        {
-            nextKey.set(oceanDb.getNextKey(id));
-            flushingNextKey = nextKey.get();
-        }
-        catch (Exception e)
-        {
-            LOGGER.error("", e);
-            throw new RuntimeException("init next key error:tableId=" + id);
-        }
+        nextKey.set(oceanDb.getNextKey(id));
+        flushingNextKey = nextKey.get();
     }
 
     public long getCacheSize()
@@ -106,10 +98,10 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     {
         if (nullCached.getIfPresent(key) == NULL)
         {
-            LOGGER.info("[快速失败生效][findRecord]");
+            // LOGGER.info("[快速失败生效][findRecord]");
             return null;
         }
-        LOGGER.info("[快速失败没有生效][findRecord]");
+        // LOGGER.info("[快速失败没有生效][findRecord]");
         Record<K, V> record = cached.getIfPresent(key);
         if (record != null)
         {
@@ -154,7 +146,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         if (value == null)
         {
             nullCached.put(key, NULL);
-            LOGGER.info("[把数据库里查询不到的记录放入空记录缓存]");
+            // LOGGER.info("[把数据库里查询不到的记录放入空记录缓存]");
             return null;
         }
         value = regulateValue(value);
@@ -177,10 +169,10 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     {
         if (nullCached.getIfPresent(key) == NULL)
         {
-            LOGGER.info("[快速失败生效][findRecordInCache]");
+            // LOGGER.info("[快速失败生效][findRecordInCache]");
             return null;
         }
-        LOGGER.info("[快速失败没有生效][findRecordInCache]");
+        // LOGGER.info("[快速失败没有生效][findRecordInCache]");
         Record<K, V> record = cached.getIfPresent(key);
         if (record != null)
         {
@@ -221,7 +213,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         cached.invalidate(key);
         // 把被删除的记录放入空记录缓存
         nullCached.put(key, NULL);
-        LOGGER.info("[把被删除的记录放入空记录缓存]");
+        // LOGGER.info("[把被删除的记录放入空记录缓存]");
         changed.remove(key);
         removed.add(key);
     }
@@ -232,7 +224,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         K key = record.getKey();
         // 从空记录缓存里移除加入的记录
         nullCached.invalidate(key);
-        LOGGER.info("[从空记录缓存里移除加入的记录]");
+        // LOGGER.info("[从空记录缓存里移除加入的记录]");
         cached.put(key, record);
         changed.put(key, record);
         removed.remove(key);
