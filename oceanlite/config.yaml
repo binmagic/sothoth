@@ -21,3 +21,4 @@ pageFile:
 mongodb:
   uri: "mongodb://localhost/"
   database: sample
+  bulkWrite: true

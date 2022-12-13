@@ -9,4 +9,5 @@ public class MongodbConfig
 {
     private String uri;
     private String database;
+    private boolean bulkWrite;
 }

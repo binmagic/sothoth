@@ -5,7 +5,10 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.DeleteOneModel;
+import com.mongodb.client.model.ReplaceOneModel;
 import com.mongodb.client.model.ReplaceOptions;
+import com.mongodb.client.model.WriteModel;
 import meta.common.logging.Logger;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
@@ -21,6 +24,7 @@ import sothoth.ocean.db.mongodb.value.ValueTranslator;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ScheduledExecutorService;
 
@@ -35,8 +39,17 @@ public class MongodbOceanDb implements OceanDb
     private static final String TABLE_IDX = "tableIdx";
     private MongoClient mongoClient;
     private MongoDatabase database;
+    /**
+     * key:集合名字<br> value:所有要删除文档的filterBson集合
+     */
     private Map<String, Collection<Bson>> removed = new HashMap<>();
+    /**
+     * key:集合名字<br> value:所有要替换的文档，key:替换操作的查询filterBson，value:新替换的文档
+     */
     private Map<String, Map<Bson, Document>> changed = new HashMap<>();
+    private final Map<String, List<WriteModel<Document>>> collectionName2bulkOperations = new HashMap<>();
+    private final ReplaceOptions replaceOptions = new ReplaceOptions();
+    private boolean bulkWrite;
 
     @Override
     public void init(Conf conf) throws Exception
@@ -46,6 +59,8 @@ public class MongodbOceanDb implements OceanDb
         CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
         mongoClient = MongoClients.create(mongodb.getUri());
         database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
+        bulkWrite = mongodb.isBulkWrite();
+        replaceOptions.upsert(true);
     }
 
     @Override
@@ -145,26 +160,105 @@ public class MongodbOceanDb implements OceanDb
     {
         try
         {
-            // 执行Delete操作
-            Map<String, Collection<Bson>> tmpRemoved = removed;
-            removed = new HashMap<>();
-            tmpRemoved.forEach((name, removed) -> {
-                MongoCollection<Document> col = database.getCollection(name);
-                removed.forEach(col::deleteOne);
-            });
-
-            // 执行Upsert操作
-            Map<String, Map<Bson, Document>> tmpCache = changed;
-            changed = new HashMap<>();
-            tmpCache.forEach((name, map) -> {
-                MongoCollection<Document> col = database.getCollection(name);
-                map.forEach((k, v) -> replaceOne(col, k, v));
-            });
+            if (bulkWrite)
+            {
+                bulkWrite();
+            }
+            else
+            {
+                normalWrite();
+            }
         }
         catch (Exception e)
         {
             Logger.error("[MongodbOceanDb][flush]", e);
         }
+    }
+
+    private void normalWrite()
+    {
+        // 执行Delete操作
+        Map<String, Collection<Bson>> tmpRemoved = removed;
+        removed = new HashMap<>();
+        tmpRemoved.forEach((name, removed) -> {
+            MongoCollection<Document> col = database.getCollection(name);
+            removed.forEach(col::deleteOne);
+        });
+
+        // 执行Upsert操作
+        Map<String, Map<Bson, Document>> tmpCache = changed;
+        changed = new HashMap<>();
+        tmpCache.forEach((name, map) -> {
+            MongoCollection<Document> col = database.getCollection(name);
+            map.forEach((k, v) -> replaceOne(col, k, v));
+        });
+    }
+
+    private void bulkWrite()
+    {
+        Logger.info("[MongodbOceanDB][bulkWrite]---------------flush bulkWrite---------------");
+        if (!removed.isEmpty())
+        {
+            // 执行Delete操作
+            removed.forEach((name, filterBsonItems) -> {
+                if (null == filterBsonItems || filterBsonItems.isEmpty())
+                {
+                    return;
+                }
+                final List<WriteModel<Document>> bulkOperations = getWriteModels(name);
+                filterBsonItems.forEach(filterBson -> {
+                    bulkOperations.add(new DeleteOneModel<>(filterBson));
+                });
+            });
+            removed.clear();
+        }
+
+        if (!changed.isEmpty())
+        {
+            // 执行Upsert操作
+            changed.forEach((name, map) -> {
+                if (null == map || map.isEmpty())
+                {
+                    return;
+                }
+                final List<WriteModel<Document>> bulkOperations = getWriteModels(name);
+                map.forEach((k, v) -> {
+                    v.remove("_id");
+                    bulkOperations.add(new ReplaceOneModel<>(k, v, replaceOptions));
+                });
+            });
+            changed.clear();
+        }
+
+        if (collectionName2bulkOperations.isEmpty())
+        {
+            return;
+        }
+        collectionName2bulkOperations.forEach((collectionName, bulkOperations) -> {
+            if (null == bulkOperations || bulkOperations.isEmpty())
+            {
+                return;
+            }
+            MongoCollection<Document> collection = database.getCollection(collectionName);
+            Logger.info("[MongodbOceanDB][bulkWrite] bulkWrite collectionName=[{}]size=[{}]", collectionName, bulkOperations.size());
+            collection.bulkWrite(bulkOperations);
+            bulkOperations.clear();
+        });
+    }
+
+    private List<WriteModel<Document>> getWriteModels(String collectionName)
+    {
+        List<WriteModel<Document>> bulkOperations = null;
+        if (!collectionName2bulkOperations.containsKey(collectionName))
+        {
+            bulkOperations = new ArrayList<>();
+            collectionName2bulkOperations.put(collectionName, bulkOperations);
+        }
+        else
+        {
+            bulkOperations = collectionName2bulkOperations.get(collectionName);
+        }
+        return bulkOperations;
     }
 
     private void replaceOne(MongoCollection<Document> col, Bson k, Document v)
