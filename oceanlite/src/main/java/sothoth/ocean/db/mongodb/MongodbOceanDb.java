@@ -7,6 +7,11 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.ReplaceOptions;
 import meta.common.logging.Logger;
+import org.bson.BasicBSONObject;
+import org.bson.BsonDocument;
+import org.bson.BsonInt64;
+import org.bson.BsonString;
+import org.bson.BsonValue;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
@@ -15,6 +20,7 @@ import org.bson.conversions.Bson;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.MongodbConfig;
 import sothoth.ocean.db.OceanDb;
+import sothoth.ocean.db.mongodb.value.StringValue;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
 
@@ -36,7 +42,7 @@ public class MongodbOceanDb implements OceanDb
     private MongoClient mongoClient;
     private MongoDatabase database;
     private Map<String, Collection<Bson>> removed = new HashMap<>();
-    private Map<String, Map<Bson, Document>> changed = new HashMap<>();
+    private Map<String, Map<Bson, BsonDocument>> changed = new HashMap<>();
 
     @Override
     public void init(Conf conf) throws Exception
@@ -126,7 +132,7 @@ public class MongodbOceanDb implements OceanDb
     {
         try
         {
-            Document d = toDocument(ValueTranslator.translate(key, value));
+            BsonDocument d = toDocument(ValueTranslator.translate(key, value));
             changed.computeIfAbsent(tableName, k -> new HashMap<>()).put(eq(keyName, key), d);
         }
         catch (Exception e)
@@ -154,10 +160,10 @@ public class MongodbOceanDb implements OceanDb
             });
 
             // 执行Upsert操作
-            Map<String, Map<Bson, Document>> tmpCache = changed;
+            Map<String, Map<Bson, BsonDocument>> tmpCache = changed;
             changed = new HashMap<>();
             tmpCache.forEach((name, map) -> {
-                MongoCollection<Document> col = database.getCollection(name);
+                MongoCollection<BsonDocument> col = database.getCollection(name, BsonDocument.class);
                 map.forEach((k, v) -> replaceOne(col, k, v));
             });
         }
@@ -167,7 +173,7 @@ public class MongodbOceanDb implements OceanDb
         }
     }
 
-    private void replaceOne(MongoCollection<Document> col, Bson k, Document v)
+    private void replaceOne(MongoCollection<BsonDocument> col, Bson k, BsonDocument v)
     {
         try
         {
@@ -180,16 +186,9 @@ public class MongodbOceanDb implements OceanDb
         }
     }
 
-    private static Document toDocument(Object obj)
+    private static BsonDocument toDocument(Object obj)
     {
-        //        if (obj instanceof ValueMap)
-        //        {
-        //            return new Document(((ValueMap)obj).toValueMap());
-        //        }
-        //        else
-        //        {
         // 如果Map的主键是数字，需要转化成String，否则结果是不合法的JSON串
-        return Document.parse(JSONObject.toJSONString(obj, WriteNonStringKeyAsString));
-        //        }
+        return BsonDocument.parse(JSONObject.toJSONString(obj, WriteNonStringKeyAsString));
     }
 }
