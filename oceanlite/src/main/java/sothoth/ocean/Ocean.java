@@ -225,12 +225,7 @@ public final class Ocean
         return lockName2Order.computeIfAbsent(lockName, k -> lockName2Order.size() + 1);
     }
 
-    public void startFlush()
-    {
-        flushExecutor.execute(this::flush);
-    }
-
-    private void flush()
+    public void flush()
     {
         try
         {
@@ -269,22 +264,25 @@ public final class Ocean
             lock.unlock();
         }
 
-        flushChangedTables(changedTables);
-        for (OceanDb oceanDb : oceanDbs)
+        if (changedTables.isEmpty())
         {
-            oceanDb.flush(stop);
+            LOGGER.info("ocean snapshot end, no change");
         }
-        LOGGER.info("ocean flush end");
+        else
+        {
+            LOGGER.info("ocean flush begin, changed table num:{}", changedTables.size());
+            long startTime = System.currentTimeMillis();
+            flushChangedTables(changedTables);
+            for (OceanDb oceanDb : oceanDbs)
+            {
+                oceanDb.flush(stop);
+            }
+            LOGGER.info("ocean flush end, use time {}ms", System.currentTimeMillis() - startTime);
+        }
     }
 
     private void flushChangedTables(List<Flushable> changedTables)
     {
-        if (changedTables.isEmpty())
-        {
-            LOGGER.info("ocean snapshot end, no change");
-            return;
-        }
-        LOGGER.info("ocean flush begin, changed table num:{}", changedTables.size());
         for (Flushable fileTable : changedTables)
         {
             try
