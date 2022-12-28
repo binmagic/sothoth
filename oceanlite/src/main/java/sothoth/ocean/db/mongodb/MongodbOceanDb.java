@@ -1,13 +1,11 @@
 package sothoth.ocean.db.mongodb;
 
-import com.alibaba.fastjson.JSONObject;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.ReplaceOptions;
 import meta.common.logging.Logger;
-import org.bson.BsonDocument;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
@@ -23,9 +21,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
 
-import static com.alibaba.fastjson.serializer.SerializerFeature.WriteNonStringKeyAsString;
 import static com.mongodb.MongoClientSettings.getDefaultCodecRegistry;
 import static com.mongodb.client.model.Filters.eq;
 import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
@@ -37,7 +35,7 @@ public class MongodbOceanDb implements OceanDb
     private MongoClient mongoClient;
     private MongoDatabase database;
     private Map<String, Collection<Bson>> removed = new HashMap<>();
-    private Map<String, Map<Bson, BsonDocument>> changed = new HashMap<>();
+    private Map<String, Map<Bson, Object>> changed = new HashMap<>();
 
     @Override
     public void init(Conf conf) throws Exception
@@ -125,15 +123,7 @@ public class MongodbOceanDb implements OceanDb
 
     public void put(String tableName, String keyName, Object key, Object value)
     {
-        try
-        {
-            BsonDocument d = toDocument(ValueTranslator.translate(key, value));
-            changed.computeIfAbsent(tableName, k -> new HashMap<>()).put(eq(keyName, key), d);
-        }
-        catch (Exception e)
-        {
-            Logger.error("[put_error][name={}][key={}][value={}]", tableName, key, value, e);
-        }
+        changed.computeIfAbsent(tableName, k -> new HashMap<>()).put(eq(keyName, key), ValueTranslator.translate(key, value));
     }
 
     public void remove(String name, String keyName, Object key)
@@ -150,40 +140,25 @@ public class MongodbOceanDb implements OceanDb
             Map<String, Collection<Bson>> tmpRemoved = removed;
             removed = new HashMap<>();
             tmpRemoved.forEach((name, removed) -> {
-                MongoCollection<Document> col = database.getCollection(name);
-                removed.forEach(col::deleteOne);
+                MongoCollection<Document> collection = database.getCollection(name);
+                removed.forEach(collection::deleteOne);
             });
 
             // 执行Upsert操作
-            Map<String, Map<Bson, BsonDocument>> tmpCache = changed;
+            Map<String, Map<Bson, Object>> tmpCache = changed;
             changed = new HashMap<>();
             tmpCache.forEach((name, map) -> {
-                MongoCollection<BsonDocument> col = database.getCollection(name, BsonDocument.class);
-                map.forEach((k, v) -> replaceOne(col, k, v));
+                Optional<Object> optional = map.values().stream().findAny();
+                if (optional.isPresent())
+                {
+                    MongoCollection collection = database.getCollection(name, optional.get().getClass());
+                    map.forEach((k, v) -> collection.replaceOne(k, v, new ReplaceOptions().upsert(true)));
+                }
             });
         }
         catch (Exception e)
         {
             Logger.error("[MongodbOceanDb][flush]", e);
         }
-    }
-
-    private void replaceOne(MongoCollection<BsonDocument> col, Bson k, BsonDocument v)
-    {
-        try
-        {
-            v.remove("_id");
-            col.replaceOne(k, v, new ReplaceOptions().upsert(true));
-        }
-        catch (Exception e)
-        {
-            Logger.error("[MongodbOceanDb][flush][replaceOne]", e);
-        }
-    }
-
-    private static BsonDocument toDocument(Object obj)
-    {
-        // 如果Map的主键是数字，需要转化成String，否则结果是不合法的JSON串
-        return BsonDocument.parse(JSONObject.toJSONString(obj, WriteNonStringKeyAsString));
     }
 }
