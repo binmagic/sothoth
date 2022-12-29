@@ -147,12 +147,12 @@ public class MongodbOceanDb implements OceanDb
             // 执行Upsert操作
             Map<String, Map<Bson, Object>> tmpCache = changed;
             changed = new HashMap<>();
-            tmpCache.forEach((name, map) -> {
-                Optional<Object> optional = map.values().stream().findAny();
+            tmpCache.entrySet().parallelStream().forEach(entry -> {
+                Optional<Object> optional = entry.getValue().values().stream().findAny();
                 if (optional.isPresent())
                 {
-                    MongoCollection collection = database.getCollection(name, optional.get().getClass());
-                    map.entrySet().parallelStream().forEach(r -> collection.replaceOne(r.getKey(), r.getValue(), new ReplaceOptions().upsert(true)));
+                    MongoCollection collection = database.getCollection(entry.getKey(), optional.get().getClass());
+                    entry.getValue().entrySet().parallelStream().forEach(r -> collection.replaceOne(r.getKey(), r.getValue(), new ReplaceOptions().upsert(true)));
                 }
             });
         }
