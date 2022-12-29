@@ -141,7 +141,7 @@ public class MongodbOceanDb implements OceanDb
             removed = new HashMap<>();
             tmpRemoved.forEach((name, removed) -> {
                 MongoCollection<Document> collection = database.getCollection(name);
-                removed.forEach(collection::deleteOne);
+                removed.parallelStream().forEach(collection::deleteOne);
             });
 
             // 执行Upsert操作
@@ -152,7 +152,7 @@ public class MongodbOceanDb implements OceanDb
                 if (optional.isPresent())
                 {
                     MongoCollection collection = database.getCollection(name, optional.get().getClass());
-                    map.forEach((k, v) -> collection.replaceOne(k, v, new ReplaceOptions().upsert(true)));
+                    map.entrySet().parallelStream().forEach(r -> collection.replaceOne(r.getKey(), r.getValue(), new ReplaceOptions().upsert(true)));
                 }
             });
         }
