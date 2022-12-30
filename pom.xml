@@ -82,7 +82,7 @@
         
         <!-- dependency version -->
         <junit.version>4.13-beta-3</junit.version>
-        <meta.version>1.0.1</meta.version>
+        <meta.version>1.0.2</meta.version>
         <concurrentlinkedhashmap-lru.version>1.4.2</concurrentlinkedhashmap-lru.version>
         <lombok.version>1.18.24</lombok.version>
         <concurrent.version>0.0.1-SNAPSHOT</concurrent.version>
