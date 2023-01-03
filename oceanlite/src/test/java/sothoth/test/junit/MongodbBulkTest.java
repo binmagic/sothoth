@@ -1,10 +1,10 @@
 package sothoth.test.junit;
 
+import meta.common.logging.Logger;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import sothoth.ocean.Procedure;
-import sothoth.ocean.tablemodel.Table;
 import sothoth.test.ocean.bean.AccountData;
 import sothoth.test.ocean.table.AccountMongodbTable;
 import sothoth.test.procedure.ResultEnum;
@@ -23,9 +23,14 @@ public class MongodbBulkTest extends OceanTest
     @Test
     public void testBulk() throws InterruptedException
     {
+        bulk();
+    }
+
+    private static void bulk() throws InterruptedException
+    {
         String accountBase = "account";
         int roleId = 1;
-        int loopNum = 50000;
+        int loopNum = 500000;
         long sleepMs = 5000;
 
         for (int i = 0; i < loopNum; i++)
@@ -59,5 +64,14 @@ public class MongodbBulkTest extends OceanTest
     public void testOver()
     {
         shutdown();
+    }
+
+    public static void main(String[] args) throws InterruptedException
+    {
+        Logger.info("gzc start main()");
+        oceanInit("config.yaml");
+        bulk();
+        shutdown();
+        Logger.info("gzc end main()");
     }
 }

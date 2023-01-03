@@ -196,7 +196,6 @@ public class MongodbOceanDb implements OceanDb
 
     private void bulkWrite()
     {
-        Logger.info("[MongodbOceanDB][bulkWrite]---------------flush bulkWrite---------------");
         if (!removed.isEmpty())
         {
             // 执行Delete操作
@@ -240,7 +239,6 @@ public class MongodbOceanDb implements OceanDb
                 return;
             }
             MongoCollection<Document> collection = database.getCollection(collectionName);
-            Logger.info("[MongodbOceanDB][bulkWrite] bulkWrite collectionName=[{}]size=[{}]", collectionName, bulkOperations.size());
             collection.bulkWrite(bulkOperations);
             bulkOperations.clear();
         });
