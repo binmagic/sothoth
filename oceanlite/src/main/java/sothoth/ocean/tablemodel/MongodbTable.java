@@ -261,7 +261,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         }
         final String keyName = getKeyName();
         flushingRemoved.forEach(key -> oceanDb.remove(name, keyName, key));
-        flushingChanged.values().forEach(record -> oceanDb.put(name, keyName, record.getKey(), record.getValue()));
+        flushingChanged.forEach((key, record) -> oceanDb.put(name, keyName, key, record.getValue()));
 
         if (oceanDb.getRecordStatus())
         {

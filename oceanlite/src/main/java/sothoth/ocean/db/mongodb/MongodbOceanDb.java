@@ -1,6 +1,5 @@
 package sothoth.ocean.db.mongodb;
 
-import com.alibaba.fastjson.JSONObject;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
@@ -26,9 +25,9 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
 
-import static com.alibaba.fastjson.serializer.SerializerFeature.WriteNonStringKeyAsString;
 import static com.mongodb.MongoClientSettings.getDefaultCodecRegistry;
 import static com.mongodb.client.model.Filters.eq;
 import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
@@ -43,10 +42,11 @@ public class MongodbOceanDb implements OceanDb
      * key:集合名字<br> value:所有要删除文档的filterBson集合
      */
     private Map<String, Collection<Bson>> removed = new HashMap<>();
+    private Map<String, Map<Bson, Object>> changed = new HashMap<>();
     /**
      * key:集合名字<br> value:所有要替换的文档，key:替换操作的查询filterBson，value:新替换的文档
      */
-    private Map<String, Map<Bson, Document>> changed = new HashMap<>();
+//    private Map<String, Map<Bson, Document>> changed = new HashMap<>();
     private final Map<String, List<WriteModel<Document>>> collectionName2bulkOperations = new HashMap<>();
     private final ReplaceOptions replaceOptions = new ReplaceOptions();
     private boolean bulkWrite;
@@ -139,15 +139,7 @@ public class MongodbOceanDb implements OceanDb
 
     public void put(String tableName, String keyName, Object key, Object value)
     {
-        try
-        {
-            Document d = toDocument(ValueTranslator.translate(key, value));
-            changed.computeIfAbsent(tableName, k -> new HashMap<>()).put(eq(keyName, key), d);
-        }
-        catch (Exception e)
-        {
-            Logger.error("[put_error][name={}][key={}][value={}]", tableName, key, value, e);
-        }
+        changed.computeIfAbsent(tableName, k -> new HashMap<>()).put(eq(keyName, key), ValueTranslator.translate(key, value));
     }
 
     public void remove(String name, String keyName, Object key)
@@ -181,16 +173,20 @@ public class MongodbOceanDb implements OceanDb
         Map<String, Collection<Bson>> tmpRemoved = removed;
         removed = new HashMap<>();
         tmpRemoved.forEach((name, removed) -> {
-            MongoCollection<Document> col = database.getCollection(name);
-            removed.forEach(col::deleteOne);
+            MongoCollection<Document> collection = database.getCollection(name);
+            removed.parallelStream().forEach(collection::deleteOne);
         });
 
         // 执行Upsert操作
-        Map<String, Map<Bson, Document>> tmpCache = changed;
+        Map<String, Map<Bson, Object>> tmpCache = changed;
         changed = new HashMap<>();
-        tmpCache.forEach((name, map) -> {
-            MongoCollection<Document> col = database.getCollection(name);
-            map.forEach((k, v) -> replaceOne(col, k, v));
+        tmpCache.entrySet().parallelStream().forEach(entry -> {
+            Optional<Object> optional = entry.getValue().values().stream().findAny();
+            if (optional.isPresent())
+            {
+                MongoCollection collection = database.getCollection(entry.getKey(), optional.get().getClass());
+                entry.getValue().entrySet().parallelStream().forEach(r -> collection.replaceOne(r.getKey(), r.getValue(), new ReplaceOptions().upsert(true)));
+            }
         });
     }
 
@@ -221,10 +217,11 @@ public class MongodbOceanDb implements OceanDb
                     return;
                 }
                 final List<WriteModel<Document>> bulkOperations = getWriteModels(name);
-                map.forEach((k, v) -> {
-                    v.remove("_id");
-                    bulkOperations.add(new ReplaceOneModel<>(k, v, replaceOptions));
-                });
+                //todo 批处理替换
+//                map.forEach((k, v) -> {
+//                    v.remove("_id");
+//                    bulkOperations.add(new ReplaceOneModel<>(k, v, replaceOptions));
+//                });
             });
             changed.clear();
         }
@@ -257,31 +254,5 @@ public class MongodbOceanDb implements OceanDb
             bulkOperations = collectionName2bulkOperations.get(collectionName);
         }
         return bulkOperations;
-    }
-
-    private void replaceOne(MongoCollection<Document> col, Bson k, Document v)
-    {
-        try
-        {
-            v.remove("_id");
-            col.replaceOne(k, v, new ReplaceOptions().upsert(true));
-        }
-        catch (Exception e)
-        {
-            Logger.error("[MongodbOceanDb][flush][replaceOne]", e);
-        }
-    }
-
-    private static Document toDocument(Object obj)
-    {
-        //        if (obj instanceof ValueMap)
-        //        {
-        //            return new Document(((ValueMap)obj).toValueMap());
-        //        }
-        //        else
-        //        {
-        // 如果Map的主键是数字，需要转化成String，否则结果是不合法的JSON串
-        return Document.parse(JSONObject.toJSONString(obj, WriteNonStringKeyAsString));
-        //        }
     }
 }
