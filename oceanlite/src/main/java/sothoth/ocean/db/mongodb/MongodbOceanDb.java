@@ -1,5 +1,6 @@
 package sothoth.ocean.db.mongodb;
 
+import com.alibaba.fastjson.JSONObject;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
@@ -28,6 +29,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
 
+import static com.alibaba.fastjson.serializer.SerializerFeature.WriteNonStringKeyAsString;
 import static com.mongodb.MongoClientSettings.getDefaultCodecRegistry;
 import static com.mongodb.client.model.Filters.eq;
 import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
@@ -46,7 +48,6 @@ public class MongodbOceanDb implements OceanDb
     /**
      * key:集合名字<br> value:所有要替换的文档，key:替换操作的查询filterBson，value:新替换的文档
      */
-//    private Map<String, Map<Bson, Document>> changed = new HashMap<>();
     private final Map<String, List<WriteModel<Document>>> collectionName2bulkOperations = new HashMap<>();
     private final ReplaceOptions replaceOptions = new ReplaceOptions();
     private boolean bulkWrite;
@@ -217,11 +218,11 @@ public class MongodbOceanDb implements OceanDb
                     return;
                 }
                 final List<WriteModel<Document>> bulkOperations = getWriteModels(name);
-                //todo 批处理替换
-//                map.forEach((k, v) -> {
-//                    v.remove("_id");
-//                    bulkOperations.add(new ReplaceOneModel<>(k, v, replaceOptions));
-//                });
+                // 批处理替换
+                map.forEach((k, v) -> {
+                    Document doc = toDocument(v);
+                    bulkOperations.add(new ReplaceOneModel<>(k, doc, replaceOptions));
+                });
             });
             changed.clear();
         }
@@ -254,5 +255,11 @@ public class MongodbOceanDb implements OceanDb
             bulkOperations = collectionName2bulkOperations.get(collectionName);
         }
         return bulkOperations;
+    }
+
+    private static Document toDocument(Object obj)
+    {
+        // 如果Map的主键是数字，需要转化成String，否则结果是不合法的JSON串
+        return Document.parse(JSONObject.toJSONString(obj, WriteNonStringKeyAsString));
     }
 }
