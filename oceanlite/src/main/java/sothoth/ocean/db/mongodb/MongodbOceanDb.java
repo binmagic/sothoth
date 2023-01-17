@@ -1,6 +1,5 @@
 package sothoth.ocean.db.mongodb;
 
-import com.alibaba.fastjson.JSONObject;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
@@ -29,7 +28,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
 
-import static com.alibaba.fastjson.serializer.SerializerFeature.WriteNonStringKeyAsString;
 import static com.mongodb.MongoClientSettings.getDefaultCodecRegistry;
 import static com.mongodb.client.model.Filters.eq;
 import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
@@ -44,11 +42,13 @@ public class MongodbOceanDb implements OceanDb
      * key:集合名字<br> value:所有要删除文档的filterBson集合
      */
     private Map<String, Collection<Bson>> removed = new HashMap<>();
-    private Map<String, Map<Bson, Object>> changed = new HashMap<>();
     /**
-     * key:集合名字<br> value:所有要替换的文档，key:替换操作的查询filterBson，value:新替换的文档
+     * key:集合名字<br> value:所有要替换的文档，key:替换操作的查询filterBson，value:新替换的文档pojo对象
      */
-    private final Map<String, List<WriteModel<Document>>> collectionName2bulkOperations = new HashMap<>();
+    private Map<String, Map<Bson, Object>> changed = new HashMap<>();
+    private final Map<String, List<WriteModel<Document>>> collectionName2DeleteBulkItems = new HashMap<>();
+    private final Map<String, List<WriteModel<?>>> collectionName2ReplaceBulkItems = new HashMap<>();
+    private final Map<String, Class<?>> collectionName2PojoType = new HashMap<>();
     private final ReplaceOptions replaceOptions = new ReplaceOptions();
     private boolean bulkWrite;
 
@@ -206,6 +206,19 @@ public class MongodbOceanDb implements OceanDb
                     bulkOperations.add(new DeleteOneModel<>(filterBson));
                 });
             });
+
+            if (!collectionName2DeleteBulkItems.isEmpty())
+            {
+                collectionName2DeleteBulkItems.forEach((collectionName, bulkOperations) -> {
+                    if (null == bulkOperations || bulkOperations.isEmpty())
+                    {
+                        return;
+                    }
+                    MongoCollection<Document> collection = database.getCollection(collectionName);
+                    collection.bulkWrite(bulkOperations);
+                    bulkOperations.clear();
+                });
+            }
             removed.clear();
         }
 
@@ -217,49 +230,66 @@ public class MongodbOceanDb implements OceanDb
                 {
                     return;
                 }
-                final List<WriteModel<Document>> bulkOperations = getWriteModels(name);
+                final List<WriteModel<?>> bulkOperations = getReplaceWriteModels(name);
                 // 批处理替换
                 map.forEach((k, v) -> {
-                    Document doc = toDocument(v);
-                    bulkOperations.add(new ReplaceOneModel<>(k, doc, replaceOptions));
+                    bulkOperations.add(new ReplaceOneModel<>(k, v, replaceOptions));
+                    collectionName2PojoType.putIfAbsent(name, v.getClass());
                 });
             });
+
+            if (!collectionName2ReplaceBulkItems.isEmpty())
+            {
+                collectionName2ReplaceBulkItems.forEach((collectionName, bulkOperations) -> {
+                    if (null == bulkOperations || bulkOperations.isEmpty())
+                    {
+                        return;
+                    }
+
+                    Class<?> pojoType = collectionName2PojoType.get(collectionName);
+                    if (null == pojoType)
+                    {
+                        return;
+                    }
+
+                    MongoCollection collection = database.getCollection(collectionName, pojoType);
+                    collection.bulkWrite(bulkOperations);
+                    bulkOperations.clear();
+                });
+            }
             changed.clear();
         }
-
-        if (collectionName2bulkOperations.isEmpty())
-        {
-            return;
-        }
-        collectionName2bulkOperations.forEach((collectionName, bulkOperations) -> {
-            if (null == bulkOperations || bulkOperations.isEmpty())
-            {
-                return;
-            }
-            MongoCollection<Document> collection = database.getCollection(collectionName);
-            collection.bulkWrite(bulkOperations);
-            bulkOperations.clear();
-        });
     }
 
     private List<WriteModel<Document>> getWriteModels(String collectionName)
     {
         List<WriteModel<Document>> bulkOperations = null;
-        if (!collectionName2bulkOperations.containsKey(collectionName))
+        if (!collectionName2DeleteBulkItems.containsKey(collectionName))
         {
             bulkOperations = new ArrayList<>();
-            collectionName2bulkOperations.put(collectionName, bulkOperations);
+            collectionName2DeleteBulkItems.put(collectionName, bulkOperations);
         }
         else
         {
-            bulkOperations = collectionName2bulkOperations.get(collectionName);
+            bulkOperations = collectionName2DeleteBulkItems.get(collectionName);
         }
+
         return bulkOperations;
     }
 
-    private static Document toDocument(Object obj)
+    private List<WriteModel<?>> getReplaceWriteModels(String collectionName)
     {
-        // 如果Map的主键是数字，需要转化成String，否则结果是不合法的JSON串
-        return Document.parse(JSONObject.toJSONString(obj, WriteNonStringKeyAsString));
+        List<WriteModel<?>> bulkOperations = null;
+        if (!collectionName2ReplaceBulkItems.containsKey(collectionName))
+        {
+            bulkOperations = new ArrayList<>();
+            collectionName2ReplaceBulkItems.put(collectionName, bulkOperations);
+        }
+        else
+        {
+            bulkOperations = collectionName2ReplaceBulkItems.get(collectionName);
+        }
+
+        return bulkOperations;
     }
 }
