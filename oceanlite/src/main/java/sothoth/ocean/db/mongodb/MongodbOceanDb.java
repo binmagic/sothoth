@@ -4,6 +4,7 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.BulkWriteOptions;
 import com.mongodb.client.model.DeleteOneModel;
 import com.mongodb.client.model.ReplaceOneModel;
 import com.mongodb.client.model.ReplaceOptions;
@@ -50,6 +51,7 @@ public class MongodbOceanDb implements OceanDb
     private final Map<String, List<WriteModel<?>>> collectionName2ReplaceBulkItems = new HashMap<>();
     private final Map<String, Class<?>> collectionName2PojoType = new HashMap<>();
     private final ReplaceOptions replaceOptions = new ReplaceOptions();
+    private final BulkWriteOptions bulkWriteOptions = new BulkWriteOptions();
     private boolean bulkWrite;
 
     @Override
@@ -62,6 +64,7 @@ public class MongodbOceanDb implements OceanDb
         database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
         bulkWrite = mongodb.isBulkWrite();
         replaceOptions.upsert(true);
+        bulkWriteOptions.ordered(false);
     }
 
     @Override
@@ -215,7 +218,7 @@ public class MongodbOceanDb implements OceanDb
                         return;
                     }
                     MongoCollection<Document> collection = database.getCollection(collectionName);
-                    collection.bulkWrite(bulkOperations);
+                    collection.bulkWrite(bulkOperations, bulkWriteOptions);
                     bulkOperations.clear();
                 });
             }
@@ -253,7 +256,7 @@ public class MongodbOceanDb implements OceanDb
                     }
 
                     MongoCollection collection = database.getCollection(collectionName, pojoType);
-                    collection.bulkWrite(bulkOperations);
+                    collection.bulkWrite(bulkOperations, bulkWriteOptions);
                     bulkOperations.clear();
                 });
             }
