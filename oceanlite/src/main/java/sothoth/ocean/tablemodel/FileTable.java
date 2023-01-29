@@ -1,8 +1,8 @@
 package sothoth.ocean.tablemodel;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheStats;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import meta.common.io.Octets;
 import meta.common.util.concurrent.ConcurrentHashSet;
 import org.slf4j.Logger;
@@ -29,7 +29,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     private ConcurrentHashSet<K> flushingRemoved;
     private long flushingNextKey = 0;
     private volatile boolean isFlushing = false;
-    private FileOceanDb oceanDb;
+    private final FileOceanDb oceanDb;
 
     protected FileTable(int id, String name, String lockName)
     {
@@ -45,16 +45,8 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     {
         super(id, name, lockName);
         oceanDb = (FileOceanDb)OceanDb.getIns(OceanDbEnum.FILE);
-        CacheBuilder<Object, Object> cacheBuilder =
-            CacheBuilder.newBuilder().concurrencyLevel(256).maximumSize(localCacheSize).expireAfterAccess(expireMinutes, TimeUnit.MINUTES);
-        if (oceanDb.getRecordStatus())
-        {
-            cached = cacheBuilder.recordStats().build();
-        }
-        else
-        {
-            cached = cacheBuilder.build();
-        }
+        Caffeine<Object, Object> caffeine = Caffeine.newBuilder().maximumSize(localCacheSize).expireAfterAccess(expireMinutes, TimeUnit.MINUTES);
+        cached = oceanDb.getRecordStatus() ? caffeine.recordStats().build() : caffeine.build();
         changed = Utils.newConcurrentHashMap();
         removed = Utils.newConcurrentHashSet();
         flushingChanged = Utils.newConcurrentHashMap();
@@ -73,7 +65,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
 
     public long getCacheSize()
     {
-        return cached.size();
+        return cached.estimatedSize();
     }
 
     @Override
@@ -236,7 +228,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
             try
             {
                 CacheStats stats = cached.stats();
-                LOGGER.info("[Cache],table={},size={},total={},hit={},hitRate={},miss={},missRate={},loadAvg={},eviction={}", this.name, cached.size(),
+                LOGGER.info("[Cache],table={},size={},total={},hit={},hitRate={},miss={},missRate={},loadAvg={},eviction={}", this.name, cached.estimatedSize(),
                     stats.requestCount(), stats.hitCount(), stats.hitRate(), stats.missCount(), stats.missRate(), stats.averageLoadPenalty(), stats.evictionCount());
             }
             catch (Exception e)
