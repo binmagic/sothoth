@@ -1,5 +1,6 @@
 package sothoth.ocean.db.mongodb;
 
+import com.mongodb.MongoClientSettings;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
@@ -11,7 +12,11 @@ import com.mongodb.client.model.ReplaceOptions;
 import com.mongodb.client.model.WriteModel;
 import meta.common.logging.Logger;
 import org.bson.Document;
+import org.bson.codecs.IntegerCodec;
+import org.bson.codecs.LongCodec;
+import org.bson.codecs.StringCodec;
 import org.bson.codecs.configuration.CodecProvider;
+import org.bson.codecs.configuration.CodecRegistries;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
 import org.bson.conversions.Bson;
@@ -58,10 +63,23 @@ public class MongodbOceanDb implements OceanDb
     public void init(Conf conf) throws Exception
     {
         MongodbConfig mongodb = conf.getMongodb();
-        CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).register(new MapPropertyCodecProvider()).build();
-        CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
         mongoClient = MongoClients.create(mongodb.getUri());
-        database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
+        if(mongodb.isCustomCodec())
+        {
+            //todo 先临时用反射的方式获取provider类
+            CodecProvider accountDataProvider = (CodecProvider)Class.forName("sothoth.test.ocean.codec.AccountDataProvider").getDeclaredConstructor().newInstance();
+            CodecRegistry codecRegistry = CodecRegistries.fromRegistries(
+                    CodecRegistries.fromCodecs(new IntegerCodec(), new LongCodec(), new StringCodec()),
+                    CodecRegistries.fromProviders(accountDataProvider),
+                    MongoClientSettings.getDefaultCodecRegistry());
+            database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(codecRegistry);
+        }
+        else
+        {
+            CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).register(new MapPropertyCodecProvider()).build();
+            CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
+            database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
+        }
         bulkWrite = mongodb.isBulkWrite();
         replaceOptions.upsert(true);
         bulkWriteOptions.ordered(false);
