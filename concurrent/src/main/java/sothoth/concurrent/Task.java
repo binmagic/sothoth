@@ -25,7 +25,7 @@ public abstract class Task implements Runnable
         // startTime = System.currentTimeMillis();
         try
         {
-            if (runable())
+            if (runnable())
             {
                 exec();
             }
@@ -48,7 +48,7 @@ public abstract class Task implements Runnable
         }
     }
 
-    protected boolean runable()
+    protected boolean runnable()
     {
         return true;
     }
