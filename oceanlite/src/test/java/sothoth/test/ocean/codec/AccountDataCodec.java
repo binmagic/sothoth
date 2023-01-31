@@ -10,6 +10,8 @@ import org.bson.codecs.configuration.CodecRegistry;
 import sothoth.test.ocean.bean.AccountData;
 import sothoth.test.ocean.bean.TestBean;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 
 public class AccountDataCodec implements Codec<AccountData>
@@ -46,24 +48,28 @@ public class AccountDataCodec implements Codec<AccountData>
             else if (fieldName.equals("testBeanMap"))
             {
                 reader.readStartDocument();
+                HashMap<String, TestBean> testBeanMap = new HashMap<>();
                 while (reader.readBsonType() != BsonType.END_OF_DOCUMENT)
                 {
                     String key = reader.readName();
                     TestBean testBean = testBeanCodec.decode(reader, decoderContext);
-                    accountData.getTestBeanMap().put(key, testBean);
+                    testBeanMap.put(key, testBean);
                 }
+                accountData.setTestBeanMap(testBeanMap);
                 reader.readEndDocument();
             }
             else if (fieldName.equals("friendList"))
             {
                 reader.readStartArray();
+                ArrayList<String> friendList = new ArrayList<>();
                 while (reader.readBsonType() != BsonType.END_OF_DOCUMENT)
                 {
-                    accountData.getFriendList().add(stringCodec.decode(reader, decoderContext));
+                    friendList.add(stringCodec.decode(reader, decoderContext));
                 }
+                accountData.setFriendList(friendList);
                 reader.readEndArray();
             }
-            else if(fieldName.equals("_id"))
+            else if (fieldName.equals("_id"))
             {
                 accountData.set_id(stringCodec.decode(reader, decoderContext));
             }
