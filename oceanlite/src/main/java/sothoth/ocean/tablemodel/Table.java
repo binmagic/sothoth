@@ -162,7 +162,7 @@ public abstract class Table<K, V> implements ITable
         if (record == null)
         {
             // 如果数据库里不存在的话，set就转化为add
-            cache.put(new Record<>(this, key, value, Record.State.ADD), true);
+            cache.put(new Record<>(this, key, value, Record.DbState.NOT_EXIST, Record.State.ADD), true);
         }
         else
         {
@@ -177,6 +177,7 @@ public abstract class Table<K, V> implements ITable
 
     /**
      * put接近于add，是强制add，无论什么情况都不会失败，比如前面删除了，调用put可以重新加回来
+     * 另一方面，它只查询缓存，不查询数据库，它不管数据库里是否已经有相同key的记录。这就给后续存入数据库时使用插入还是更新带来了问题。
      */
     public final void put(K key, V value)
     {
@@ -223,7 +224,7 @@ public abstract class Table<K, V> implements ITable
         record = lockAndFindInCache(key);
         if (record == null)
         {
-            cache.put(new Record<>(this, key, value, Record.State.ADD), true);
+            cache.put(new Record<>(this, key, value, Record.DbState.UNKNOWN, Record.State.ADD), true);
         }
         else
         {
@@ -270,7 +271,7 @@ public abstract class Table<K, V> implements ITable
         if (isNotExists)
         {
             // 线程缓存和数据库里都没有，是最理想的状态，添加成功
-            cache.put(new Record<>(this, key, value, Record.State.ADD), true);
+            cache.put(new Record<>(this, key, value, Record.DbState.NOT_EXIST, Record.State.ADD), true);
         }
         else
         {
@@ -356,7 +357,7 @@ public abstract class Table<K, V> implements ITable
 
         transaction.addLock(new RecordKey(lockOrder, key));
         TableLocalCache<K, V> cache = localCache.get();
-        cache.put(new Record<>(this, key, value, Record.State.ADD), true);
+        cache.put(new Record<>(this, key, value, Record.DbState.NOT_EXIST, Record.State.ADD), true);
         return key;
     }
 
@@ -446,7 +447,7 @@ public abstract class Table<K, V> implements ITable
         record = lockAndFindInCache(key);
         if (record == null)
         {
-            record = new Record<>(this, key, null);
+            record = new Record<>(this, key, null, Record.DbState.UNKNOWN);
         }
 
         Utils.assertTrue(record.getState() == Record.State.NO_CHANGE);

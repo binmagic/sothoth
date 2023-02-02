@@ -124,7 +124,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
             return null;
         }
 
-        record = new Record<K, V>(this, key, unmarshalValue(value));
+        record = new Record<>(this, key, unmarshalValue(value), Record.DbState.EXIST);
         cached.put(key, record);
         return record;
     }

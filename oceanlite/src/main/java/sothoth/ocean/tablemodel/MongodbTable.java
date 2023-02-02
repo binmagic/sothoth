@@ -140,7 +140,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         }
         value = regulateValue(value);
         // record = new Record<>(this, key, unmarshalValue(value));
-        record = new Record<>(this, key, value);
+        record = new Record<>(this, key, value, Record.DbState.EXIST);
         cached.put(key, record);
         return record;
     }

@@ -126,9 +126,9 @@ public class MongodbOceanDb implements OceanDb
         changed.computeIfAbsent(tableName, k -> new HashMap<>()).put(eq(keyName, key), ValueTranslator.translate(key, value));
     }
 
-    public void remove(String name, String keyName, Object key)
+    public void remove(String tableName, String keyName, Object key)
     {
-        removed.computeIfAbsent(name, k -> new ArrayList<>()).add(eq(keyName, key));
+        removed.computeIfAbsent(tableName, k -> new ArrayList<>()).add(eq(keyName, key));
     }
 
     @Override
