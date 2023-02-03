@@ -83,14 +83,12 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     }
 
     @Override
-    protected Record<K, V> findRecord(K key, boolean withLock)
+    protected Record<K, V> findRecord(K key, boolean withLock, RecordDbState recordDbState)
     {
         if (nullCached.getIfPresent(key) == NULL)
         {
-            // LOGGER.info("[快速失败生效][findRecord]");
             return null;
         }
-        // LOGGER.info("[快速失败没有生效][findRecord]");
         Record<K, V> record = cached.getIfPresent(key);
         if (record != null)
         {
@@ -127,19 +125,24 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 
         if (flushingRemoved.contains(key))
         {
+            if (recordDbState != null)
+            {
+                recordDbState.setDbState(Record.DbState.NOT_EXIST);
+            }
             return null;
         }
 
-        // Octets value = oceanDb.find(id, marshalKey(key));
         V value = oceanDb.find(name, getKeyName(), key, getValueClass());
         if (value == null)
         {
             nullCached.put(key, NULL);
-            // LOGGER.info("[把数据库里查询不到的记录放入空记录缓存]");
+            if (recordDbState != null)
+            {
+                recordDbState.setDbState(Record.DbState.NOT_EXIST);
+            }
             return null;
         }
         value = regulateValue(value);
-        // record = new Record<>(this, key, unmarshalValue(value));
         record = new Record<>(this, key, value, Record.DbState.EXIST);
         cached.put(key, record);
         return record;
@@ -250,7 +253,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         }
         final String keyName = getKeyName();
         flushingRemoved.forEach(key -> oceanDb.remove(name, keyName, key));
-        flushingChanged.forEach((key, record) -> oceanDb.put(name, keyName, key, record.getValue()));
+        flushingChanged.forEach((key, record) -> oceanDb.put(name, keyName, key, record.getValue(), record.getDbState()));
 
         if (oceanDb.getRecordStatus())
         {

@@ -26,7 +26,7 @@ public abstract class MemoryTable<K, V> extends Table<K, V>
     }
 
     @Override
-    protected Record<K, V> findRecord(K key, boolean withLock)
+    protected Record<K, V> findRecord(K key, boolean withLock, RecordDbState recordDbState)
     {
         return data.get(key);
     }

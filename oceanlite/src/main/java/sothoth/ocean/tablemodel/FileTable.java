@@ -77,7 +77,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     }
 
     @Override
-    protected Record<K, V> findRecord(K key, boolean withLock)
+    protected Record<K, V> findRecord(K key, boolean withLock, RecordDbState recordDbState)
     {
         Record<K, V> record = cached.getIfPresent(key);
         if (record != null)

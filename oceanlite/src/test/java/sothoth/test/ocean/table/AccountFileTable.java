@@ -35,7 +35,7 @@ public final class AccountFileTable
 
     public static boolean add(String key, sothoth.test.ocean.bean.AccountData value)
     {
-        value.set_id(String.valueOf(key));
+        value.setId(String.valueOf(key));
         return INS.add(key, value);
     }
 

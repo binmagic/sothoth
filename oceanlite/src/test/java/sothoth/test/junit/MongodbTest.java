@@ -3,6 +3,7 @@ package sothoth.test.junit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import sothoth.ocean.Ocean;
 import sothoth.ocean.Procedure;
 import sothoth.ocean.tablemodel.MongodbTable;
 import sothoth.test.ocean.bean.AccountData;
@@ -66,6 +67,7 @@ public class MongodbTest extends OceanTest
     {
         Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.TRUE);
         addProcedure.call();
+        Ocean.getInstance().flush();
         AccountData accountData = AccountMongodbTable.getNoLock(account);
         Assert.assertNotNull(accountData);
         Assert.assertEquals(roleId, accountData.getRoleId());

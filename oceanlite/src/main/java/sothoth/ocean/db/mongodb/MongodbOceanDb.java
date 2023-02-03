@@ -4,7 +4,12 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.BulkWriteOptions;
+import com.mongodb.client.model.DeleteOneModel;
+import com.mongodb.client.model.InsertManyOptions;
+import com.mongodb.client.model.ReplaceOneModel;
 import com.mongodb.client.model.ReplaceOptions;
+import com.mongodb.client.model.WriteModel;
 import meta.common.logging.Logger;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
@@ -16,13 +21,15 @@ import sothoth.ocean.base.MongodbConfig;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
+import sothoth.ocean.tablemodel.Record;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.stream.Collectors;
 
 import static com.mongodb.MongoClientSettings.getDefaultCodecRegistry;
 import static com.mongodb.client.model.Filters.eq;
@@ -34,8 +41,16 @@ public class MongodbOceanDb implements OceanDb
     private static final String TABLE_IDX = "tableIdx";
     private MongoClient mongoClient;
     private MongoDatabase database;
+    private Map<String, List<Object>> notExists = new HashMap<>();
+    /**
+     * key:集合名字<br> value:所有要删除文档的filterBson集合
+     */
     private Map<String, Collection<Bson>> removed = new HashMap<>();
-    private Map<String, Map<Bson, Object>> changed = new HashMap<>();
+    /**
+     * key:集合名字<br> value:所有要替换的文档
+     */
+    private Map<String, List<ChangedRecord>> changed = new HashMap<>();
+    private Map<String, Class<?>> tableClassMap = new HashMap<>();
 
     @Override
     public void init(Conf conf) throws Exception
@@ -121,14 +136,23 @@ public class MongodbOceanDb implements OceanDb
         return null;
     }
 
-    public void put(String tableName, String keyName, Object key, Object value)
+    public void put(String tableName, String keyName, Object key, Object value, Record.DbState dbState)
     {
-        changed.computeIfAbsent(tableName, k -> new HashMap<>()).put(eq(keyName, key), ValueTranslator.translate(key, value));
+        Object translatedValue = ValueTranslator.translate(key, value);
+        if (dbState == Record.DbState.NOT_EXIST)
+        {
+            notExists.computeIfAbsent(tableName, k -> new LinkedList<>()).add(translatedValue);
+        }
+        else
+        {
+            changed.computeIfAbsent(tableName, k -> new LinkedList<>()).add(new ChangedRecord(eq(keyName, key), translatedValue, dbState));
+        }
+        tableClassMap.computeIfAbsent(tableName, k -> translatedValue.getClass());
     }
 
     public void remove(String tableName, String keyName, Object key)
     {
-        removed.computeIfAbsent(tableName, k -> new ArrayList<>()).add(eq(keyName, key));
+        removed.computeIfAbsent(tableName, k -> new LinkedList<>()).add(eq(keyName, key));
     }
 
     @Override
@@ -136,29 +160,54 @@ public class MongodbOceanDb implements OceanDb
     {
         try
         {
-            // 执行Delete操作
-            Map<String, Collection<Bson>> tmpRemoved = removed;
+            final Map<String, Collection<Bson>> tmpRemoved = removed;
             removed = new HashMap<>();
-            tmpRemoved.forEach((name, removed) -> {
-                MongoCollection<Document> collection = database.getCollection(name);
-                removed.parallelStream().forEach(collection::deleteOne);
-            });
-
-            // 执行Upsert操作
-            Map<String, Map<Bson, Object>> tmpCache = changed;
+            final Map<String, List<Object>> tmpNotExists = notExists;
+            notExists = new HashMap<>();
+            final Map<String, List<ChangedRecord>> tmpCache = changed;
             changed = new HashMap<>();
-            tmpCache.entrySet().parallelStream().forEach(entry -> {
-                Optional<Object> optional = entry.getValue().values().stream().findAny();
-                if (optional.isPresent())
-                {
-                    MongoCollection collection = database.getCollection(entry.getKey(), optional.get().getClass());
-                    entry.getValue().entrySet().parallelStream().forEach(r -> collection.replaceOne(r.getKey(), r.getValue(), new ReplaceOptions().upsert(true)));
-                }
-            });
+
+            flushRemoved(tmpRemoved);
+            flushNotExist(tmpNotExists);
+            flushChanged(tmpCache);
         }
         catch (Exception e)
         {
             Logger.error("[MongodbOceanDb][flush]", e);
         }
+    }
+
+    private void flushRemoved(Map<String, Collection<Bson>> tmpCache)
+    {
+        // 并发执行BulkDelete操作
+        BulkWriteOptions options = new BulkWriteOptions().ordered(false);
+        tmpCache.entrySet().parallelStream().forEach(entry -> database.getCollection(entry.getKey()).bulkWrite(
+            entry.getValue().parallelStream().map(bson -> new DeleteOneModel<Document>(bson)).collect(Collectors.toList()), options));
+    }
+
+    private void flushNotExist(Map<String, List<Object>> tmpCache)
+    {
+        // 执行Insert操作
+        tmpCache.entrySet().parallelStream().forEach(entry -> {
+            String tableName = entry.getKey();
+            MongoCollection collection = database.getCollection(tableName, tableClassMap.get(tableName));
+            collection.insertMany(entry.getValue(), new InsertManyOptions().ordered(false));
+        });
+    }
+
+    private void flushChanged(Map<String, List<ChangedRecord>> tmpCache)
+    {
+        // 执行Upsert操作
+        tmpCache.entrySet().parallelStream().forEach(entry -> {
+            String tableName = entry.getKey();
+            BulkWriteOptions options = new BulkWriteOptions().ordered(false);
+            List operations = entry.getValue().parallelStream().map(this::toReplaceModel).collect(Collectors.toList());
+            database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(operations, options);
+        });
+    }
+
+    private WriteModel<?> toReplaceModel(ChangedRecord cr)
+    {
+        return new ReplaceOneModel<>(cr.filterBson, cr.value, cr.replaceOptions());
     }
 }
