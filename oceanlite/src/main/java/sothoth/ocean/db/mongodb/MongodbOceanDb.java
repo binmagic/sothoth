@@ -114,13 +114,13 @@ public class MongodbOceanDb implements OceanDb
      * @param clazz 查询结果的类
      * @param <V> 查询结果的类
      */
-    public <V> V find(String name, String keyName, Object key, Class<V> clazz)
+    public <K, V> V find(String name, String keyName, K key, Class<V> clazz)
     {
         try
         {
             if (ValueTranslator.isNeedTranslate(clazz))
             {
-                Value value = database.getCollection(name, ValueTranslator.translate(clazz)).find(eq(keyName, key)).first();
+                Value value = database.getCollection(name, ValueTranslator.translateClass(key.getClass(), clazz)).find(eq(keyName, key)).first();
                 if (value == null)
                 {
                     return null;
@@ -138,7 +138,7 @@ public class MongodbOceanDb implements OceanDb
 
     public void put(String tableName, String keyName, Object key, Object value, Record.DbState dbState)
     {
-        Object translatedValue = ValueTranslator.translate(key, value);
+        Object translatedValue = ValueTranslator.translateValue(key, value);
         if (dbState == Record.DbState.NOT_EXIST)
         {
             notExists.computeIfAbsent(tableName, k -> new LinkedList<>()).add(translatedValue);

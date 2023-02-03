@@ -7,36 +7,102 @@ public class ValueTranslator
         return clazz.equals(String.class) || clazz.equals(Integer.class) || clazz.equals(Long.class);
     }
 
-    public static Class<? extends Value> translate(Class<?> clazz)
+    public static Class<? extends Value<?, ?>> translateClass(Class<?> key, Class<?> clazz)
     {
-        if (clazz.equals(String.class))
+        if (key.equals(String.class))
         {
-            return StringValue.class;
+            if (clazz.equals(String.class))
+            {
+                return StringStringValue.class;
+            }
+            if (clazz.equals(Integer.class))
+            {
+                return StringIntValue.class;
+            }
+            if (clazz.equals(Long.class))
+            {
+                return StringLongValue.class;
+            }
         }
-        if (clazz.equals(Integer.class))
+        if (key.equals(Integer.class))
         {
-            return IntegerValue.class;
+            if (clazz.equals(String.class))
+            {
+                return IntStringValue.class;
+            }
+            if (clazz.equals(Integer.class))
+            {
+                return IntIntValue.class;
+            }
+            if (clazz.equals(Long.class))
+            {
+                return IntLongValue.class;
+            }
         }
-        if (clazz.equals(Long.class))
+        if (key.equals(Long.class))
         {
-            return LongValue.class;
+            if (clazz.equals(String.class))
+            {
+                return LongStringValue.class;
+            }
+            if (clazz.equals(Integer.class))
+            {
+                return LongIntValue.class;
+            }
+            if (clazz.equals(Long.class))
+            {
+                return LongLongValue.class;
+            }
         }
         return null;
     }
 
-    public static Object translate(Object key, Object value)
+    public static Object translateValue(Object key, Object value)
     {
         if (value instanceof String)
         {
-            value = new StringValue(key, (String)value);
+            if (key instanceof Integer)
+            {
+                value = new IntStringValue((Integer)key, (String)value);
+            }
+            else if (key instanceof Long)
+            {
+                value = new LongStringValue((Long)key, (String)value);
+            }
+            else if (key instanceof String)
+            {
+                value = new StringStringValue((String)key, (String)value);
+            }
         }
         else if (value instanceof Integer)
         {
-            value = new IntegerValue(key, (Integer)value);
+            if (key instanceof Integer)
+            {
+                value = new IntIntValue((Integer)key, (Integer)value);
+            }
+            else if (key instanceof Long)
+            {
+                value = new LongIntValue((Long)key, (Integer)value);
+            }
+            else if (key instanceof String)
+            {
+                value = new StringIntValue((String)key, (Integer)value);
+            }
         }
         else if (value instanceof Long)
         {
-            value = new LongValue(key, (Long)value);
+            if (key instanceof Integer)
+            {
+                value = new IntLongValue((Integer)key, (Long)value);
+            }
+            else if (key instanceof Long)
+            {
+                value = new LongLongValue((Long)key, (Long)value);
+            }
+            else if (key instanceof String)
+            {
+                value = new StringLongValue((String)key, (Long)value);
+            }
         }
         return value;
     }
