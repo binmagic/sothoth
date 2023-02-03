@@ -7,9 +7,9 @@ public class ValueTranslator
         return clazz.equals(String.class) || clazz.equals(Integer.class) || clazz.equals(Long.class);
     }
 
-    public static Class<? extends Value<?, ?>> translateClass(Class<?> key, Class<?> clazz)
+    public static Class<? extends Value<?, ?>> translateClass(Class<?> keyClass, Class<?> clazz)
     {
-        if (key.equals(String.class))
+        if (keyClass.equals(String.class))
         {
             if (clazz.equals(String.class))
             {
@@ -24,7 +24,7 @@ public class ValueTranslator
                 return StringLongValue.class;
             }
         }
-        if (key.equals(Integer.class))
+        if (keyClass.equals(Integer.class))
         {
             if (clazz.equals(String.class))
             {
@@ -39,7 +39,7 @@ public class ValueTranslator
                 return IntLongValue.class;
             }
         }
-        if (key.equals(Long.class))
+        if (keyClass.equals(Long.class))
         {
             if (clazz.equals(String.class))
             {

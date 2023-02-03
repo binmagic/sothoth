@@ -120,7 +120,9 @@ public class MongodbOceanDb implements OceanDb
         {
             if (ValueTranslator.isNeedTranslate(clazz))
             {
-                Value value = database.getCollection(name, ValueTranslator.translateClass(key.getClass(), clazz)).find(eq(keyName, key)).first();
+                Class<? extends Value<?, ?>> valueClass = ValueTranslator.translateClass(key.getClass(), clazz);
+                assert valueClass != null;
+                Value<?, ?> value = database.getCollection(name, valueClass).find(eq(keyName, key)).first();
                 if (value == null)
                 {
                     return null;
@@ -180,9 +182,11 @@ public class MongodbOceanDb implements OceanDb
     private void flushRemoved(Map<String, Collection<Bson>> tmpCache)
     {
         // 并发执行BulkDelete操作
-        BulkWriteOptions options = new BulkWriteOptions().ordered(false);
-        tmpCache.entrySet().parallelStream().forEach(entry -> database.getCollection(entry.getKey()).bulkWrite(
-            entry.getValue().parallelStream().map(bson -> new DeleteOneModel<Document>(bson)).collect(Collectors.toList()), options));
+        tmpCache.entrySet().parallelStream().forEach(entry -> {
+            String tableName = entry.getKey();
+            List operations = entry.getValue().parallelStream().map(bson -> new DeleteOneModel<Document>(bson)).collect(Collectors.toList());
+            database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+        });
     }
 
     private void flushNotExist(Map<String, List<Object>> tmpCache)
@@ -200,9 +204,8 @@ public class MongodbOceanDb implements OceanDb
         // 执行Upsert操作
         tmpCache.entrySet().parallelStream().forEach(entry -> {
             String tableName = entry.getKey();
-            BulkWriteOptions options = new BulkWriteOptions().ordered(false);
             List operations = entry.getValue().parallelStream().map(this::toReplaceModel).collect(Collectors.toList());
-            database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(operations, options);
+            database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(operations, new BulkWriteOptions().ordered(false));
         });
     }
 
