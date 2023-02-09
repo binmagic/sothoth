@@ -1,9 +1,9 @@
+package sothoth.concurrent;
+
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import sothoth.concurrent.Task;
-import sothoth.concurrent.TaskQueue;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -54,7 +54,7 @@ public class TaskTest
     @Before
     public void setup()
     {
-        executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+        executor = Executors.newFixedThreadPool(20);
         taskQueue = new TaskQueue(executor);
     }
 
@@ -65,7 +65,7 @@ public class TaskTest
     }
 
     /**
-     * 验证正常执行Task的流程
+     * 验证正常执行Task的流程：exec被调用，done被调用，discard没有被调用
      */
     @Test
     public void testNormalTask() throws InterruptedException
@@ -81,7 +81,7 @@ public class TaskTest
     }
 
     /**
-     * 验证Task不可执行的流程
+     * 验证Task不可执行的流程：exec没有被调用，done被调用，discard被调用
      */
     @Test
     public void testUnRunnableTask() throws InterruptedException
@@ -97,7 +97,7 @@ public class TaskTest
     }
 
     /**
-     * 验证Task执行过程中抛出违例的流程
+     * 验证Task执行过程中抛出违例的流程，done被调用
      */
     @Test
     public void testExceptionTask() throws InterruptedException
