@@ -4,13 +4,13 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-class TaskQueue
+public class TaskQueue
 {
     private Executor executor;
     private ConcurrentLinkedQueue<Task> queue = new ConcurrentLinkedQueue<>();
     private AtomicBoolean isRunning = new AtomicBoolean(false);
 
-    TaskQueue(Executor executor)
+    public TaskQueue(Executor executor)
     {
         this.executor = executor;
     }
