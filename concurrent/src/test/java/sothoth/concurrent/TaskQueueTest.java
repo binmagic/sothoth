@@ -24,7 +24,7 @@ public class TaskQueueTest
     {
         private Data data;
 
-        public IncDataTask(String key, Data data)
+        private IncDataTask(String key, Data data)
         {
             super(key);
             this.data = data;

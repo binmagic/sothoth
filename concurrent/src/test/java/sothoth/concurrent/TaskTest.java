@@ -17,7 +17,7 @@ public class TaskTest
         private boolean discard;
         private boolean done;
 
-        public SampleTask(String key, boolean runnable)
+        private SampleTask(String key, boolean runnable)
         {
             super(key);
             this.runnable = runnable;
@@ -106,7 +106,7 @@ public class TaskTest
         {
             private boolean done;
 
-            public ExceptionTask(String key)
+            private ExceptionTask(String key)
             {
                 super(key);
             }
