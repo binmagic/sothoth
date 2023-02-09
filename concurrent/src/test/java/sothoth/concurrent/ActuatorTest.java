@@ -25,7 +25,7 @@ public class ActuatorTest
     {
         private Data data;
 
-        public IncDataTask(String key, Data data)
+        private IncDataTask(String key, Data data)
         {
             super(key);
             this.data = data;
@@ -132,6 +132,7 @@ public class ActuatorTest
             }
             catch (InterruptedException e)
             {
+                e.printStackTrace();
             }
         });
         Data data = new Data();
@@ -160,6 +161,7 @@ public class ActuatorTest
             }
             catch (InterruptedException e)
             {
+                e.printStackTrace();
             }
         });
         Data data = new Data();
