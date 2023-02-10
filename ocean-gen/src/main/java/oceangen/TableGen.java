@@ -152,7 +152,7 @@ public class TableGen extends Generator
         addIndent();
         if (table.getValueType().isBean())
         {
-            println("value.setIid(String.valueOf(key));");
+            println("value.setId(String.valueOf(key));");
         }
         println("INS.set(key, value);");
         reduceIndent();
