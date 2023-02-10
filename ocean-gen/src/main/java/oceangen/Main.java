@@ -1,5 +1,7 @@
 package oceangen;
 
+import java.util.stream.Stream;
+
 public final class Main
 {
     /**
@@ -18,17 +20,23 @@ public final class Main
         final String javaCodePath = args[1];
         final boolean isOceanLite = checkMark(args, "-lite");
         boolean isOnlyMemory = checkMark(args, "-memory");
+        boolean isSkipSync = checkMark(args, "-skipSync");
 
-        OceanGenManager.getInstance().loadXml(oceanXmlPath, isOnlyMemory ? PersistChange.ALL_MEMORY : PersistChange.FILE_TO_MONGODB);
-        OceanGenManager.getInstance().prepare();
+        OceanGenManager genManager = OceanGenManager.getInstance();
+
+        genManager.loadXml(oceanXmlPath, isOnlyMemory ? PersistChange.ALL_MEMORY : PersistChange.FILE_TO_MONGODB);
+        genManager.prepare();
         System.out.println("parse xml finished");
 
-        OceanGenManager.getInstance().genCode(javaCodePath, isOceanLite, isOnlyMemory);
-        OceanGenManager.getInstance().genDataSync(javaCodePath);
+        genManager.genCode(javaCodePath, isOceanLite, isOnlyMemory);
+        if (!isSkipSync)
+        {
+            genManager.genDataSync(javaCodePath);
+        }
         if (args.length > 2)
         {
             String dbMetaXmlPath = args[2];
-            OceanGenManager.getInstance().genDbMetaXml(dbMetaXmlPath);
+            genManager.genDbMetaXml(dbMetaXmlPath);
         }
 
         System.out.println("all done");
@@ -36,16 +44,7 @@ public final class Main
 
     private static boolean checkMark(String[] args, String mark)
     {
-        boolean isMark = false;
-        for (String arg : args)
-        {
-            if (arg.equalsIgnoreCase(mark))
-            {
-                isMark = true;
-                break;
-            }
-        }
-        return isMark;
+        return Stream.of(args).anyMatch(mark::equalsIgnoreCase);
     }
 
     private static void usage()
