@@ -11,7 +11,7 @@ public final class Main
      */
     public static void main(String[] args) throws Exception
     {
-        if (args.length < 2 || args.length > 5)
+        if (args.length < 2 || args.length > 6)
         {
             usage();
         }

@@ -30,7 +30,7 @@ public final class ComplexTestBean extends Bean implements ValueMap
     private java.util.Set<sothoth.test.ocean.bean.TestBean> beanSet = new java.util.HashSet<sothoth.test.ocean.bean.TestBean>();
     private java.util.Set<sothoth.test.ocean.bean.TestBean> beanSetProxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, "beanSet"), beanSet);
     private sothoth.test.ocean.bean.TestBean bean = new sothoth.test.ocean.bean.TestBean(this, "bean", null);
-    private String id = "";
+    private Long id;
 
     public ComplexTestBean()
     {
@@ -92,7 +92,7 @@ public final class ComplexTestBean extends Bean implements ValueMap
         return bean;
     }
 
-    public String getId()
+    public long getId()
     {
         return id;
     }
@@ -234,7 +234,7 @@ public final class ComplexTestBean extends Bean implements ValueMap
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(String v)
+    public void setId(long v)
     {
         id = v;
     }

@@ -20,7 +20,7 @@ public final class TestBean extends Bean implements ValueMap
     private int version;
     private int userId;
     private String sessionKey = "";
-    private String id = "";
+    private Long id;
 
     public TestBean()
     {
@@ -52,7 +52,7 @@ public final class TestBean extends Bean implements ValueMap
         return sessionKey;
     }
 
-    public String getId()
+    public long getId()
     {
         return id;
     }
@@ -131,7 +131,7 @@ public final class TestBean extends Bean implements ValueMap
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(String v)
+    public void setId(long v)
     {
         id = v;
     }

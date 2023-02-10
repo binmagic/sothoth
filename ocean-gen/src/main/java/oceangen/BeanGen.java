@@ -4,6 +4,7 @@ import oceangen.types.Bean;
 import oceangen.types.Type;
 import oceangen.types.Variable;
 import oceangen.visitor.Assign;
+import oceangen.visitor.BoxingDefine;
 import oceangen.visitor.ChangeClassName;
 import oceangen.visitor.Define;
 import oceangen.visitor.Getter;
@@ -96,10 +97,18 @@ public class BeanGen extends Generator
 
         for (Map.Entry<String, Variable> entry : this.bean.getVariables().entrySet())
         {
-            Type type = entry.getValue().getType();
-            String varName = entry.getValue().getName();
-            List<String> args = Arrays.asList("this", "\"" + entry.getValue().getName() + "\"", "null");
-            type.accept(new Define(indent() + "private ", varName, args, true, this.ps));
+            Variable variable = entry.getValue();
+            Type type = variable.getType();
+            String varName = variable.getName();
+            List<String> args = Arrays.asList("this", "\"" + varName + "\"", "null");
+            if (variable.isId())
+            {
+                type.accept(new BoxingDefine(indent() + "private ", varName, args, true, this.ps));
+            }
+            else
+            {
+                type.accept(new Define(indent() + "private ", varName, args, true, this.ps));
+            }
         }
     }
 

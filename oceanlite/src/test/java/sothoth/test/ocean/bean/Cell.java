@@ -17,7 +17,7 @@ import java.util.Map;
 
 public final class Cell extends Bean implements ValueMap
 {
-    private int id;
+    private int cellId;
     private int schematicId;
     private float needTime;
 
@@ -36,9 +36,9 @@ public final class Cell extends Bean implements ValueMap
         assign(data);
     }
 
-    public int getId()
+    public int getCellId()
     {
-        return id;
+        return cellId;
     }
 
     public int getSchematicId()
@@ -51,28 +51,28 @@ public final class Cell extends Bean implements ValueMap
         return needTime;
     }
 
-    public void setId(int v)
+    public void setCellId(int v)
     {
         if (Procedure.isInProcedure())
         {
-            Transaction.current().addLog(new Field(this, "id")
+            Transaction.current().addLog(new Field(this, "cellId")
             {
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, id)
+                    return new BasicLog<Integer>(this, cellId)
                     {
                         @Override
                         public void rollback()
                         {
-                            id = old;
+                            cellId = old;
                         }
                     };
                 }
             });
         }
 
-        id = v;
+        cellId = v;
     }
 
     public void setSchematicId(int v)
@@ -132,7 +132,7 @@ public final class Cell extends Bean implements ValueMap
 
     public Cell assign(Cell data)
     {
-        id = data.id;
+        cellId = data.cellId;
         schematicId = data.schematicId;
         needTime = data.needTime;
         return this;
@@ -141,7 +141,7 @@ public final class Cell extends Bean implements ValueMap
     @Override
     public Octets marshal(Octets oc)
     {
-        oc.push(id);
+        oc.push(cellId);
         oc.push(schematicId);
         oc.push(needTime);
         return oc;
@@ -150,7 +150,7 @@ public final class Cell extends Bean implements ValueMap
     @Override
     public Octets unmarshal(Octets oc)
     {
-        id = oc.popInt();
+        cellId = oc.popInt();
         schematicId = oc.popInt();
         needTime = oc.popFloat();
         return oc;
@@ -160,7 +160,7 @@ public final class Cell extends Bean implements ValueMap
     public Map<String, Object> toValueMap()
     {
         Map<String, Object> map = new HashMap<>();
-        map.put("id", id);
+        map.put("cellId", cellId);
         map.put("schematicId", schematicId);
         map.put("needTime", needTime);
         return map;
@@ -170,7 +170,7 @@ public final class Cell extends Bean implements ValueMap
     public java.util.Map<String, Change> initChanges()
     {
         java.util.Map<String, Change> changesMap = new java.util.HashMap<>();
-        changesMap.put("id", new sothoth.ocean.base.change.BasicChange<Integer>());
+        changesMap.put("cellId", new sothoth.ocean.base.change.BasicChange<Integer>());
         changesMap.put("schematicId", new sothoth.ocean.base.change.BasicChange<Integer>());
         changesMap.put("needTime", new sothoth.ocean.base.change.BasicChange<Float>());
         return changesMap;

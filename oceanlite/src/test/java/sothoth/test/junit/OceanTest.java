@@ -53,13 +53,13 @@ public abstract class OceanTest
     @AfterClass
     public static void shutdown()
     {
-        //        try
-        //        {
-        //            Ocean.getInstance().stop();
-        //        }
-        //        catch (Exception e)
-        //        {
-        //            throw new RuntimeException(e);
-        //        }
+        try
+        {
+            Ocean.getInstance().stop();
+        }
+        catch (Exception e)
+        {
+            throw new RuntimeException(e);
+        }
     }
 }

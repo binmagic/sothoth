@@ -106,26 +106,4 @@ public class MongodbTest extends OceanTest
             Assert.assertTrue(b);
         }
     }
-
-    public static void main(String[] args) throws IOException
-    {
-        oceanInit(args[0]);
-        int num = Integer.parseInt(args[1]);
-        Procedure del = new DeleteAccountProcedure(account, ResultEnum.TRUE);
-        del.call();
-        for (int i = 0; i < num; i++)
-        {
-            Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.TRUE);
-            addProcedure.call();
-
-            int roleId2 = 10002;
-            AccountData accountData = AccountMongodbTable.getNoLock(account);
-            Procedure updateProcedure = new UpdateAccountProcedure(account, accountData, roleId2, ResultEnum.TRUE);
-            updateProcedure.call();
-
-            Procedure delProcedure = new DeleteAccountProcedure(account, ResultEnum.TRUE);
-            delProcedure.call();
-        }
-        shutdown();
-    }
 }

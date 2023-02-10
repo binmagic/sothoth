@@ -20,7 +20,7 @@
     <table cache="10000" key="string" lock="accountlock" name="AccountMongodbTable" persist="mongodb" value="AccountData"/>
     
     <bean name="Cell">
-        <variable name="id" type="int"/>
+        <variable name="cellId" type="int"/>
         <variable name="schematicId" type="int" description="图纸ID"/>
         <variable name="needTime" type="float" description="一个成品需要的时间"/>
     </bean>
