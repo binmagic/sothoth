@@ -152,9 +152,9 @@ public final class OceanGenManager
 
     public void prepare()
     {
-        // 给Table直接操作的Bean加上_id属性
+        // 给Table直接操作的Bean加上id属性
         tables.values().stream().map(Table::getRawValueType).distinct().map(this.beans::get).filter(Objects::nonNull)
-            .forEach(bean -> bean.getVariables().put("_id", new Variable("_id", "string", true)));
+            .forEach(bean -> bean.getVariables().put("id", new Variable("id", "string", true)));
 
         for (Map.Entry<String, Table> entry : this.tables.entrySet())
         {
