@@ -20,7 +20,7 @@ public final class TestBean extends Bean implements ValueMap
     private int version;
     private int userId;
     private String sessionKey = "";
-    private String _id = "";
+    private String id = "";
 
     public TestBean()
     {
@@ -52,9 +52,9 @@ public final class TestBean extends Bean implements ValueMap
         return sessionKey;
     }
 
-    public String get_id()
+    public String getId()
     {
-        return _id;
+        return id;
     }
 
     public void setVersion(int v)
@@ -131,9 +131,9 @@ public final class TestBean extends Bean implements ValueMap
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void set_id(String v)
+    public void setId(String v)
     {
-        _id = v;
+        id = v;
     }
 
     @Override
@@ -148,7 +148,7 @@ public final class TestBean extends Bean implements ValueMap
         version = data.version;
         userId = data.userId;
         sessionKey = data.sessionKey;
-        _id = data._id;
+        id = data.id;
         return this;
     }
 
@@ -177,7 +177,7 @@ public final class TestBean extends Bean implements ValueMap
         map.put("version", version);
         map.put("userId", userId);
         map.put("sessionKey", sessionKey);
-        map.put("_id", _id);
+        map.put("id", id);
         return map;
     }
 

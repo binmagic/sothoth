@@ -3,8 +3,7 @@ package sothoth.test.junit;
 import org.junit.Assert;
 import org.junit.Test;
 import sothoth.ocean.Ocean;
-import sothoth.test.ocean.table.GlobalNextID;
-import sothoth.test.ocean.table.Role2Account;
+import sothoth.test.ocean.table.IntIntTable;
 import sothoth.test.procedure.mongodb.GlobalNextIDProcedure;
 import sothoth.test.procedure.mongodb.Role2AccountProcedure;
 
@@ -23,7 +22,7 @@ public class ValueTableTest extends OceanTest
         {
             Ocean.getInstance().flush();
         }
-        Assert.assertEquals("midamia", Role2Account.getNoLock(402L));
+        Assert.assertEquals("midamia", IntIntTable.getNoLock(402));
     }
 
     /**
@@ -36,6 +35,6 @@ public class ValueTableTest extends OceanTest
         {
             Ocean.getInstance().flush();
         }
-        Assert.assertEquals(200, GlobalNextID.getNoLock(402).intValue());
+        Assert.assertEquals(200, IntIntTable.getNoLock(402).intValue());
     }
 }

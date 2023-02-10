@@ -1,7 +1,7 @@
 package sothoth.test.procedure.mongodb;
 
 import sothoth.ocean.Procedure;
-import sothoth.test.ocean.table.GlobalNextID;
+import sothoth.test.ocean.table.IntIntTable;
 
 public class GlobalNextIDProcedure extends Procedure
 {
@@ -19,7 +19,7 @@ public class GlobalNextIDProcedure extends Procedure
     {
         try
         {
-            return GlobalNextID.add(roleId, status);
+            return IntIntTable.add(roleId, status);
         }
         catch (Exception e)
         {

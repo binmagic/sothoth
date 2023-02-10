@@ -18,8 +18,8 @@ import java.util.Map;
 public final class Cell extends Bean implements ValueMap
 {
     private int id;
-    private int SchematicId;
-    private float NeedTime;
+    private int schematicId;
+    private float needTime;
 
     public Cell()
     {
@@ -43,12 +43,12 @@ public final class Cell extends Bean implements ValueMap
 
     public int getSchematicId()
     {
-        return SchematicId;
+        return schematicId;
     }
 
     public float getNeedTime()
     {
-        return NeedTime;
+        return needTime;
     }
 
     public void setId(int v)
@@ -79,48 +79,48 @@ public final class Cell extends Bean implements ValueMap
     {
         if (Procedure.isInProcedure())
         {
-            Transaction.current().addLog(new Field(this, "SchematicId")
+            Transaction.current().addLog(new Field(this, "schematicId")
             {
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, SchematicId)
+                    return new BasicLog<Integer>(this, schematicId)
                     {
                         @Override
                         public void rollback()
                         {
-                            SchematicId = old;
+                            schematicId = old;
                         }
                     };
                 }
             });
         }
 
-        SchematicId = v;
+        schematicId = v;
     }
 
     public void setNeedTime(float v)
     {
         if (Procedure.isInProcedure())
         {
-            Transaction.current().addLog(new Field(this, "NeedTime")
+            Transaction.current().addLog(new Field(this, "needTime")
             {
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Float>(this, NeedTime)
+                    return new BasicLog<Float>(this, needTime)
                     {
                         @Override
                         public void rollback()
                         {
-                            NeedTime = old;
+                            needTime = old;
                         }
                     };
                 }
             });
         }
 
-        NeedTime = v;
+        needTime = v;
     }
 
     @Override
@@ -133,8 +133,8 @@ public final class Cell extends Bean implements ValueMap
     public Cell assign(Cell data)
     {
         id = data.id;
-        SchematicId = data.SchematicId;
-        NeedTime = data.NeedTime;
+        schematicId = data.schematicId;
+        needTime = data.needTime;
         return this;
     }
 
@@ -142,8 +142,8 @@ public final class Cell extends Bean implements ValueMap
     public Octets marshal(Octets oc)
     {
         oc.push(id);
-        oc.push(SchematicId);
-        oc.push(NeedTime);
+        oc.push(schematicId);
+        oc.push(needTime);
         return oc;
     }
 
@@ -151,8 +151,8 @@ public final class Cell extends Bean implements ValueMap
     public Octets unmarshal(Octets oc)
     {
         id = oc.popInt();
-        SchematicId = oc.popInt();
-        NeedTime = oc.popFloat();
+        schematicId = oc.popInt();
+        needTime = oc.popFloat();
         return oc;
     }
 
@@ -161,8 +161,8 @@ public final class Cell extends Bean implements ValueMap
     {
         Map<String, Object> map = new HashMap<>();
         map.put("id", id);
-        map.put("SchematicId", SchematicId);
-        map.put("NeedTime", NeedTime);
+        map.put("schematicId", schematicId);
+        map.put("needTime", needTime);
         return map;
     }
 
@@ -171,8 +171,8 @@ public final class Cell extends Bean implements ValueMap
     {
         java.util.Map<String, Change> changesMap = new java.util.HashMap<>();
         changesMap.put("id", new sothoth.ocean.base.change.BasicChange<Integer>());
-        changesMap.put("SchematicId", new sothoth.ocean.base.change.BasicChange<Integer>());
-        changesMap.put("NeedTime", new sothoth.ocean.base.change.BasicChange<Float>());
+        changesMap.put("schematicId", new sothoth.ocean.base.change.BasicChange<Integer>());
+        changesMap.put("needTime", new sothoth.ocean.base.change.BasicChange<Float>());
         return changesMap;
     }
 }

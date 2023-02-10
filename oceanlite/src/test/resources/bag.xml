@@ -1,0 +1,14 @@
+<ocean>
+	<bean name="ComplexTestBean">
+		<variable name="intNumber" type="int" default="1"/>
+		<variable name="floatNumber" type="float" default="1"/>
+		<variable name="longNumber" type="long" default="1"/>
+		<variable name="strValue" type="string" default="1"/>
+		<variable name="strMap" type="map" key="string" value="int" />
+		<variable name="beanMap" type="map" key="string" value="TestBean" />
+		<variable name="intList" type="list" value="int" />
+		<variable name="beanSet" type="set" value="TestBean" />
+		<variable name="bean" type="TestBean"/>
+	</bean>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable" persist="mongodb" value="ComplexTestBean"/>
+</ocean>

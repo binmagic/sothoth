@@ -1,7 +1,7 @@
 package sothoth.test.procedure.mongodb;
 
 import sothoth.ocean.Procedure;
-import sothoth.test.ocean.table.Role2Account;
+import sothoth.test.ocean.table.LongStrTable;
 
 public class Role2AccountProcedure extends Procedure
 {
@@ -17,6 +17,6 @@ public class Role2AccountProcedure extends Procedure
     @Override
     protected boolean process() throws Exception
     {
-        return Role2Account.add(roleId, account);
+        return LongStrTable.add(roleId, account);
     }
 }

@@ -2,30 +2,52 @@
     <table id="1026" key="string" lock_name="accountlock" name="AccountFileTable" persist="mongodb" value="AccountData"/>
     <table id="1027" key="string" lock_name="accountlock" name="AccountMongodbTable" persist="mongodb" value="AccountData"/>
     <table id="1028" key="long" lock_name="rolelock" name="CellMongodbTable" persist="mongodb" value="CellBox"/>
+    <table id="1038" key="long" lock_name="rolelock" name="ComplexMongodbTable" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1029" key="int" lock_name="rolelock" name="IntIntTable" persist="mongodb" value="int"/>
+    <table id="1030" key="int" lock_name="rolelock" name="IntLongTable" persist="mongodb" value="long"/>
+    <table id="1031" key="int" lock_name="rolelock" name="IntStrTable" persist="mongodb" value="string"/>
+    <table id="1032" key="long" lock_name="rolelock" name="LongIntTable" persist="mongodb" value="int"/>
+    <table id="1033" key="long" lock_name="rolelock" name="LongLongTable" persist="mongodb" value="long"/>
+    <table id="1034" key="long" lock_name="rolelock" name="LongStrTable" persist="mongodb" value="string"/>
+    <table id="1035" key="string" lock_name="rolelock" name="StrIntTable" persist="mongodb" value="int"/>
+    <table id="1036" key="string" lock_name="rolelock" name="StrLongTable" persist="mongodb" value="long"/>
+    <table id="1037" key="string" lock_name="rolelock" name="StrStrTable" persist="mongodb" value="string"/>
     <table id="1025" key="long" lock_name="rolelock" name="TestFileTable" persist="mongodb" value="TestBean"/>
     <table id="1024" key="long" lock_name="rolelock" name="TestMemoryTable" persist="memory" value="TestBean"/>
     <bean name="TestBean">
         <variable name="version" type="int"/>
         <variable name="userId" type="int"/>
         <variable name="sessionKey" type="string"/>
-        <variable name="_id" type="string"/>
+        <variable name="id" type="string"/>
     </bean>
     <bean name="AccountData">
         <variable name="roleId" type="long"/>
         <variable name="createTime" type="int"/>
         <variable key="string" name="testBeanMap" type="map" value="TestBean"/>
         <variable name="friendList" type="list" value="string"/>
-        <variable name="_id" type="string"/>
+        <variable name="id" type="string"/>
     </bean>
     <bean name="CellBox">
         <variable name="version" type="long"/>
         <variable key="int" name="cellInfo" type="map" value="Cell"/>
         <variable name="numberList" type="list" value="long"/>
-        <variable name="_id" type="string"/>
+        <variable name="id" type="string"/>
+    </bean>
+    <bean name="ComplexTestBean">
+        <variable name="intNumber" type="int"/>
+        <variable name="floatNumber" type="float"/>
+        <variable name="longNumber" type="long"/>
+        <variable name="strValue" type="string"/>
+        <variable key="string" name="strMap" type="map" value="int"/>
+        <variable key="string" name="beanMap" type="map" value="TestBean"/>
+        <variable name="intList" type="list" value="int"/>
+        <variable name="beanSet" type="set" value="TestBean"/>
+        <variable name="bean" type="TestBean"/>
+        <variable name="id" type="string"/>
     </bean>
     <bean name="Cell">
         <variable name="id" type="int"/>
-        <variable name="SchematicId" type="int"/>
-        <variable name="NeedTime" type="float"/>
+        <variable name="schematicId" type="int"/>
+        <variable name="needTime" type="float"/>
     </bean>
 </meta>

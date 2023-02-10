@@ -129,14 +129,12 @@ public final class AccountData extends Bean implements ValueMap
         friendList.addAll(v);
     }
 
-    public void setId(String id)
-    {
-        this.id = id;
-    }
-
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-
+    public void setId(String v)
+    {
+        id = v;
+    }
 
     @Override
     public AccountData copy()

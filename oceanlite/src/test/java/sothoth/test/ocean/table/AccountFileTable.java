@@ -25,11 +25,13 @@ public final class AccountFileTable
 
     public static void set(String key, sothoth.test.ocean.bean.AccountData value)
     {
+        value.setId(String.valueOf(key));
         INS.set(key, value);
     }
 
     public static void put(String key, sothoth.test.ocean.bean.AccountData value)
     {
+        value.setId(String.valueOf(key));
         INS.put(key, value);
     }
 
@@ -41,6 +43,7 @@ public final class AccountFileTable
 
     public static boolean replace(String key, sothoth.test.ocean.bean.AccountData value)
     {
+        value.setId(String.valueOf(key));
         return INS.replace(key, value);
     }
 
