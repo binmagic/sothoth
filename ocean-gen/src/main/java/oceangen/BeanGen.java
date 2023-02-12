@@ -101,14 +101,7 @@ public class BeanGen extends Generator
             Type type = variable.getType();
             String varName = variable.getName();
             List<String> args = Arrays.asList("this", "\"" + varName + "\"", "null");
-            if (variable.isId())
-            {
-                type.accept(new BoxingDefine(indent() + "private ", varName, args, true, this.ps));
-            }
-            else
-            {
-                type.accept(new Define(indent() + "private ", varName, args, true, this.ps));
-            }
+            type.accept(new Define(indent() + "private ", varName, args, true, this.ps));
         }
     }
 

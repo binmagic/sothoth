@@ -22,7 +22,7 @@ public final class CellBox extends Bean implements ValueMap
     private java.util.Map<Integer, sothoth.test.ocean.bean.Cell> cellInfoProxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "cellInfo"), cellInfo);
     private java.util.List<Long> numberList = new java.util.ArrayList<Long>();
     private java.util.List<Long> numberListProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "numberList"), numberList);
-    private Long id;
+    private long id;
 
     public CellBox()
     {

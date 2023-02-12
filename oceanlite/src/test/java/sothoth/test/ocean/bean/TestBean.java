@@ -20,7 +20,7 @@ public final class TestBean extends Bean implements ValueMap
     private int version;
     private int userId;
     private String sessionKey = "";
-    private Long id;
+    private long id;
 
     public TestBean()
     {

@@ -30,7 +30,7 @@ public final class ComplexTestBean extends Bean implements ValueMap
     private java.util.Set<sothoth.test.ocean.bean.TestBean> beanSet = new java.util.HashSet<sothoth.test.ocean.bean.TestBean>();
     private java.util.Set<sothoth.test.ocean.bean.TestBean> beanSetProxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, "beanSet"), beanSet);
     private sothoth.test.ocean.bean.TestBean bean = new sothoth.test.ocean.bean.TestBean(this, "bean", null);
-    private Long id;
+    private long id;
 
     public ComplexTestBean()
     {
