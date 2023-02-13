@@ -1,0 +1,16 @@
+<ocean>
+    <dataSync use="client"/>
+    
+    <bean name="XDBEquippedWeapon" description="玩家装备武器">
+        <variable name="ItemGuid" type="long" description="武器对应的物品Guid"/>
+        <variable name="SocketType" type="int" description="插槽类型 装备到那个位置"/>
+        <variable name="AmmoNum" type="int" description="武器弹药数量"/>
+    </bean>
+    
+    <bean name="XDBEquippedWeaponList" description="玩家装备武器列表">
+        <variable name="EquippedWeaponList" type="list" value="XDBEquippedWeapon" description="玩家装备武器列表"/>
+        <variable name="VersionID" type="long" description="版本号"/>
+    </bean>
+    <table name="XRoleID2EquippedWeaponList" key="long" value="XDBEquippedWeaponList" cache="10000" lock="rolelock"
+        persist="file" description="玩家装备武器列表table" dataSyncType="1"/>
+</ocean>

@@ -1,0 +1,15 @@
+<ocean>
+    <dataSync use="client"/>
+    <bean name="XDBStackItemData" description="堆叠类物品DB数据 没有guid 随机属性">
+        <variable name="ConfigId" type="int" description="物品配置表id"/>
+    </bean>
+    
+    <bean name="XDBStackItemMap" description="背包堆叠物品Map">
+        <variable name="StackItemMap" type="map" key="int" value="XDBStackItemData"
+            description="堆叠类物品map key is ItemConfigId"/>
+        <variable name="BagMaxGridNum" type="int" description="背包格子上限"/>
+        <variable name="VersionID" type="long" description="版本号"/>
+    </bean>
+    <table name="XRoleID2BagStackItem" key="long" value="XDBStackItemMap" cache="10000" lock="rolelock" persist="file"
+        description="背包堆叠物品表" dataSyncType="2"/>
+</ocean>
