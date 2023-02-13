@@ -27,12 +27,6 @@ public class AddAccountProcedure extends Procedure
         data.setCreateTime((int)(System.currentTimeMillis() / 1000));
         data.getFriendList().add("20001");
         data.getFriendList().add("20002");
-        TestBean testBean1 = new TestBean();
-        testBean1.setId(1);
-        TestBean testBean2 = new TestBean();
-        testBean2.setId(2);
-        data.getTestBeanMap().put("tempId1", testBean1);
-        data.getTestBeanMap().put("tempId2", testBean2);
         boolean result = AccountMongodbTable.add(account, data);
         return resultType.getResult(result);
     }

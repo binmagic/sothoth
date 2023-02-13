@@ -80,7 +80,7 @@ public final class ComplexMongodbTable
     {
         private InnerComplexMongodbTable()
         {
-            super(1038, "complexmongodbtable", "rolelock");
+            super(1039, "complexmongodbtable", "rolelock");
         }
 
         @Override

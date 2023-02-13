@@ -89,7 +89,6 @@ public class MongodbTest extends OceanTest
         Assert.assertEquals(roleId2, accountData.getRoleId());
         Assert.assertEquals(4, accountData.getFriendList().size());
         Assert.assertTrue(accountData.getFriendList().contains("20004"));
-        Assert.assertEquals(4, accountData.getTestBeanMap().size());
     }
 
     /**

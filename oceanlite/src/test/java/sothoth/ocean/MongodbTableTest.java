@@ -1,8 +1,82 @@
 package sothoth.ocean;
 
+import org.junit.Assert;
+import org.junit.Test;
+import sothoth.test.ocean.bean.ComplexTestBean;
+import sothoth.test.ocean.bean.ItemBean;
+import sothoth.test.ocean.table.ComplexMongodbTable;
+
+import java.util.concurrent.ThreadLocalRandom;
+
 /**
- * 专门测试
+ * 专门测试记录存储到Mongodb的情况
  */
-public class MongodbTableTest
+public class MongodbTableTest extends AbstractOceanTest
 {
+    @Test
+    public void testSaveMongodb()
+    {
+        float floatValue = 5.5f;
+        int intValue = Integer.MIN_VALUE;
+        long longValue = Long.MAX_VALUE;
+        String strValue = "HelloWorld";
+
+        final long recordId = ThreadLocalRandom.current().nextLong();
+        ComplexTestBean bean = new ComplexTestBean();
+        new Procedure()
+        {
+            @Override
+            protected boolean process()
+            {
+                ItemBean itemBean2 = new ItemBean();
+                itemBean2.setConfigId(2);
+                ItemBean itemBean3 = new ItemBean();
+                itemBean3.setConfigId(3);
+                ItemBean itemBean4 = new ItemBean();
+                itemBean4.setConfigId(4);
+
+                bean.setIntNumber(intValue);
+                bean.setFloatNumber(floatValue);
+                bean.setLongNumber(longValue);
+                bean.setStrValue(strValue);
+
+                bean.getIntList().add(intValue);
+                bean.getStringList().add(strValue);
+                bean.getIntMap().put(intValue, longValue);
+                bean.getLongMap().put(longValue, strValue);
+                bean.getStrMap().put(strValue, intValue);
+                bean.getLongSet().add(longValue);
+                bean.getStrSet().add(strValue);
+
+                bean.getMainBean().setConfigId(1);
+                bean.getMainBean().getProperties().add(strValue);
+                bean.getBeanList().add(itemBean2);
+                bean.getBeanSet().add(itemBean3);
+                bean.getBeanMap().put(4, itemBean4);
+                ComplexMongodbTable.add(recordId, bean);
+                return true;
+            }
+        }.call();
+        Ocean.getInstance().flush();
+        ComplexMongodbTable.getTable().invalidateCache(recordId);
+        ComplexTestBean queryBean = ComplexMongodbTable.getNoLock(recordId);
+
+        Assert.assertNotSame(bean, queryBean);
+        Assert.assertEquals(intValue, queryBean.getIntNumber());
+        Assert.assertEquals(longValue, queryBean.getLongNumber());
+        Assert.assertEquals(strValue, queryBean.getStrValue());
+        Assert.assertEquals(floatValue, queryBean.getFloatNumber(), 0.00001);
+        Assert.assertEquals(intValue, (long)queryBean.getIntList().get(0));
+        Assert.assertEquals(strValue, queryBean.getStringList().get(0));
+        Assert.assertEquals(longValue, (long)queryBean.getIntMap().get(intValue));
+        Assert.assertEquals(strValue, queryBean.getLongMap().get(longValue));
+        Assert.assertEquals(intValue, (long)queryBean.getStrMap().get(strValue));
+        Assert.assertTrue(queryBean.getLongSet().contains(longValue));
+        Assert.assertTrue(queryBean.getStrSet().contains(strValue));
+        Assert.assertEquals(1, queryBean.getMainBean().getConfigId());
+        Assert.assertEquals(strValue, queryBean.getMainBean().getProperties().get(0));
+        Assert.assertEquals(2, queryBean.getBeanList().get(0).getConfigId());
+        Assert.assertFalse(queryBean.getBeanSet().isEmpty());
+        Assert.assertEquals(4, queryBean.getBeanMap().get(4).getConfigId());
+    }
 }

@@ -7,12 +7,12 @@
     </bean>
     
     <table name="TestMemoryTable" id="1" key="long" value="TestBean" persist="memory" lock="rolelock" increment="true"/>
-    <table name="TestFileTable" id="2" key="long" value="TestBean" persist="file" lock="rolelock"/>
+    <table name="TestFileTable" id="2" key="long" value="TestBean" persist="file" lock="rolelock" increment="true"/>
+    <table name="TestMongodbTable" id="3" key="long" value="TestBean" persist="mongodb" lock="rolelock" increment="true"/>
     
     <bean name="AccountData">
         <variable name="roleId" type="long"/>
         <variable name="createTime" type="int"/>
-        <variable name="testBeanMap" type="map" key="string" value="TestBean"/>
         <variable name="friendList" type="list" value="string"/>
     </bean>
     

@@ -15,6 +15,7 @@ public final class Tables
         AccountMongodbTable.newInstance();
         TestFileTable.newInstance();
         LongStrTable.newInstance();
+        TestMongodbTable.newInstance();
         LongLongTable.newInstance();
         StrIntTable.newInstance();
         LongIntTable.newInstance();

@@ -80,7 +80,7 @@ public final class AccountMongodbTable
     {
         private InnerAccountMongodbTable()
         {
-            super(1027, "accountmongodbtable", "accountlock");
+            super(1028, "accountmongodbtable", "accountlock");
         }
 
         @Override

@@ -47,6 +47,11 @@ public final class TestFileTable
         return INS.replace(key, value);
     }
 
+    public static Long insert(sothoth.test.ocean.bean.TestBean value)
+    {
+        return INS.insert(value);
+    }
+
     public static void remove(Long key)
     {
         INS.remove(key);

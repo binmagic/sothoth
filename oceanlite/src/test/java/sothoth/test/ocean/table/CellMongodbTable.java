@@ -80,7 +80,7 @@ public final class CellMongodbTable
     {
         private InnerCellMongodbTable()
         {
-            super(1028, "cellmongodbtable", "rolelock");
+            super(1029, "cellmongodbtable", "rolelock");
         }
 
         @Override
