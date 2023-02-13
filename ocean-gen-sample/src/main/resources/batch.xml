@@ -13,4 +13,5 @@
     </bean>
     <table name="XRoleID2EquippedWeaponList" key="long" value="XDBEquippedWeaponList" cache="10000" lock="rolelock"
         persist="file" description="玩家装备武器列表table" dataSyncType="1"/>
+    <!--    1代表生成batch操作，此batch并非batch，只是遗留下来的叫法，真正的含义是只能对table中的一行数据进行增删改查，对应到ocean这种kv数据库，表示只能对V做整体操作-->
 </ocean>

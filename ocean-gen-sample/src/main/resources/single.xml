@@ -12,4 +12,6 @@
     </bean>
     <table name="XRoleID2BagStackItem" key="long" value="XDBStackItemMap" cache="10000" lock="rolelock" persist="file"
         description="背包堆叠物品表" dataSyncType="2"/>
+    <!--    2代表生成single操作，也是遗留下来的叫法，表示即支持"batch"操作还支持对V内的一个Map进行进行"batch"操作，相当于支持嵌套一层"batch"操作-->
+
 </ocean>
