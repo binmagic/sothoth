@@ -69,11 +69,10 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public K nextKey()
+    public Long nextKey()
     {
         long next = nextKey.getAndIncrement();
-        return (K)(Long)((next << 12) + TableManager.getInstance().getDatabaseId());
+        return (next << 12) + TableManager.getInstance().getDatabaseId();
     }
 
     @Override

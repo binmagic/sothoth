@@ -75,11 +75,10 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public K nextKey()
+    public Long nextKey()
     {
         long next = nextKey.getAndIncrement();
-        return (K)(Long)((next << 12) + TableManager.getInstance().getDatabaseId());
+        return (next << 12) + TableManager.getInstance().getDatabaseId();
     }
 
     @Override
@@ -284,5 +283,18 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         flushingChanged = Utils.newConcurrentHashMap();
         flushingRemoved = Utils.newConcurrentHashSet();
         isFlushing = false;
+    }
+
+    /**
+     * 从缓存里清除记录
+     *
+     * @param key 指定要清除的key
+     */
+    @Override
+    public void invalidateCache(K key)
+    {
+        super.invalidateCache(key);
+        cached.invalidate(key);
+        nullCached.invalidate(key);
     }
 }

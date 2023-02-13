@@ -354,8 +354,7 @@ public abstract class Table<K, V> implements ITable
         Transaction transaction = Transaction.current();
         transaction.visitTable(this);
 
-        K key = nextKey();
-
+        K key = (K)nextKey();
         transaction.addLock(new RecordKey(lockOrder, key));
         TableLocalCache<K, V> cache = localCache.get();
         cache.put(new Record<>(this, key, value, Record.DbState.NOT_EXIST, Record.State.ADD), true);
@@ -516,7 +515,7 @@ public abstract class Table<K, V> implements ITable
         return false;
     }
 
-    public abstract K nextKey();
+    public abstract Long nextKey();
 
     protected abstract Record<K, V> findRecord(K key, boolean withLock, RecordDbState recordDbState);
 
@@ -597,5 +596,11 @@ public abstract class Table<K, V> implements ITable
         transaction.visitTable(this);
         transaction.addLock(new RecordKey(lockOrder, key));
         return findRecordInCache(key);
+    }
+
+    public void invalidateCache(K key)
+    {
+        TableLocalCache<K, V> cache = localCache.get();
+        cache.remove(key);
     }
 }

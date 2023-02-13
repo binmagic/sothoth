@@ -10,7 +10,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
-public class AbstractOceanTest
+class AbstractOceanTest
 {
     /**
      * 读取配置文件，初始化Ocean模块，为后续的测试做准备
@@ -24,7 +24,7 @@ public class AbstractOceanTest
         }
     }
 
-    public static void oceanInit(String configFile)
+    private static void oceanInit(String configFile)
     {
         Conf config = null;
         try (InputStream is = new FileInputStream(configFile))

@@ -7,6 +7,9 @@ import sothoth.test.ocean.table.TestMemoryTable;
 
 import java.util.concurrent.ThreadLocalRandom;
 
+/**
+ * 演示add，put，replace，set，remove，del和insert操作的作用和彼此差异
+ */
 public class ProcedureTest extends AbstractOceanTest
 {
     /**
