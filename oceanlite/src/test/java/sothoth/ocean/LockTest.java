@@ -1,31 +1,52 @@
 package sothoth.ocean;
 
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Test;
+import sothoth.ocean.transaction.LockStatus;
 import sothoth.ocean.transaction.RecordKey;
-import sothoth.ocean.transaction.Transaction;
-import sothoth.test.ocean.bean.TestBean;
+import sothoth.ocean.transaction.RecordLocks;
+import sothoth.test.ocean.table.CellMongodbTable;
 import sothoth.test.ocean.table.TestMemoryTable;
-
-import java.util.Objects;
 
 public class LockTest extends AbstractOceanTest
 {
     private final long recordId = 1L;
     private final RecordKey recordKey = new RecordKey(TestMemoryTable.getTable().getLockOrder(), recordId);
 
-    @Before
-    public void setup()
+    /**
+     * 验证加锁顺序，arg参数递增，检查结果为true，反之为false
+     */
+    @Test
+    public void testLockAndCheck()
     {
-        new Procedure()
+        boolean check3 = RecordLocks.getInstance().lockAndCheck(recordKey, 3);
+        boolean check4 = RecordLocks.getInstance().lockAndCheck(recordKey, 4);
+        boolean check2 = RecordLocks.getInstance().lockAndCheck(recordKey, 2);
+        RecordLocks.getInstance().unlock(recordKey, 2);
+        RecordLocks.getInstance().unlock(recordKey, 4);
+        RecordLocks.getInstance().unlock(recordKey, 3);
+
+        Assert.assertTrue(check3);
+        Assert.assertTrue(check4);
+        Assert.assertFalse(check2);
+    }
+
+    @Test
+    public void testCheckAndLock()
+    {
+        Exception ex = null;
+        RecordLocks.getInstance().checkAndLock(recordKey, 3);
+        try
         {
-            @Override
-            protected boolean process()
-            {
-                return TestMemoryTable.add(recordId, new TestBean());
-            }
-        }.call();
+            RecordLocks.getInstance().checkAndLock(recordKey, 4);
+        }
+        catch (Exception e)
+        {
+            ex = e;
+        }
+        RecordLocks.getInstance().unlock(recordKey, 3);
+
+        Assert.assertNotNull(ex);
     }
 
     /**
@@ -39,30 +60,73 @@ public class LockTest extends AbstractOceanTest
             @Override
             protected boolean process()
             {
-                TestBean testBean = TestMemoryTable.getNoLock(recordId);
-                Assert.assertNotNull(testBean);
-                Assert.assertFalse(Objects.requireNonNull(Transaction.current()).containsLock(recordKey));
+                TestMemoryTable.getNoLock(recordId);
+                Assert.assertEquals(LockStatus.UNLOCK, RecordLocks.getInstance().getLockStatus(recordKey, id));
                 return true;
             }
         }.call();
     }
 
     /**
-     * 验证持有锁的查询
+     * 验证持有锁的查询。事务完成后释放锁
      */
     @Test
     public void testGetWithLock()
     {
-        new Procedure()
+        Procedure procedure = new Procedure()
         {
             @Override
             protected boolean process()
             {
-                TestBean testBean = TestMemoryTable.get(recordId);
-                Assert.assertNotNull(testBean);
-                Assert.assertTrue(Objects.requireNonNull(Transaction.current()).containsLock(recordKey));
+                TestMemoryTable.get(recordId);
+                Assert.assertEquals(LockStatus.LOCK, RecordLocks.getInstance().getLockStatus(recordKey, id));
                 return true;
             }
-        }.call();
+        };
+        procedure.call();
+        Assert.assertEquals(LockStatus.UNLOCK, RecordLocks.getInstance().getLockStatus(recordKey, procedure.getId()));
+    }
+
+    /**
+     * 在多线程环境下执行Procedure，当出现并发获取表数据时，即使表不相同，只要锁的名字相同，记录的编号也相同，就是在获取同一把锁，其中一个Procedure就需要等待
+     */
+    @Test
+    public void testConcurrentOperation() throws InterruptedException
+    {
+        Assert.assertEquals(TestMemoryTable.getTable().getLockName(), CellMongodbTable.getTable().getLockName());
+        class Data
+        {
+            long costTime1;
+            long costTime2;
+        }
+        final Data data = new Data();
+        Ocean.getInstance().getSerializedExecutor().addQueueTask(new Object(), new Procedure()
+        {
+            @Override
+            protected boolean process() throws InterruptedException
+            {
+                long startTime = System.currentTimeMillis();
+                TestMemoryTable.get(recordId);
+                data.costTime1 = System.currentTimeMillis() - startTime;
+                Thread.sleep(150);
+                return true;
+            }
+        });
+        Ocean.getInstance().getSerializedExecutor().addQueueTask(new Object(), new Procedure()
+        {
+            @Override
+            protected boolean process() throws InterruptedException
+            {
+                Thread.sleep(3);
+                long startTime = System.currentTimeMillis();
+                CellMongodbTable.get(recordId);
+                data.costTime2 = System.currentTimeMillis() - startTime;
+                return true;
+            }
+        });
+
+        Thread.sleep(200);
+        Assert.assertTrue(data.costTime1 < 10);
+        Assert.assertTrue(data.costTime2 > 110);
     }
 }

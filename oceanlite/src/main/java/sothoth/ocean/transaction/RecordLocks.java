@@ -5,6 +5,8 @@ import org.slf4j.LoggerFactory;
 import sothoth.ocean.util.ObjectPool;
 
 import java.util.Arrays;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.Map;
@@ -59,6 +61,11 @@ public final class RecordLocks
         this.segments = Stream.generate(Segment::new).limit(j).toArray(Segment[]::new);
     }
 
+    public LockStatus getLockStatus(RecordKey lockKey, long arg)
+    {
+        return segmentFor(lockKey.hashCode()).get(lockKey).getLockStatus(arg);
+    }
+
     public void checkAndLock(RecordKey lockKey, long arg)
     {
         RecordLock lock = segmentFor(lockKey.hashCode()).get(lockKey);
@@ -105,7 +112,7 @@ public final class RecordLocks
      */
     private static final class Segment
     {
-        private final Map<RecordKey, RecordLock> locksMap = new LinkedHashMap<>();
+        private final Map<RecordKey, RecordLock> locksMap = new HashMap<>();
 
         public synchronized RecordLock get(RecordKey key)
         {
@@ -114,7 +121,6 @@ public final class RecordLocks
 
         /**
          * 把锁对象全部归还给对象池
-         * FIXME 因为Ocean.cleanupLocks加了全局写锁，这里已经不需要同步了
          */
         public synchronized void cleanup()
         {
@@ -147,14 +153,27 @@ public final class RecordLocks
     {
         private final ReentrantLock sync = new ReentrantLock(true);
         // FIXME waitingList里元素的大小是什么含义？
-        private final LinkedList<Long> waitingList = new LinkedList<>();
+        private final Deque<Long> waitingList = new LinkedList<>();
+
+        private LockStatus getLockStatus(long arg)
+        {
+            if (waitingList.contains(arg))
+            {
+                if (!sync.isLocked())
+                {
+                    return LockStatus.ERROR;
+                }
+                return waitingList.peekFirst() == arg ? LockStatus.LOCK : LockStatus.WAITING;
+            }
+            return LockStatus.UNLOCK;
+        }
 
         public void checkAndLock(long arg)
         {
             // 这个arg不能比waitingList最后一个元素大，只能更小，然后arg放到列表的尾部，
             // 那就是说，waitingList从大到小排序了
             // 从应用层可以看出，arg是Procedure的编号，从零开始递增
-            // arg是当前锁的拥有者吗，也就是哪个Procedure拥有锁
+            // arg是当前锁的拥有者，也就是哪个Procedure拥有锁
             synchronized (this)
             {
                 if (!waitingList.isEmpty())
@@ -191,7 +210,6 @@ public final class RecordLocks
         public boolean lockAndCheck(long arg)
         {
             sync.lock();
-
             synchronized (this)
             {
                 boolean result = waitingList.isEmpty() || arg > waitingList.peekFirst();
@@ -215,16 +233,12 @@ public final class RecordLocks
                     return;
                 }
             }
-
             sync.unlock();
         }
 
-        public void reset()
+        public synchronized void reset()
         {
-            synchronized (this)
-            {
-                waitingList.clear();
-            }
+            waitingList.clear();
         }
     }
 }

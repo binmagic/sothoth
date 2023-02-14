@@ -27,7 +27,7 @@ public abstract class Procedure extends Task
     // listeners
     private static final List<Result> LISTENERS = new CopyOnWriteArrayList<>();
 
-    private final long id = NEXT_ID.incrementAndGet();
+    protected final long id = NEXT_ID.incrementAndGet();
     private int redoNum = 0;
     private int maxRedoNum = 8;
 
@@ -39,6 +39,11 @@ public abstract class Procedure extends Task
     public Procedure(String key)
     {
         super(key);
+    }
+
+    public long getId()
+    {
+        return id;
     }
 
     public final void submit()

@@ -88,11 +88,6 @@ public class Transaction
         return savePoints.get(savePoints.size() - 1).addLog(field, log);
     }
 
-    public final boolean containsLock(RecordKey lock)
-    {
-        return locks.contains(lock);
-    }
-
     public final boolean addLock(RecordKey lockKey)
     {
         if (locks.contains(lockKey))
