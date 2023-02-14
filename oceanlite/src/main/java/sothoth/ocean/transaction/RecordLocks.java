@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 public final class RecordLocks
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
-    public static final RecordLocks INS = new RecordLocks();
+    private static final RecordLocks INSTANCE = new RecordLocks();
 
     private static final int MAX_SEGMENTS = 1 << 16;
 
@@ -25,6 +25,11 @@ public final class RecordLocks
     private final int segmentMask;
     private final Segment[] segments;
     private final LockPool lockPool = new LockPool(10000);
+
+    public static RecordLocks getInstance()
+    {
+        return INSTANCE;
+    }
 
     public RecordLocks()
     {
@@ -104,7 +109,7 @@ public final class RecordLocks
 
         public synchronized RecordLock get(RecordKey key)
         {
-            return locksMap.computeIfAbsent(key, k -> INS.lockPool.allocate());
+            return locksMap.computeIfAbsent(key, k -> getInstance().lockPool.allocate());
         }
 
         /**
@@ -113,7 +118,7 @@ public final class RecordLocks
          */
         public synchronized void cleanup()
         {
-            locksMap.values().forEach(INS.lockPool::recycle);
+            locksMap.values().forEach(getInstance().lockPool::recycle);
             locksMap.clear();
         }
     }

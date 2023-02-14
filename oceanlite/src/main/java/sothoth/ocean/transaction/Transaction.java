@@ -25,6 +25,9 @@ public class Transaction
     private long procedureId;
     private List<SavePoint> savePoints = new ArrayList<>();
     private Set<ITable> visitedTables = new HashSet<>();
+    /**
+     * 事务用到的锁的主键。这里保存的不是锁本身，而是锁的主键，用它可以查找到锁。
+     */
     private Set<RecordKey> locks = new HashSet<>();
     private boolean readOnly = false;
     /**
@@ -98,11 +101,11 @@ public class Transaction
         }
         if (locks.isEmpty())
         {
-            lockOrderIsRight = RecordLocks.INS.lockAndCheck(lockKey, procedureId);
+            lockOrderIsRight = RecordLocks.getInstance().lockAndCheck(lockKey, procedureId);
         }
         else if (lockOrderIsRight)
         {
-            RecordLocks.INS.checkAndLock(lockKey, procedureId);
+            RecordLocks.getInstance().checkAndLock(lockKey, procedureId);
         }
         else
         {
@@ -202,7 +205,7 @@ public class Transaction
         finally
         {
             // 释放全部的锁
-            locks.forEach(lockKey -> RecordLocks.INS.unlock(lockKey, procedureId));
+            locks.forEach(lockKey -> RecordLocks.getInstance().unlock(lockKey, procedureId));
             destroy();
         }
     }

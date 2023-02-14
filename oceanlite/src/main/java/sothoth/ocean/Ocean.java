@@ -34,7 +34,7 @@ public final class Ocean
     private int id;
     private OceanDb[] oceanDbs;
     /**
-     * 保存lockName和lockOrder的映射关系。
+     * 保存lockName和lockOrder的映射关系，包含Table用到的所有的锁
      * <br>
      * lockOrder与lockName之间没有内在的逻辑关系，lockOrder是根据查询顺序生成的
      */
@@ -220,7 +220,13 @@ public final class Ocean
         stat.onRunEnd(usedTime);
     }
 
-    public Integer getLockOrder(String lockName)
+    /**
+     * 把锁的名称转化成整数，这个整数从1开始，表示加入锁集合的顺序。
+     *
+     * @param lockName 锁的名称
+     * @return 加入锁集合的顺序，从1开始
+     */
+    public int getLockOrder(String lockName)
     {
         return lockName2Order.computeIfAbsent(lockName, k -> lockName2Order.size() + 1);
     }
@@ -325,7 +331,7 @@ public final class Ocean
         lock.lock();
         try
         {
-            RecordLocks.INS.cleanup();
+            RecordLocks.getInstance().cleanup();
         }
         finally
         {

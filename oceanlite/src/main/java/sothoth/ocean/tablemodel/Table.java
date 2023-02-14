@@ -19,7 +19,7 @@ public abstract class Table<K, V> implements ITable
     protected final String name;
     protected final String lockName;
     /**
-     * 只要lockName不一样，lockOrder一定不一样，它就是lockName的另一种表达。
+     * 该表使用哪个锁。只要lockName不一样，lockOrder一定不一样，它就是lockName的另一种表达。
      * <br>
      * 此外，lockOrder会变成RecordKey的id。这样，RecordKey实际表达的是lockName+表记录的主键
      * FIXME 试想，如果把RecordKey里的id换成lockName，那么这个lockOrder是不是不需要了？
