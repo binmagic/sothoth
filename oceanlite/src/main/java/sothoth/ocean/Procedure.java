@@ -59,7 +59,7 @@ public abstract class Procedure extends Task
 
     public final void schedule(long delay)
     {
-        Ocean.getInstance().getScheduleExecutor().schedule(this, delay, TimeUnit.MILLISECONDS);
+        Ocean.getInstance().getScheduleExecutor().schedule(() -> this.submit(), delay, TimeUnit.MILLISECONDS);
     }
 
     @Override

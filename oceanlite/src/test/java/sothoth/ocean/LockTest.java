@@ -13,18 +13,29 @@ public class LockTest extends AbstractOceanTest
     private final long recordId = 1L;
     private final RecordKey recordKey = new RecordKey(TestMemoryTable.getTable().getLockOrder(), recordId);
 
+    @Test
+    public void testLockAndUnlock()
+    {
+        RecordLocks recordLocks = new RecordLocks();
+        recordLocks.lockAndCheck(recordKey, 1);
+        Assert.assertEquals(LockStatus.LOCK, recordLocks.getLockStatus(recordKey, 1));
+        recordLocks.unlock(recordKey, 1);
+        Assert.assertEquals(LockStatus.UNLOCK, recordLocks.getLockStatus(recordKey, 1));
+    }
+
     /**
      * 验证加锁顺序，arg参数递增，检查结果为true，反之为false
      */
     @Test
     public void testLockAndCheck()
     {
-        boolean check3 = RecordLocks.getInstance().lockAndCheck(recordKey, 3);
-        boolean check4 = RecordLocks.getInstance().lockAndCheck(recordKey, 4);
-        boolean check2 = RecordLocks.getInstance().lockAndCheck(recordKey, 2);
-        RecordLocks.getInstance().unlock(recordKey, 2);
-        RecordLocks.getInstance().unlock(recordKey, 4);
-        RecordLocks.getInstance().unlock(recordKey, 3);
+        RecordLocks recordLocks = new RecordLocks();
+        boolean check3 = recordLocks.lockAndCheck(recordKey, 3);
+        boolean check4 = recordLocks.lockAndCheck(recordKey, 4);
+        boolean check2 = recordLocks.lockAndCheck(recordKey, 2);
+        recordLocks.unlock(recordKey, 2);
+        recordLocks.unlock(recordKey, 4);
+        recordLocks.unlock(recordKey, 3);
 
         Assert.assertTrue(check3);
         Assert.assertTrue(check4);
@@ -35,18 +46,20 @@ public class LockTest extends AbstractOceanTest
     public void testCheckAndLock()
     {
         Exception ex = null;
-        RecordLocks.getInstance().checkAndLock(recordKey, 3);
+        RecordLocks recordLocks = new RecordLocks();
+        recordLocks.checkAndLock(recordKey, 3);
         try
         {
-            RecordLocks.getInstance().checkAndLock(recordKey, 4);
+            recordLocks.checkAndLock(recordKey, 4);
         }
         catch (Exception e)
         {
             ex = e;
         }
-        RecordLocks.getInstance().unlock(recordKey, 3);
+        recordLocks.unlock(recordKey, 3);
 
         Assert.assertNotNull(ex);
+        Assert.assertEquals("LockOrderException", ex.getClass().getSimpleName());
     }
 
     /**

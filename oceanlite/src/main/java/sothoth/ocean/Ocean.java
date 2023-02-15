@@ -190,12 +190,12 @@ public final class Ocean
         this.scheduleExecutor = scheduleExecutor;
     }
 
-    public Lock getFlushReadLock()
+    Lock getFlushReadLock()
     {
         return flushLock.readLock();
     }
 
-    public Lock getFlushWriteLock()
+    Lock getFlushWriteLock()
     {
         return flushLock.writeLock();
     }
@@ -203,7 +203,7 @@ public final class Ocean
     /**
      * FIXME 应该改成监听接口？
      */
-    public void onProcedureRunBegin(Procedure p)
+    void onProcedureRunBegin(Procedure p)
     {
         runningProcedureCount.incrementAndGet();
         ProcedureStat stat = procedureStats.computeIfAbsent(p.getClass(), k -> new ProcedureStat(k.getName()));
@@ -213,7 +213,7 @@ public final class Ocean
     /**
      * FIXME 应该改成监听接口？
      */
-    public void onProcedureRunEnd(Procedure p, long usedTime)
+    void onProcedureRunEnd(Procedure p, long usedTime)
     {
         runningProcedureCount.decrementAndGet();
         ProcedureStat stat = procedureStats.get(p.getClass());
