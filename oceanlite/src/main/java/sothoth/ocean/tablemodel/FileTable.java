@@ -69,15 +69,14 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public K nextKey()
+    public Long nextKey()
     {
         long next = nextKey.getAndIncrement();
-        return (K)(Long)((next << 12) + TableManager.getInstance().getDatabaseId());
+        return (next << 12) + TableManager.getInstance().getDatabaseId();
     }
 
     @Override
-    protected Record<K, V> findRecord(K key, boolean withLock)
+    protected Record<K, V> findRecord(K key, boolean withLock, RecordDbState recordDbState)
     {
         Record<K, V> record = cached.getIfPresent(key);
         if (record != null)
@@ -124,7 +123,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
             return null;
         }
 
-        record = new Record<K, V>(this, key, unmarshalValue(value));
+        record = new Record<>(this, key, unmarshalValue(value), Record.DbState.EXIST);
         cached.put(key, record);
         return record;
     }

@@ -19,14 +19,13 @@ public abstract class MemoryTable<K, V> extends Table<K, V>
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public K nextKey()
+    public Long nextKey()
     {
-        return (K)(Long)nextKey.addAndGet(4096);
+        return nextKey.addAndGet(4096);
     }
 
     @Override
-    protected Record<K, V> findRecord(K key, boolean withLock)
+    protected Record<K, V> findRecord(K key, boolean withLock, RecordDbState recordDbState)
     {
         return data.get(key);
     }

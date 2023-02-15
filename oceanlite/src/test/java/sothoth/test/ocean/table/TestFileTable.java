@@ -25,23 +25,31 @@ public final class TestFileTable
 
     public static void set(Long key, sothoth.test.ocean.bean.TestBean value)
     {
+        value.setId(key);
         INS.set(key, value);
     }
 
     public static void put(Long key, sothoth.test.ocean.bean.TestBean value)
     {
+        value.setId(key);
         INS.put(key, value);
     }
 
     public static boolean add(Long key, sothoth.test.ocean.bean.TestBean value)
     {
-        value.set_id(String.valueOf(key));
+        value.setId(key);
         return INS.add(key, value);
     }
 
     public static boolean replace(Long key, sothoth.test.ocean.bean.TestBean value)
     {
+        value.setId(key);
         return INS.replace(key, value);
+    }
+
+    public static Long insert(sothoth.test.ocean.bean.TestBean value)
+    {
+        return INS.insert(value);
     }
 
     public static void remove(Long key)

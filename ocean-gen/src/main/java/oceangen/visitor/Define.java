@@ -198,7 +198,7 @@ public class Define implements Visitor
     private void defineBasic(Type type)
     {
         StringBuilder sb = new StringBuilder();
-        sb.append(this.prefix + TypeName.get(type) + " " + this.varName);
+        sb.append(this.prefix + getTypeName(type) + " " + this.varName);
         if (this.initValue != null)
         {
             sb.append(" = ").append(this.initValue);
@@ -211,5 +211,10 @@ public class Define implements Visitor
     {
         String typeName = TypeName.get(type);
         ps.println(this.prefix + typeName + " " + this.varName + " = new " + typeName + "();");
+    }
+
+    protected String getTypeName(Type type)
+    {
+        return TypeName.get(type);
     }
 }

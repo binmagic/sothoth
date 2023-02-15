@@ -3,6 +3,7 @@ package sothoth.test.junit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import sothoth.ocean.Ocean;
 import sothoth.ocean.Procedure;
 import sothoth.ocean.tablemodel.MongodbTable;
 import sothoth.test.ocean.bean.AccountData;
@@ -66,6 +67,7 @@ public class MongodbTest extends OceanTest
     {
         Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.TRUE);
         addProcedure.call();
+        Ocean.getInstance().flush();
         AccountData accountData = AccountMongodbTable.getNoLock(account);
         Assert.assertNotNull(accountData);
         Assert.assertEquals(roleId, accountData.getRoleId());
@@ -87,7 +89,6 @@ public class MongodbTest extends OceanTest
         Assert.assertEquals(roleId2, accountData.getRoleId());
         Assert.assertEquals(4, accountData.getFriendList().size());
         Assert.assertTrue(accountData.getFriendList().contains("20004"));
-        Assert.assertEquals(4, accountData.getTestBeanMap().size());
     }
 
     /**
@@ -103,27 +104,5 @@ public class MongodbTest extends OceanTest
             boolean b = procedure.call();
             Assert.assertTrue(b);
         }
-    }
-
-    public static void main(String[] args) throws IOException
-    {
-        oceanInit(args[0]);
-        int num = Integer.parseInt(args[1]);
-        Procedure del = new DeleteAccountProcedure(account, ResultEnum.TRUE);
-        del.call();
-        for (int i = 0; i < num; i++)
-        {
-            Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.TRUE);
-            addProcedure.call();
-
-            int roleId2 = 10002;
-            AccountData accountData = AccountMongodbTable.getNoLock(account);
-            Procedure updateProcedure = new UpdateAccountProcedure(account, accountData, roleId2, ResultEnum.TRUE);
-            updateProcedure.call();
-
-            Procedure delProcedure = new DeleteAccountProcedure(account, ResultEnum.TRUE);
-            delProcedure.call();
-        }
-        shutdown();
     }
 }

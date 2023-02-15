@@ -27,8 +27,6 @@ public class UpdateAccountProcedure extends Procedure
         data.setRoleId(newRoleId);
         data.getFriendList().add("20003");
         data.getFriendList().add("20004");
-        data.getTestBeanMap().put("tempId3", new TestBean());
-        data.getTestBeanMap().put("tempId4", new TestBean());
         boolean result = AccountMongodbTable.replace(account, data);
         return resultType.getResult(result);
     }

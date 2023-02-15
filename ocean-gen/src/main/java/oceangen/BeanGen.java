@@ -96,9 +96,10 @@ public class BeanGen extends Generator
 
         for (Map.Entry<String, Variable> entry : this.bean.getVariables().entrySet())
         {
-            Type type = entry.getValue().getType();
-            String varName = entry.getValue().getName();
-            List<String> args = Arrays.asList("this", "\"" + entry.getValue().getName() + "\"", "null");
+            Variable variable = entry.getValue();
+            Type type = variable.getType();
+            String varName = variable.getName();
+            List<String> args = Arrays.asList("this", "\"" + varName + "\"", "null");
             type.accept(new Define(indent() + "private ", varName, args, true, this.ps));
         }
     }

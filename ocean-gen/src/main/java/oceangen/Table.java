@@ -112,6 +112,11 @@ public final class Table
         return this.keyVariableType;
     }
 
+    public String getRawKeyType()
+    {
+        return keyType;
+    }
+
     public Type getValueType()
     {
         return this.valueVariableType;

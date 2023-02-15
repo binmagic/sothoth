@@ -11,7 +11,7 @@ public final class Main
      */
     public static void main(String[] args) throws Exception
     {
-        if (args.length < 2 || args.length > 5)
+        if (args.length < 2 || args.length > 6)
         {
             usage();
         }
@@ -19,8 +19,8 @@ public final class Main
         final String oceanXmlPath = args[0];
         final String javaCodePath = args[1];
         final boolean isOceanLite = checkMark(args, "-lite");
-        boolean isOnlyMemory = checkMark(args, "-memory");
-        boolean isSkipSync = checkMark(args, "-skipSync");
+        final boolean isOnlyMemory = checkMark(args, "-memory");
+        final boolean isSkipSync = checkMark(args, "-skipSync");
 
         OceanGenManager genManager = OceanGenManager.getInstance();
 

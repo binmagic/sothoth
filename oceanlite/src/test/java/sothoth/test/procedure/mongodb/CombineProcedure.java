@@ -43,6 +43,6 @@ public class CombineProcedure extends Procedure
         result = p3.call();
         Assert.assertFalse(result);
         Assert.assertNotEquals(newRoleId2, accountData.getRoleId());
-        return resultType.getResult(result);
+        return resultType.getResult(false);
     }
 }

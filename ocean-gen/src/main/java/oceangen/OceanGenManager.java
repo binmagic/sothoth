@@ -10,7 +10,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -153,8 +152,17 @@ public final class OceanGenManager
     public void prepare()
     {
         // 给Table直接操作的Bean加上id属性
-        tables.values().stream().map(Table::getRawValueType).distinct().map(this.beans::get).filter(Objects::nonNull)
-            .forEach(bean -> bean.getVariables().put("id", new Variable("id", "string", true)));
+        //        tables.values().forEach(table -> {
+        //            String keyType = table.getRawKeyType();
+        //            Bean bean = beans.get(table.getRawValueType());
+        //            if (bean != null)
+        //            {
+        //                bean.getVariables().put("id", new Variable("id", keyType, true));
+        //            }
+        //        });
+        //
+        //        tables.values().stream().map(Table::getRawValueType).distinct().map(this.beans::get).filter(Objects::nonNull)
+        //            .forEach(bean -> bean.getVariables().put("id", new Variable("id", "string", true)));
 
         for (Map.Entry<String, Table> entry : this.tables.entrySet())
         {
@@ -168,6 +176,15 @@ public final class OceanGenManager
                 e.printStackTrace();
             }
         }
+
+        tables.values().forEach(table -> {
+            String keyType = table.getKeyType().getName();
+            Bean bean = beans.get(table.getRawValueType());
+            if (bean != null)
+            {
+                bean.getVariables().put("id", new Variable("id", keyType, true));
+            }
+        });
 
         for (Map.Entry<String, Bean> entry : this.beans.entrySet())
         {
