@@ -30,7 +30,7 @@ public class OceanThreadTest extends AbstractOceanTest
     @Test
     public void testCallProcedure()
     {
-        long startTime = System.currentTimeMillis();
+        final long startTime = System.currentTimeMillis();
         ThreadProcedure procedure = new ThreadProcedure();
         procedure.call();
 
@@ -45,7 +45,7 @@ public class OceanThreadTest extends AbstractOceanTest
     @Test
     public void testSubmitProcedure() throws InterruptedException
     {
-        long startTime = System.currentTimeMillis();
+        final long startTime = System.currentTimeMillis();
         ThreadProcedure procedure = new ThreadProcedure();
         procedure.submit();
 
@@ -62,7 +62,7 @@ public class OceanThreadTest extends AbstractOceanTest
     @Test
     public void testDelayProcedure() throws InterruptedException
     {
-        long startTime = System.currentTimeMillis();
+        final long startTime = System.currentTimeMillis();
         ThreadProcedure procedure = new ThreadProcedure();
         procedure.schedule(50);
 

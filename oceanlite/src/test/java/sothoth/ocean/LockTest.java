@@ -30,9 +30,9 @@ public class LockTest extends AbstractOceanTest
     public void testLockAndCheck()
     {
         RecordLocks recordLocks = new RecordLocks();
-        boolean check3 = recordLocks.lockAndCheck(recordKey, 3);
-        boolean check4 = recordLocks.lockAndCheck(recordKey, 4);
-        boolean check2 = recordLocks.lockAndCheck(recordKey, 2);
+        final boolean check3 = recordLocks.lockAndCheck(recordKey, 3);
+        final boolean check4 = recordLocks.lockAndCheck(recordKey, 4);
+        final boolean check2 = recordLocks.lockAndCheck(recordKey, 2);
         recordLocks.unlock(recordKey, 2);
         recordLocks.unlock(recordKey, 4);
         recordLocks.unlock(recordKey, 3);
@@ -112,6 +112,7 @@ public class LockTest extends AbstractOceanTest
             long costTime1;
             long costTime2;
         }
+
         final Data data = new Data();
         Ocean.getInstance().getSerializedExecutor().addQueueTask(new Object(), new Procedure()
         {

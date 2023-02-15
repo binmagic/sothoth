@@ -20,7 +20,7 @@ public class TransactionTest
         {
             private final String oldSessionKey;
 
-            public TestBeanSessionKeyField(TestBean parent, String oldSessionKey)
+            TestBeanSessionKeyField(TestBean parent, String oldSessionKey)
             {
                 super(parent, "sessionKey");
                 this.oldSessionKey = oldSessionKey;
