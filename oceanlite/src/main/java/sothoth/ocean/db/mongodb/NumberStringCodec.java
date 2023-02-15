@@ -23,6 +23,6 @@ public class NumberStringCodec extends StringCodec
         {
             return bsonType == BsonType.INT32 ? Integer.toString(reader.readInt32()) : Long.toString(reader.readInt64());
         }
-        return super.decode(reader, decoderContext);
+        return super.decode(reader, decoderContext).intern();
     }
 }
