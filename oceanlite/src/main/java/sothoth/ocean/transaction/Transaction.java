@@ -50,6 +50,11 @@ public class Transaction
         visitedTables.add(table);
     }
 
+    private int lastSavePointIndex()
+    {
+        return savePoints.size() - 1;
+    }
+
     /**
      * 从最近的存储点获取Log
      */
@@ -59,7 +64,7 @@ public class Transaction
         {
             throw new Error("[ocean]can not modify db on readonly mode");
         }
-        return savePoints.get(savePoints.size() - 1).getLog(field);
+        return savePoints.get(lastSavePointIndex()).getLog(field);
     }
 
     public boolean addLog(Field field)
@@ -71,7 +76,7 @@ public class Transaction
             throw new Error("[ocean]can not modify db on readonly mode");
         }
 
-        return savePoints.get(savePoints.size() - 1).addLog(field);
+        return savePoints.get(lastSavePointIndex()).addLog(field);
     }
 
     /**
@@ -85,7 +90,7 @@ public class Transaction
             throw new Error("[ocean]can not modify db on readonly mode");
         }
 
-        return savePoints.get(savePoints.size() - 1).addLog(field, log);
+        return savePoints.get(lastSavePointIndex()).addLog(field, log);
     }
 
     public final boolean addLock(RecordKey lockKey)
@@ -130,7 +135,7 @@ public class Transaction
     {
         try
         {
-            for (int i = savePoints.size() - 1; i >= 0; i--)
+            for (int i = lastSavePointIndex(); i >= 0; i--)
             {
                 savePoints.get(i).rollback();
             }
@@ -149,7 +154,7 @@ public class Transaction
     {
         while (this.savePoints.size() >= i)
         {
-            this.savePoints.remove(this.savePoints.size() - 1).rollback();
+            this.savePoints.remove(lastSavePointIndex()).rollback();
         }
     }
 
