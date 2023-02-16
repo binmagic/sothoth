@@ -41,5 +41,10 @@
     <table cache="10000" key="string" lock="rolelock" name="StrLongTable" persist="mongodb" value="long"/>
     <table cache="10000" key="string" lock="rolelock" name="StrStrTable" persist="mongodb" value="string"/>
     
+    <bean name="NumberBox">
+        <variable name="numbers" type="set" value="int"/>
+    </bean>
+    <table cache="10000" key="long" lock="rolelock" name="NumberMongodbTable" persist="mongodb" value="NumberBox"/>
+    
     <import file="oceanlite\src\test\resources\bag.xml"/>
 </ocean>
