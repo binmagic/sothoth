@@ -10,12 +10,14 @@ import com.mongodb.client.model.InsertManyOptions;
 import com.mongodb.client.model.ReplaceOneModel;
 import com.mongodb.client.model.ReplaceOptions;
 import com.mongodb.client.model.WriteModel;
-import meta.common.logging.Logger;
+import org.bson.BsonValue;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
 import org.bson.conversions.Bson;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.MongodbConfig;
 import sothoth.ocean.db.OceanDb;
@@ -39,6 +41,7 @@ import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 
 public class MongodbOceanDb implements OceanDb
 {
+    private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     private static final String TABLE_IDX = "tableIdx";
     private MongoClient mongoClient;
     private MongoDatabase database;
@@ -134,7 +137,7 @@ public class MongodbOceanDb implements OceanDb
         }
         catch (Exception e)
         {
-            Logger.error("[find_error][name={}][key={}][class={}]", name, key, clazz.getSimpleName(), e);
+            LOGGER.error("[Mongodb][find][name={}][key={}][class={}]", name, key, clazz.getSimpleName(), e);
         }
         return null;
     }
@@ -176,7 +179,7 @@ public class MongodbOceanDb implements OceanDb
         }
         catch (Exception e)
         {
-            Logger.error("[MongodbOceanDb][flush]", e);
+            LOGGER.error("[flushToMongodb]", e);
         }
     }
 
@@ -185,8 +188,22 @@ public class MongodbOceanDb implements OceanDb
         // 并发执行BulkDelete操作
         tmpCache.entrySet().parallelStream().forEach(entry -> {
             String tableName = entry.getKey();
-            List operations = entry.getValue().parallelStream().map(bson -> new DeleteOneModel<Document>(bson)).collect(Collectors.toList());
-            database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+            Collection<Bson> values = entry.getValue();
+            try
+            {
+                List operations = values.parallelStream().map(bson -> new DeleteOneModel<Document>(bson)).collect(Collectors.toList());
+                database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+                if (LOGGER.isDebugEnabled())
+                {
+                    List<Object> idList = values.stream().map(MongodbOceanDb::getId).collect(Collectors.toList());
+                    LOGGER.debug("[Mongodb][bulkDelete][name={}][keys={}]", tableName, idList);
+                }
+            }
+            catch (Exception e)
+            {
+                List<Object> idList = values.stream().map(MongodbOceanDb::getId).collect(Collectors.toList());
+                LOGGER.error("[Mongodb][bulkDelete][name={}][keys={}]", tableName, idList, e);
+            }
         });
     }
 
@@ -195,8 +212,22 @@ public class MongodbOceanDb implements OceanDb
         // 执行Insert操作
         tmpCache.entrySet().parallelStream().forEach(entry -> {
             String tableName = entry.getKey();
-            MongoCollection collection = database.getCollection(tableName, tableClassMap.get(tableName));
-            collection.insertMany(entry.getValue(), new InsertManyOptions().ordered(false));
+            List<Object> values = entry.getValue();
+            try
+            {
+                MongoCollection collection = database.getCollection(tableName, tableClassMap.get(tableName));
+                collection.insertMany(values, new InsertManyOptions().ordered(false));
+                if (LOGGER.isDebugEnabled())
+                {
+                    List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("id")).collect(Collectors.toList());
+                    LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, idList);
+                }
+            }
+            catch (Exception ex)
+            {
+                List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("id")).collect(Collectors.toList());
+                LOGGER.error("[Mongodb][insertMany][name={}][keys={}]", tableName, idList, ex);
+            }
         });
     }
 
@@ -205,13 +236,49 @@ public class MongodbOceanDb implements OceanDb
         // 执行Upsert操作
         tmpCache.entrySet().parallelStream().forEach(entry -> {
             String tableName = entry.getKey();
-            List operations = entry.getValue().parallelStream().map(this::toReplaceModel).collect(Collectors.toList());
-            database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+            List<ChangedRecord> values = entry.getValue();
+            try
+            {
+                List operations = values.parallelStream().map(this::toReplaceModel).collect(Collectors.toList());
+                database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+                if (LOGGER.isDebugEnabled())
+                {
+                    List<Object> idList = values.stream().map(cr -> getId(cr.filterBson)).collect(Collectors.toList());
+                    LOGGER.debug("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList);
+                }
+            }
+            catch (Exception e)
+            {
+                List<Object> idList = values.stream().map(cr -> getId(cr.filterBson)).collect(Collectors.toList());
+                LOGGER.error("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList, e);
+            }
         });
     }
 
     private WriteModel<?> toReplaceModel(ChangedRecord cr)
     {
         return new ReplaceOneModel<>(cr.filterBson, cr.value, cr.replaceOptions());
+    }
+
+    /**
+     * 从Bson里把_id字段提取出来
+     *
+     * @param bson 用于delete或者replace操作的filter bson，内含_id字段
+     * @return _id字段的值
+     */
+    private static Object getId(Bson bson)
+    {
+        BsonValue bsonValue = bson.toBsonDocument().get("_id");
+        switch (bsonValue.getBsonType())
+        {
+            case INT32:
+                return bsonValue.asInt32().getValue();
+            case INT64:
+                return bsonValue.asInt64().getValue();
+            case STRING:
+                return bsonValue.asString().getValue();
+            default:
+                return null;
+        }
     }
 }

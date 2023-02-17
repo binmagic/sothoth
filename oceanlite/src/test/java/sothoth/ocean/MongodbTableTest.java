@@ -4,7 +4,9 @@ import org.junit.Assert;
 import org.junit.Test;
 import sothoth.test.ocean.bean.ComplexTestBean;
 import sothoth.test.ocean.bean.ItemBean;
+import sothoth.test.ocean.bean.TestBean;
 import sothoth.test.ocean.table.ComplexMongodbTable;
+import sothoth.test.ocean.table.TestMongodbTable;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -78,5 +80,102 @@ public class MongodbTableTest extends AbstractOceanTest
         Assert.assertEquals(2, queryBean.getBeanList().get(0).getConfigId());
         Assert.assertFalse(queryBean.getBeanSet().isEmpty());
         Assert.assertEquals(4, queryBean.getBeanMap().get(4).getConfigId());
+    }
+
+    @Test
+    public void testAddRecord()
+    {
+        long tableKey = ThreadLocalRandom.current().nextLong();
+        TestBean bean = new TestBean();
+        bean.setUserId(100);
+        addBean(tableKey, bean);
+
+        Ocean.getInstance().flush();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+        TestBean result = TestMongodbTable.getNoLock(tableKey);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(tableKey, result.getId());
+        Assert.assertEquals(100, result.getUserId());
+    }
+
+    /**
+     * 测试数据更新入库。添加-存库-清缓存-更新-存库-清缓存-读取-验证
+     */
+    @Test
+    public void testReplaceRecord()
+    {
+        long tableKey = ThreadLocalRandom.current().nextLong();
+        TestBean bean1 = new TestBean();
+        bean1.setUserId(100);
+        addBean(tableKey, bean1);
+        Ocean.getInstance().flush();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+
+        TestBean bean2 = new TestBean();
+        bean2.setUserId(200);
+        replaceBean(tableKey, bean2);
+        Ocean.getInstance().flush();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+
+        TestBean result = TestMongodbTable.getNoLock(tableKey);
+
+        Assert.assertEquals(bean1.getId(), result.getId());
+        Assert.assertEquals(bean2.getId(), result.getId());
+        Assert.assertNotEquals(bean1.getUserId(), result.getUserId());
+        Assert.assertEquals(bean2.getUserId(), result.getUserId());
+    }
+
+    @Test
+    public void testDeleteRecord()
+    {
+        long tableKey = ThreadLocalRandom.current().nextLong();
+        TestBean bean = new TestBean();
+        addBean(tableKey, bean);
+        Ocean.getInstance().flush();
+        delBean(tableKey);
+        Ocean.getInstance().flush();
+
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+        TestBean result = TestMongodbTable.getNoLock(tableKey);
+
+        Assert.assertNull(result);
+    }
+
+    private static void addBean(long beanKey, TestBean bean)
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process()
+            {
+                return TestMongodbTable.add(beanKey, bean);
+            }
+        }.call();
+    }
+
+    private static void replaceBean(long beanKey, TestBean bean)
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process()
+            {
+                return TestMongodbTable.replace(beanKey, bean);
+            }
+        }.call();
+    }
+
+    private static void delBean(long beanKey)
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process()
+            {
+                TestMongodbTable.del(beanKey);
+                return true;
+            }
+        }.call();
     }
 }
