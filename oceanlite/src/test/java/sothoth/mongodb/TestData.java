@@ -1,4 +1,4 @@
-package sothoth.test.mongodb;
+package sothoth.mongodb;
 
 import lombok.Getter;
 import lombok.Setter;

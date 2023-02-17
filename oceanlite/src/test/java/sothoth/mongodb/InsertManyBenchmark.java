@@ -1,4 +1,4 @@
-package sothoth.test.mongodb;
+package sothoth.mongodb;
 
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
@@ -24,9 +24,15 @@ import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
 import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 
 /**
- * 1:1:5
+ * 这是Mongodb的性能测试，主要比较三种批量插入数据的时间性能。三种方式如下：
+ * <p>
+ * 1）使用MongoCollection#bulkWrite()执行多个InsertOneModel
+ * 2）使用MongoCollection#insertMany()
+ * 3）使用使用MongoCollection#bulkWrite()执行多个ReplaceOneModel，同时指定ReplaceOptions().upsert(true)
+ * <p>
+ * 插入100万条新数据进行测试，三种方式的耗时大约是1：1：5
  */
-public class Benchmark
+public class InsertManyBenchmark
 {
     public static void main(String[] args)
     {
@@ -43,19 +49,19 @@ public class Benchmark
         MongoCollection<TestData> collection = database.getCollection("testA", TestData.class);
         List<WriteModel<TestData>> operations = testDataList.parallelStream().map(InsertOneModel::new).collect(Collectors.toList());
         collection.bulkWrite(operations, new BulkWriteOptions().ordered(false));
-        System.out.println(System.currentTimeMillis() - start);
+        System.out.println("bulkWrite(InsertOneModel)方案耗时：" + (System.currentTimeMillis() - start));
 
         start = System.currentTimeMillis();
         collection = database.getCollection("testB", TestData.class);
         collection.insertMany(testDataList, new InsertManyOptions().ordered(false));
-        System.out.println(System.currentTimeMillis() - start);
+        System.out.println("insertMany()方案耗时：" + (System.currentTimeMillis() - start));
 
         start = System.currentTimeMillis();
         ReplaceOptions replaceOptions = new ReplaceOptions().upsert(true);
         operations = testDataList.parallelStream().map(e -> new ReplaceOneModel<>(eq("_id", e.getId()), e, replaceOptions)).collect(Collectors.toList());
         collection = database.getCollection("testC", TestData.class);
         collection.bulkWrite(operations, new BulkWriteOptions().ordered(false));
-        System.out.println(System.currentTimeMillis() - start);
+        System.out.println("bulkWrite(ReplaceOneModel)方案耗时：" + (System.currentTimeMillis() - start));
 
         mongoClient.close();
     }
