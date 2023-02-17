@@ -25,11 +25,9 @@ import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 
 /**
  * 这是Mongodb的性能测试，主要比较三种批量插入数据的时间性能。三种方式如下：
- * <p>
  * 1）使用MongoCollection#bulkWrite()执行多个InsertOneModel
  * 2）使用MongoCollection#insertMany()
  * 3）使用使用MongoCollection#bulkWrite()执行多个ReplaceOneModel，同时指定ReplaceOptions().upsert(true)
- * <p>
  * 插入100万条新数据进行测试，三种方式的耗时大约是1：1：5
  */
 public class InsertManyBenchmark
