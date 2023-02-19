@@ -20,6 +20,7 @@ import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
 import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 
 /**
+ * 检验添加记录时，维护索引的开销
  * 不加索引的耗时：3724
  * 加索引的耗时：4452
  * 加唯一索引的耗时：6245
