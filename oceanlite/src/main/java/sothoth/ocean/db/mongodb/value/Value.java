@@ -11,16 +11,16 @@ import java.util.Map;
 @Setter
 public class Value<K, V> implements ValueMap
 {
-    private K id;
+    private K oceanReKey;
     private V value;
 
     public Value()
     {
     }
 
-    public Value(K id, V value)
+    public Value(K oceanReKey, V value)
     {
-        this.id = id;
+        this.oceanReKey = oceanReKey;
         this.value = value;
     }
 
@@ -29,7 +29,7 @@ public class Value<K, V> implements ValueMap
     {
         Map<String, Object> map = new HashMap<>();
         map.put("value", value);
-        map.put("id", id);
+        map.put("oceanReKey", oceanReKey);
         return map;
     }
 }

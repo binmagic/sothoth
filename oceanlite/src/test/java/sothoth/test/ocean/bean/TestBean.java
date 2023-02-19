@@ -20,7 +20,7 @@ public final class TestBean extends Bean implements ValueMap
     private int version;
     private int userId;
     private String sessionKey = "";
-    private long id;
+    private long oceanReKey;
 
     public TestBean()
     {
@@ -52,9 +52,9 @@ public final class TestBean extends Bean implements ValueMap
         return sessionKey;
     }
 
-    public long getId()
+    public long getOceanReKey()
     {
-        return id;
+        return oceanReKey;
     }
 
     public void setVersion(int v)
@@ -131,9 +131,9 @@ public final class TestBean extends Bean implements ValueMap
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(long v)
+    public void setOceanReKey(long v)
     {
-        id = v;
+        oceanReKey = v;
     }
 
     @Override
@@ -148,7 +148,7 @@ public final class TestBean extends Bean implements ValueMap
         version = data.version;
         userId = data.userId;
         sessionKey = data.sessionKey;
-        id = data.id;
+        oceanReKey = data.oceanReKey;
         return this;
     }
 
@@ -177,7 +177,7 @@ public final class TestBean extends Bean implements ValueMap
         map.put("version", version);
         map.put("userId", userId);
         map.put("sessionKey", sessionKey);
-        map.put("id", id);
+        map.put("oceanReKey", oceanReKey);
         return map;
     }
 

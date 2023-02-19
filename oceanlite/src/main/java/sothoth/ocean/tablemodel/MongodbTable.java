@@ -272,7 +272,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 
     protected String getKeyName()
     {
-        return "_id";
+        return "oceanReKey";
     }
 
     protected abstract Class<V> getValueClass();

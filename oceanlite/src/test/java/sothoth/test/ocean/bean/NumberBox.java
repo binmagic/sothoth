@@ -19,7 +19,7 @@ public final class NumberBox extends Bean implements ValueMap
 {
     private java.util.Set<Integer> numbers = new java.util.HashSet<Integer>();
     private java.util.Set<Integer> numbersProxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, "numbers"), numbers);
-    private long id;
+    private long oceanReKey;
 
     public NumberBox()
     {
@@ -41,9 +41,9 @@ public final class NumberBox extends Bean implements ValueMap
         return numbersProxy;
     }
 
-    public long getId()
+    public long getOceanReKey()
     {
-        return id;
+        return oceanReKey;
     }
 
     @Deprecated
@@ -56,9 +56,9 @@ public final class NumberBox extends Bean implements ValueMap
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(long v)
+    public void setOceanReKey(long v)
     {
-        id = v;
+        oceanReKey = v;
     }
 
     @Override
@@ -74,7 +74,7 @@ public final class NumberBox extends Bean implements ValueMap
         {
             numbers.add(v);
         }
-        id = data.id;
+        oceanReKey = data.oceanReKey;
         return this;
     }
 
@@ -106,7 +106,7 @@ public final class NumberBox extends Bean implements ValueMap
     {
         Map<String, Object> map = new HashMap<>();
         map.put("numbers", numbers);
-        map.put("id", id);
+        map.put("oceanReKey", oceanReKey);
         return map;
     }
 

@@ -182,7 +182,7 @@ public final class OceanGenManager
             Bean bean = beans.get(table.getRawValueType());
             if (bean != null)
             {
-                bean.getVariables().put("id", new Variable("id", keyType, true));
+                bean.getVariables().put("oceanReKey", new Variable("oceanReKey", keyType, true));
             }
         });
 

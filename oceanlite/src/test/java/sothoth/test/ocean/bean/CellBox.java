@@ -22,7 +22,7 @@ public final class CellBox extends Bean implements ValueMap
     private java.util.Map<Integer, sothoth.test.ocean.bean.Cell> cellInfoProxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "cellInfo"), cellInfo);
     private java.util.List<Long> numberList = new java.util.ArrayList<Long>();
     private java.util.List<Long> numberListProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "numberList"), numberList);
-    private long id;
+    private long oceanReKey;
 
     public CellBox()
     {
@@ -54,9 +54,9 @@ public final class CellBox extends Bean implements ValueMap
         return numberListProxy;
     }
 
-    public long getId()
+    public long getOceanReKey()
     {
-        return id;
+        return oceanReKey;
     }
 
     public void setVersion(long v)
@@ -101,9 +101,9 @@ public final class CellBox extends Bean implements ValueMap
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(long v)
+    public void setOceanReKey(long v)
     {
-        id = v;
+        oceanReKey = v;
     }
 
     @Override
@@ -124,7 +124,7 @@ public final class CellBox extends Bean implements ValueMap
         {
             numberList.add(v);
         }
-        id = data.id;
+        oceanReKey = data.oceanReKey;
         return this;
     }
 
@@ -174,7 +174,7 @@ public final class CellBox extends Bean implements ValueMap
         map.put("version", version);
         map.put("cellInfo", cellInfo);
         map.put("numberList", numberList);
-        map.put("id", id);
+        map.put("oceanReKey", oceanReKey);
         return map;
     }
 

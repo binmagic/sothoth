@@ -152,7 +152,7 @@ public class TableGen extends Generator
         addIndent();
         if (table.getValueType().isBean())
         {
-            println("value.setId(key);");
+            println("value.setOceanReKey(key);");
         }
         println("INS.set(key, value);");
         reduceIndent();
@@ -166,7 +166,7 @@ public class TableGen extends Generator
         addIndent();
         if (table.getValueType().isBean())
         {
-            println("value.setId(key);");
+            println("value.setOceanReKey(key);");
         }
         println("INS.put(key, value);");
         reduceIndent();
@@ -180,7 +180,7 @@ public class TableGen extends Generator
         addIndent();
         if (table.getValueType().isBean())
         {
-            println("value.setId(key);");
+            println("value.setOceanReKey(key);");
         }
         println("return INS.add(key, value);");
         reduceIndent();
@@ -194,7 +194,7 @@ public class TableGen extends Generator
         addIndent();
         if (table.getValueType().isBean())
         {
-            println("value.setId(key);");
+            println("value.setOceanReKey(key);");
         }
         println("return INS.replace(key, value);");
         reduceIndent();

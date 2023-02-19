@@ -95,7 +95,7 @@ public class MongodbTableTest extends AbstractOceanTest
         TestBean result = TestMongodbTable.getNoLock(tableKey);
 
         Assert.assertNotNull(result);
-        Assert.assertEquals(tableKey, result.getId());
+        Assert.assertEquals(tableKey, result.getOceanReKey());
         Assert.assertEquals(100, result.getUserId());
     }
 
@@ -120,8 +120,8 @@ public class MongodbTableTest extends AbstractOceanTest
 
         TestBean result = TestMongodbTable.getNoLock(tableKey);
 
-        Assert.assertEquals(bean1.getId(), result.getId());
-        Assert.assertEquals(bean2.getId(), result.getId());
+        Assert.assertEquals(bean1.getOceanReKey(), result.getOceanReKey());
+        Assert.assertEquals(bean2.getOceanReKey(), result.getOceanReKey());
         Assert.assertNotEquals(bean1.getUserId(), result.getUserId());
         Assert.assertEquals(bean2.getUserId(), result.getUserId());
     }

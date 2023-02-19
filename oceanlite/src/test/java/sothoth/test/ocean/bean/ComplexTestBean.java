@@ -42,7 +42,7 @@ public final class ComplexTestBean extends Bean implements ValueMap
     private java.util.Set<sothoth.test.ocean.bean.ItemBean> beanSet = new java.util.HashSet<sothoth.test.ocean.bean.ItemBean>();
     private java.util.Set<sothoth.test.ocean.bean.ItemBean> beanSetProxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, "beanSet"), beanSet);
     private sothoth.test.ocean.bean.ItemBean mainBean = new sothoth.test.ocean.bean.ItemBean(this, "mainBean", null);
-    private long id;
+    private long oceanReKey;
 
     public ComplexTestBean()
     {
@@ -134,9 +134,9 @@ public final class ComplexTestBean extends Bean implements ValueMap
         return mainBean;
     }
 
-    public long getId()
+    public long getOceanReKey()
     {
-        return id;
+        return oceanReKey;
     }
 
     public void setIntNumber(int v)
@@ -324,9 +324,9 @@ public final class ComplexTestBean extends Bean implements ValueMap
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(long v)
+    public void setOceanReKey(long v)
     {
-        id = v;
+        oceanReKey = v;
     }
 
     @Override
@@ -383,7 +383,7 @@ public final class ComplexTestBean extends Bean implements ValueMap
             beanSet.add(new ItemBean(v, this, "beanSet", null));
         }
         mainBean = new ItemBean(data.mainBean, this, "mainBean", null);
-        id = data.id;
+        oceanReKey = data.oceanReKey;
         return this;
     }
 
@@ -550,7 +550,7 @@ public final class ComplexTestBean extends Bean implements ValueMap
         map.put("strSet", strSet);
         map.put("beanSet", beanSet);
         map.put("mainBean", mainBean);
-        map.put("id", id);
+        map.put("oceanReKey", oceanReKey);
         return map;
     }
 

@@ -7,12 +7,12 @@ import lombok.Setter;
 @Setter
 public class TestData
 {
-    private int id;
+    private int oceanReKey;
     private String value;
 
-    public TestData(int id, String value)
+    public TestData(int oceanReKey, String value)
     {
-        this.id = id;
+        this.oceanReKey = oceanReKey;
         this.value = value;
     }
 }

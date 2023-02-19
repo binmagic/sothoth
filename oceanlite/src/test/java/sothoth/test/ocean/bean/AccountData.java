@@ -21,7 +21,7 @@ public final class AccountData extends Bean implements ValueMap
     private int createTime;
     private java.util.List<String> friendList = new java.util.ArrayList<String>();
     private java.util.List<String> friendListProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "friendList"), friendList);
-    private String id = "";
+    private String oceanReKey = "";
 
     public AccountData()
     {
@@ -53,9 +53,9 @@ public final class AccountData extends Bean implements ValueMap
         return friendListProxy;
     }
 
-    public String getId()
+    public String getOceanReKey()
     {
-        return id;
+        return oceanReKey;
     }
 
     public void setRoleId(long v)
@@ -116,9 +116,9 @@ public final class AccountData extends Bean implements ValueMap
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(String v)
+    public void setOceanReKey(String v)
     {
-        id = v;
+        oceanReKey = v;
     }
 
     @Override
@@ -136,7 +136,7 @@ public final class AccountData extends Bean implements ValueMap
         {
             friendList.add(v);
         }
-        id = data.id;
+        oceanReKey = data.oceanReKey;
         return this;
     }
 
@@ -174,7 +174,7 @@ public final class AccountData extends Bean implements ValueMap
         map.put("roleId", roleId);
         map.put("createTime", createTime);
         map.put("friendList", friendList);
-        map.put("id", id);
+        map.put("oceanReKey", oceanReKey);
         return map;
     }
 

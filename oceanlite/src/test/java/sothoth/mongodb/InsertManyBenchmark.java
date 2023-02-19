@@ -5,6 +5,7 @@ import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.BulkWriteOptions;
+import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.InsertManyOptions;
 import com.mongodb.client.model.InsertOneModel;
 import com.mongodb.client.model.ReplaceOneModel;
@@ -28,7 +29,7 @@ import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
  * 1）使用MongoCollection#bulkWrite()执行多个InsertOneModel
  * 2）使用MongoCollection#insertMany()
  * 3）使用使用MongoCollection#bulkWrite()执行多个ReplaceOneModel，同时指定ReplaceOptions().upsert(true)
- * 插入100万条新数据进行测试，三种方式的耗时大约是1：1：5
+ * 三种方式都创建了索引。插入100万条新数据进行测试，三种方式的耗时大约是3：2：13。
  */
 public class InsertManyBenchmark
 {
@@ -45,19 +46,22 @@ public class InsertManyBenchmark
 
         long start = System.currentTimeMillis();
         MongoCollection<TestData> collection = database.getCollection("testA", TestData.class);
+        collection.createIndex(eq("oceanReKey", 1), new IndexOptions().unique(true));
         List<WriteModel<TestData>> operations = testDataList.parallelStream().map(InsertOneModel::new).collect(Collectors.toList());
         collection.bulkWrite(operations, new BulkWriteOptions().ordered(false));
         System.out.println("bulkWrite(InsertOneModel)方案耗时：" + (System.currentTimeMillis() - start));
 
         start = System.currentTimeMillis();
         collection = database.getCollection("testB", TestData.class);
+        collection.createIndex(eq("oceanReKey", 1));
         collection.insertMany(testDataList, new InsertManyOptions().ordered(false));
         System.out.println("insertMany()方案耗时：" + (System.currentTimeMillis() - start));
 
         start = System.currentTimeMillis();
         ReplaceOptions replaceOptions = new ReplaceOptions().upsert(true);
-        operations = testDataList.parallelStream().map(e -> new ReplaceOneModel<>(eq("_id", e.getId()), e, replaceOptions)).collect(Collectors.toList());
+        operations = testDataList.parallelStream().map(e -> new ReplaceOneModel<>(eq("oceanReKey", e.getOceanReKey()), e, replaceOptions)).collect(Collectors.toList());
         collection = database.getCollection("testC", TestData.class);
+        collection.createIndex(eq("oceanReKey", 1), new IndexOptions().unique(true));
         collection.bulkWrite(operations, new BulkWriteOptions().ordered(false));
         System.out.println("bulkWrite(ReplaceOneModel)方案耗时：" + (System.currentTimeMillis() - start));
 
