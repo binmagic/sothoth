@@ -6,6 +6,8 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.InsertManyOptions;
+import lombok.Getter;
+import lombok.Setter;
 import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
@@ -20,12 +22,12 @@ import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
 import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 
 /**
- * 检验添加记录时，维护索引的开销
+ * 检验添加记录时，维护索引的开销。使用的测试数据不包含Id字段，使用单独的变量oceanReKey标记id，并且对oceanReKey建立索引
  * 不加索引的耗时：3724
  * 加索引的耗时：4452
  * 加唯一索引的耗时：6245
  */
-public class IndexBenchmark
+public class IndexInsertBenchmark
 {
     public static void main(String[] args)
     {
@@ -56,5 +58,19 @@ public class IndexBenchmark
         System.out.println("加唯一索引的耗时：" + (System.currentTimeMillis() - start));
 
         mongoClient.close();
+    }
+
+    @Getter
+    @Setter
+    private static class TestData
+    {
+        private int oceanReKey;
+        private String value;
+
+        private TestData(int oceanReKey, String value)
+        {
+            this.oceanReKey = oceanReKey;
+            this.value = value;
+        }
     }
 }

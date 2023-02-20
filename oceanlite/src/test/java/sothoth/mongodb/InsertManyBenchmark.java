@@ -11,6 +11,8 @@ import com.mongodb.client.model.InsertOneModel;
 import com.mongodb.client.model.ReplaceOneModel;
 import com.mongodb.client.model.ReplaceOptions;
 import com.mongodb.client.model.WriteModel;
+import lombok.Getter;
+import lombok.Setter;
 import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
@@ -66,5 +68,19 @@ public class InsertManyBenchmark
         System.out.println("bulkWrite(ReplaceOneModel)方案耗时：" + (System.currentTimeMillis() - start));
 
         mongoClient.close();
+    }
+
+    @Getter
+    @Setter
+    private static class TestData
+    {
+        private int oceanReKey;
+        private String value;
+
+        private TestData(int oceanReKey, String value)
+        {
+            this.oceanReKey = oceanReKey;
+            this.value = value;
+        }
     }
 }
