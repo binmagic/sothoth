@@ -15,7 +15,7 @@ import sothoth.ocean.transaction.log.BasicLog;
 import java.util.HashMap;
 import java.util.Map;
 
-public final class AccountData extends Bean implements ValueMap
+public final class AccountData extends Bean implements ValueMap, sothoth.ocean.base.WithID
 {
     private long roleId;
     private int createTime;
@@ -119,6 +119,13 @@ public final class AccountData extends Bean implements ValueMap
     public void setId(String v)
     {
         id = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initId(Object v)
+    {
+        id = (String)v;
     }
 
     @Override

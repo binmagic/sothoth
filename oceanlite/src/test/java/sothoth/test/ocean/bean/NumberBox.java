@@ -15,7 +15,7 @@ import sothoth.ocean.transaction.log.BasicLog;
 import java.util.HashMap;
 import java.util.Map;
 
-public final class NumberBox extends Bean implements ValueMap
+public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.base.WithID
 {
     private java.util.Set<Integer> numbers = new java.util.HashSet<Integer>();
     private java.util.Set<Integer> numbersProxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, "numbers"), numbers);
@@ -59,6 +59,13 @@ public final class NumberBox extends Bean implements ValueMap
     public void setId(long v)
     {
         id = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initId(Object v)
+    {
+        id = (long)v;
     }
 
     @Override

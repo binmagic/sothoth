@@ -15,7 +15,7 @@ import sothoth.ocean.transaction.log.BasicLog;
 import java.util.HashMap;
 import java.util.Map;
 
-public final class CellBox extends Bean implements ValueMap
+public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.WithID
 {
     private long version;
     private java.util.Map<Integer, sothoth.test.ocean.bean.Cell> cellInfo = new java.util.HashMap<Integer, sothoth.test.ocean.bean.Cell>();
@@ -104,6 +104,13 @@ public final class CellBox extends Bean implements ValueMap
     public void setId(long v)
     {
         id = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initId(Object v)
+    {
+        id = (long)v;
     }
 
     @Override

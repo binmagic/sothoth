@@ -7,6 +7,7 @@ import oceangen.visitor.Assign;
 import oceangen.visitor.ChangeClassName;
 import oceangen.visitor.Define;
 import oceangen.visitor.Getter;
+import oceangen.visitor.IdSetter;
 import oceangen.visitor.SetterWithoutTransaction;
 import oceangen.visitor.Marshal;
 import oceangen.visitor.Setter;
@@ -52,7 +53,12 @@ public class BeanGen extends Generator
         println("import java.util.HashMap;");
         println("import java.util.Map;");
         println();
-        println("public final class " + this.bean.getName() + " extends Bean implements ValueMap");
+        print("public final class " + this.bean.getName() + " extends Bean implements ValueMap");
+        if (bean.getVariables().values().stream().anyMatch(Variable::isId))
+        {
+            print(", sothoth.ocean.base.WithID");
+        }
+        println();
         println('{');
         addIndent();
         genDefine();
@@ -156,7 +162,7 @@ public class BeanGen extends Generator
             Type type = v.getType();
             if (type.isBasicType())
             {
-                type.accept(v.isId() ? new SetterWithoutTransaction(k, this) : new Setter(k, this));
+                type.accept(v.isId() ? new IdSetter(k, this) : new Setter(k, this));
                 println();
             }
             else

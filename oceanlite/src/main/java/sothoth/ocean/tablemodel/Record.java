@@ -7,6 +7,7 @@ import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
 import sothoth.ocean.base.LogNotify;
+import sothoth.ocean.base.WithID;
 import sothoth.ocean.transaction.Transaction;
 
 import java.util.HashMap;
@@ -44,6 +45,10 @@ public final class Record<K, V> extends Bean
         if (value instanceof Bean)
         {
             ((Bean)value).setField(new Field(this, "value"));
+        }
+        if (value instanceof WithID)
+        {
+            ((WithID)value).initId(key);
         }
     }
 
