@@ -250,7 +250,8 @@ public class MongodbOceanDb implements OceanDb
             catch (Exception e)
             {
                 List<Object> idList = values.stream().map(cr -> getId(cr.filterBson)).collect(Collectors.toList());
-                LOGGER.error("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList, e);
+                List<Object> idList2 = values.stream().map(each -> ((ValueMap)each).toValueMap().get("id")).collect(Collectors.toList());
+                LOGGER.error("[Mongodb][bulkReplace][name={}][keys={}][realIds={}]", tableName, idList, idList2, e);
             }
         });
     }
