@@ -2,7 +2,7 @@ package sothoth.ocean.db.mongodb;
 
 import com.mongodb.client.model.ReplaceOptions;
 import org.bson.conversions.Bson;
-import sothoth.ocean.tablemodel.Record;
+import sothoth.ocean.base.DbState;
 
 public class ChangedRecord
 {
@@ -14,9 +14,9 @@ public class ChangedRecord
      * 新替换的文档pojo对象
      */
     public final Object value;
-    public final Record.DbState dbState;
+    public final DbState dbState;
 
-    public ChangedRecord(Bson filterBson, Object value, Record.DbState dbState)
+    public ChangedRecord(Bson filterBson, Object value, DbState dbState)
     {
         this.filterBson = filterBson;
         this.value = value;
@@ -25,6 +25,6 @@ public class ChangedRecord
 
     public ReplaceOptions replaceOptions()
     {
-        return new ReplaceOptions().upsert(dbState == Record.DbState.UNKNOWN);
+        return new ReplaceOptions().upsert(dbState == DbState.UNKNOWN);
     }
 }

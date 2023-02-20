@@ -7,6 +7,7 @@ import meta.common.io.Octets;
 import meta.common.util.concurrent.ConcurrentHashSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
@@ -123,7 +124,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
             return null;
         }
 
-        record = new Record<>(this, key, unmarshalValue(value), Record.DbState.EXIST);
+        record = new Record<>(this, key, unmarshalValue(value), DbState.EXIST);
         cached.put(key, record);
         return record;
     }

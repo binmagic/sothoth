@@ -3,6 +3,7 @@ package sothoth.ocean.tablemodel;
 import meta.common.io.Octets;
 import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Change;
+import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
 import sothoth.ocean.base.LogNotify;
@@ -23,7 +24,7 @@ public final class Record<K, V> extends Bean
     /**
      * 是不是新记录取决于主键key是否已经存在于数据库，与State无关
      */
-    private final DbState dbState;
+    private DbState dbState;
 
     private Map<String, Change> changes;
 
@@ -47,9 +48,7 @@ public final class Record<K, V> extends Bean
     }
 
     /**
-     * 把当前记录复制一份。
-     * 复制的方法是先查找原始的二进制数据，再根据二进制数据反序列化一个Value的实例，最后创建一份新的Record。
-     * 新的Record与当前Record公用Table和Key，但是Value是不同的对象。
+     * 把当前记录复制一份。 复制的方法是先查找原始的二进制数据，再根据二进制数据反序列化一个Value的实例，最后创建一份新的Record。 新的Record与当前Record公用Table和Key，但是Value是不同的对象。
      */
     public Record<K, V> duplicate()
     {
@@ -76,6 +75,11 @@ public final class Record<K, V> extends Bean
     public DbState getDbState()
     {
         return dbState;
+    }
+
+    public void setDbState(DbState dbState)
+    {
+        this.dbState = dbState;
     }
 
     public State getState()
@@ -239,11 +243,6 @@ public final class Record<K, V> extends Bean
     public enum State
     {
         NO_CHANGE, ADD, REPLACE, REMOVE, CHANGE;
-    }
-
-    public enum DbState
-    {
-        EXIST, NOT_EXIST, UNKNOWN
     }
 
     /**

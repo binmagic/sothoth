@@ -6,6 +6,7 @@ import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import meta.common.util.concurrent.ConcurrentHashSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
@@ -126,7 +127,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         {
             if (recordDbState != null)
             {
-                recordDbState.setDbState(Record.DbState.NOT_EXIST);
+                recordDbState.setDbState(DbState.NOT_EXIST);
             }
             return null;
         }
@@ -137,12 +138,12 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
             nullCached.put(key, NULL);
             if (recordDbState != null)
             {
-                recordDbState.setDbState(Record.DbState.NOT_EXIST);
+                recordDbState.setDbState(DbState.NOT_EXIST);
             }
             return null;
         }
         value = regulateValue(value);
-        record = new Record<>(this, key, value, Record.DbState.EXIST);
+        record = new Record<>(this, key, value, DbState.EXIST);
         cached.put(key, record);
         return record;
     }
@@ -252,7 +253,14 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         }
         final String keyName = getKeyName();
         flushingRemoved.forEach(key -> oceanDb.remove(name, keyName, key));
-        flushingChanged.forEach((key, record) -> oceanDb.put(name, keyName, key, record.getValue(), record.getDbState()));
+        flushingChanged.forEach((key, record) -> {
+            oceanDb.put(name, keyName, key, record.getValue(), record.getDbState());
+            // 曾经不存在的记录在交付给持久化层以后状态会发生变化，已经不能确保它一定不存在了
+            if (record.getDbState() == DbState.NOT_EXIST)
+            {
+                record.setDbState(DbState.UNKNOWN);
+            }
+        });
 
         if (oceanDb.getRecordStatus())
         {

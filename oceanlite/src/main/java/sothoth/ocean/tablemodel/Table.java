@@ -3,6 +3,7 @@ package sothoth.ocean.tablemodel;
 import meta.common.io.Octets;
 import sothoth.ocean.Ocean;
 import sothoth.ocean.base.Change;
+import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.transaction.ITable;
 import sothoth.ocean.transaction.RecordKey;
@@ -224,7 +225,7 @@ public abstract class Table<K, V> implements ITable
         record = lockAndFindInCache(key);
         if (record == null)
         {
-            cache.put(new Record<>(this, key, value, Record.DbState.UNKNOWN, Record.State.ADD), true);
+            cache.put(new Record<>(this, key, value, DbState.UNKNOWN, Record.State.ADD), true);
         }
         else
         {
@@ -357,7 +358,7 @@ public abstract class Table<K, V> implements ITable
         K key = (K)nextKey();
         transaction.addLock(new RecordKey(lockOrder, key));
         TableLocalCache<K, V> cache = localCache.get();
-        cache.put(new Record<>(this, key, value, Record.DbState.NOT_EXIST, Record.State.ADD), true);
+        cache.put(new Record<>(this, key, value, DbState.NOT_EXIST, Record.State.ADD), true);
         return key;
     }
 
@@ -447,7 +448,7 @@ public abstract class Table<K, V> implements ITable
         record = lockAndFindInCache(key);
         if (record == null)
         {
-            record = new Record<>(this, key, null, Record.DbState.UNKNOWN);
+            record = new Record<>(this, key, null, DbState.UNKNOWN);
         }
 
         Utils.assertTrue(record.getState() == Record.State.NO_CHANGE);

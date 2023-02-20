@@ -19,11 +19,11 @@ import org.bson.conversions.Bson;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sothoth.ocean.base.Conf;
+import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.MongodbConfig;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
-import sothoth.ocean.tablemodel.Record;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -142,10 +142,10 @@ public class MongodbOceanDb implements OceanDb
         return null;
     }
 
-    public void put(String tableName, String keyName, Object key, Object value, Record.DbState dbState)
+    public void put(String tableName, String keyName, Object key, Object value, DbState dbState)
     {
         Object translatedValue = ValueTranslator.translateValue(key, value);
-        if (dbState == Record.DbState.NOT_EXIST)
+        if (dbState == DbState.NOT_EXIST)
         {
             notExists.computeIfAbsent(tableName, k -> new LinkedList<>()).add(translatedValue);
         }
