@@ -112,7 +112,7 @@ public class MongodbTableTest extends AbstractOceanTest
         Ocean.getInstance().flush();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
-        TestBean bean2 = new TestBean();
+        TestBean bean2 = TestMongodbTable.getNoLock(tableKey);
         bean2.setUserId(200);
         replaceBean(tableKey, bean2);
         Ocean.getInstance().flush();
@@ -120,6 +120,8 @@ public class MongodbTableTest extends AbstractOceanTest
 
         TestBean result = TestMongodbTable.getNoLock(tableKey);
 
+        Assert.assertNotSame(bean1, bean2);
+        Assert.assertNotSame(bean2, result);
         Assert.assertEquals(bean1.getId(), result.getId());
         Assert.assertEquals(bean2.getId(), result.getId());
         Assert.assertNotEquals(bean1.getUserId(), result.getUserId());

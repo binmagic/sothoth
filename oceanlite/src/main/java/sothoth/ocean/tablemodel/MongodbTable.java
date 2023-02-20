@@ -156,6 +156,11 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         return value;
     }
 
+    protected V copy(V value)
+    {
+        return value;
+    }
+
     @Override
     protected Record<K, V> findRecordInCache(K key)
     {
@@ -254,7 +259,8 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         final String keyName = getKeyName();
         flushingRemoved.forEach(key -> oceanDb.remove(name, keyName, key));
         flushingChanged.forEach((key, record) -> {
-            oceanDb.put(name, keyName, key, record.getValue(), record.getDbState());
+            // 这里需要复制一份，否则如果存储的时候，某个事务也在修改，会产生并发错误
+            oceanDb.put(name, keyName, key, copy(record.getValue()), record.getDbState());
             // 曾经不存在的记录在交付给持久化层以后状态会发生变化，已经不能确保它一定不存在了
             if (record.getDbState() == DbState.NOT_EXIST)
             {
