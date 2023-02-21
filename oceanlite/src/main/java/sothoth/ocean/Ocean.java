@@ -8,6 +8,7 @@ import sothoth.ocean.base.Conf;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.tablemodel.Flushable;
+import sothoth.ocean.tablemodel.FlushableTable;
 import sothoth.ocean.tablemodel.TableManager;
 import sothoth.ocean.transaction.RecordLocks;
 
@@ -246,12 +247,12 @@ public final class Ocean
     private void flush(boolean stop)
     {
         LOGGER.info("ocean snapshot begin");
-        Lock lock = getFlushWriteLock();
-        List<Flushable> changedTables;
+        Lock writeLock = getFlushWriteLock();
+        List<FlushableTable<?, ?>> changedTables;
         try
         {
             // Stop the world
-            while (!lock.tryLock(1000L, TimeUnit.MILLISECONDS))
+            while (!writeLock.tryLock(1000L, TimeUnit.MILLISECONDS))
             {
                 // 没有获得写锁，打行日志，等1秒，然后再次尝试获取锁
                 onWriteLockFetchFailure();
@@ -261,13 +262,13 @@ public final class Ocean
         }
         catch (InterruptedException e)
         {
-            LOGGER.error("ocean flush try lock Interrupted!");
+            LOGGER.error("ocean flush try writeLock Interrupted!");
             return;
         }
         finally
         {
             // 释放写锁，世界恢复运转
-            lock.unlock();
+            writeLock.unlock();
         }
 
         if (changedTables.isEmpty())
@@ -277,29 +278,26 @@ public final class Ocean
         else
         {
             LOGGER.info("ocean flush begin, changed table num:{}", changedTables.size());
-            long startTime = System.currentTimeMillis();
-            flushChangedTables(changedTables);
+            final long startTime = System.currentTimeMillis();
+            changedTables.forEach(Ocean::flushTable);
             for (OceanDb oceanDb : oceanDbs)
             {
                 oceanDb.flush(stop);
             }
+            changedTables.forEach(Flushable::clearFlush);
             LOGGER.info("ocean flush end, use time {}ms", System.currentTimeMillis() - startTime);
         }
     }
 
-    private void flushChangedTables(List<Flushable> changedTables)
+    private static void flushTable(FlushableTable<?, ?> table)
     {
-        for (Flushable fileTable : changedTables)
+        try
         {
-            try
-            {
-                fileTable.flush();
-            }
-            catch (Exception e)
-            {
-                LOGGER.error("table {} flush error", fileTable.getId(), e);
-            }
-            fileTable.clearFlush();
+            table.flush();
+        }
+        catch (Exception e)
+        {
+            LOGGER.error("table {} flush error", table.getId(), e);
         }
     }
 

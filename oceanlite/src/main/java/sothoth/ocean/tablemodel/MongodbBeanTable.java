@@ -25,9 +25,4 @@ public abstract class MongodbBeanTable<K, V extends Bean> extends MongodbTable<K
         // 比如BeanA里面有一个map，map的值是BeanB，调用copy是为了给BeanB的field字段赋值。
         return (V)value.copy();
     }
-
-    protected V copy(V value)
-    {
-        return (V)value.copy();
-    }
 }

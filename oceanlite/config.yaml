@@ -1,8 +1,7 @@
 id: 1001
 threadNum: 10
-flushPeriod: 60
+flushPeriod: 6
 oceanDbs:
-  - FILE
   - MONGODB
 tablesClassName: sothoth.test.ocean.table.Tables
 pageFile:

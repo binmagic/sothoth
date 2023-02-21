@@ -72,7 +72,7 @@ public class MongodbOceanDb implements OceanDb
     }
 
     @Override
-    public void shutdown() throws Exception
+    public void shutdown()
     {
         mongoClient.close();
     }
@@ -166,16 +166,12 @@ public class MongodbOceanDb implements OceanDb
     {
         try
         {
-            final Map<String, Collection<Bson>> tmpRemoved = removed;
-            removed = new HashMap<>();
-            final Map<String, List<Object>> tmpNotExists = notExists;
-            notExists = new HashMap<>();
-            final Map<String, List<ChangedRecord>> tmpCache = changed;
-            changed = new HashMap<>();
-
-            flushRemoved(tmpRemoved);
-            flushNotExist(tmpNotExists);
-            flushChanged(tmpCache);
+            flushRemoved(removed);
+            removed.clear();
+            flushNotExist(notExists);
+            notExists.clear();
+            flushChanged(changed);
+            changed.clear();
         }
         catch (Exception e)
         {
