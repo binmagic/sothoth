@@ -76,7 +76,7 @@ public final class LongStrTable
     {
         private InnerLongStrTable()
         {
-            super(1035, "longstrtable", "rolelock");
+            super(1036, "longstrtable", "rolelock");
         }
 
         @Override

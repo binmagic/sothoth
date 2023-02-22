@@ -80,7 +80,7 @@ public final class NumberMongodbTable
     {
         private InnerNumberMongodbTable()
         {
-            super(1039, "numbermongodbtable", "rolelock");
+            super(1040, "numbermongodbtable", "rolelock");
         }
 
         @Override

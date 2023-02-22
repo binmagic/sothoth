@@ -11,6 +11,7 @@ public final class Tables
         IntLongTable.newInstance();
         TestMemoryTable.newInstance();
         AccountFileTable.newInstance();
+        Int2StringMongodbTable.newInstance();
         ComplexMongodbTable.newInstance();
         AccountMongodbTable.newInstance();
         TestFileTable.newInstance();

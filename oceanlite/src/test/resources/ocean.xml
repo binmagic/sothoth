@@ -5,10 +5,16 @@
         <variable name="userId" type="int"/>
         <variable name="sessionKey" type="string"/>
     </bean>
+    <bean name="Int2StringTestBean">
+        <variable name="version" type="int"/>
+        <variable name="userId" type="string"/>
+        <variable name="sessionKey" type="string"/>
+    </bean>
     
     <table name="TestMemoryTable" id="1" key="long" value="TestBean" persist="memory" lock="rolelock" increment="true"/>
     <table name="TestFileTable" id="2" key="long" value="TestBean" persist="file" lock="rolelock" increment="true"/>
     <table name="TestMongodbTable" id="3" key="long" value="TestBean" persist="mongodb" lock="rolelock" increment="true"/>
+    <table name="Int2StringMongodbTable" key="long" value="Int2StringTestBean" persist="mongodb" lock="rolelock" increment="true"/>
     
     <bean name="AccountData">
         <variable name="roleId" type="long"/>

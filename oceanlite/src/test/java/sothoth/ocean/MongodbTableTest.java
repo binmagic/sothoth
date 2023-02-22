@@ -3,9 +3,11 @@ package sothoth.ocean;
 import org.junit.Assert;
 import org.junit.Test;
 import sothoth.test.ocean.bean.ComplexTestBean;
+import sothoth.test.ocean.bean.Int2StringTestBean;
 import sothoth.test.ocean.bean.ItemBean;
 import sothoth.test.ocean.bean.TestBean;
 import sothoth.test.ocean.table.ComplexMongodbTable;
+import sothoth.test.ocean.table.Int2StringMongodbTable;
 import sothoth.test.ocean.table.TestMongodbTable;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -142,6 +144,31 @@ public class MongodbTableTest extends AbstractOceanTest
         TestBean result = TestMongodbTable.getNoLock(tableKey);
 
         Assert.assertNull(result);
+    }
+
+    /**
+     * 验证数据库里整数类型的变量可以作为字符串被读取出来。
+     * <br>
+     * 1，确保TestMongodbTable和Int2StringMongodbTable里的name属性相同，也就是操作同一个数据库集合
+     * <br>
+     * 2，TestBean里int类型的userId，在Int2StringTestBean里改为String，保持名称不变
+     * <br>
+     * 3，通过TestMongodbTable存入TestBean，再通过Int2StringMongodbTable读取Int2StringTestBean
+     * <br>
+     * 4，验证Int2StringTestBean里的userId字段内容
+     */
+    @Test
+    public void testInt2String()
+    {
+        int userId = 10001;
+        long tableKey = ThreadLocalRandom.current().nextLong();
+        TestBean bean = new TestBean();
+        bean.setUserId(userId);
+        addBean(tableKey, bean);
+        Ocean.getInstance().flush();
+
+        Int2StringTestBean queryResult = Int2StringMongodbTable.getNoLock(tableKey);
+        Assert.assertEquals(Integer.toString(userId), queryResult.getUserId());
     }
 
     private static void addBean(long beanKey, TestBean bean)
