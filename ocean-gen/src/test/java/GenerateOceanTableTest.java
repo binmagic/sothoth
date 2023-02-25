@@ -1,5 +1,8 @@
 import oceangen.Main;
+import org.junit.Assert;
 import org.junit.Test;
+
+import java.io.File;
 
 /**
  * 通过解析ocean.xml生成Ocean表的范例
@@ -22,5 +25,7 @@ public class GenerateOceanTableTest
 
         String[] args = new String[] {oceanXmlPath, javaCodePath, dbMetaXmlPath, liteMark, skipSyncMark};
         Main.main(args);
+
+        Assert.assertTrue(new File("generate\\ocean.meta.xml").exists());
     }
 }
