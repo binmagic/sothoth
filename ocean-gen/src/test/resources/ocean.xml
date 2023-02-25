@@ -1,0 +1,29 @@
+<ocean>
+    <package parent="sothoth.test"/>
+    <bean name="TestBean">
+        <variable name="version" type="int"/>
+        <variable name="userId" type="int"/>
+        <variable name="sessionKey" type="string"/>
+    </bean>
+    <table name="TestMemoryTable" key="long" value="TestBean" persist="memory" lock="role" increment="true"/>
+    <table name="TestFileTable" key="long" value="TestBean" persist="file" lock="role" increment="true"/>
+    <table name="TestMongodbTable" key="long" value="TestBean" persist="mongodb" lock="role" increment="true"/>
+    
+    <bean name="AccountData">
+        <variable name="roleId" type="long"/>
+        <variable name="createTime" type="int"/>
+        <variable name="friendList" type="list" value="string"/>
+    </bean>
+    <table cache="10000" key="string" lock="account" name="AccountMongodbTable" persist="mongodb" value="AccountData"/>
+    
+    <bean name="Cell">
+        <variable name="cellId" type="int"/>
+        <variable name="schematicId" type="int" description="图纸ID"/>
+        <variable name="needTime" type="float" description="一个成品需要的时间"/>
+    </bean>
+    <bean name="CellBox">
+        <variable name="version" type="long"/>
+        <variable name="cellInfo" type="map" key="int" value="Cell"/>
+    </bean>
+    <table cache="10000" key="long" lock="role" name="CellMongodbTable" persist="mongodb" value="CellBox"/>
+</ocean>
