@@ -3,6 +3,7 @@ package sothoth.ocean.tablemodel;
 import meta.common.io.Octets;
 import sothoth.ocean.Ocean;
 import sothoth.ocean.base.Change;
+import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.transaction.ITable;
 import sothoth.ocean.transaction.RecordKey;
@@ -19,7 +20,7 @@ public abstract class Table<K, V> implements ITable
     protected final String name;
     protected final String lockName;
     /**
-     * 只要lockName不一样，lockOrder一定不一样，它就是lockName的另一种表达。
+     * 该表使用哪个锁。只要lockName不一样，lockOrder一定不一样，它就是lockName的另一种表达。
      * <br>
      * 此外，lockOrder会变成RecordKey的id。这样，RecordKey实际表达的是lockName+表记录的主键
      * FIXME 试想，如果把RecordKey里的id换成lockName，那么这个lockOrder是不是不需要了？
@@ -101,7 +102,7 @@ public abstract class Table<K, V> implements ITable
             return record.getValue();
         }
 
-        record = lockAndFind(key);
+        record = lockAndFind(key, null);
         if (record == null)
         {
             return null;
@@ -158,11 +159,12 @@ public abstract class Table<K, V> implements ITable
             return;
         }
 
-        record = lockAndFind(key);
+        RecordDbState recordDbState = new RecordDbState();
+        record = lockAndFind(key, recordDbState);
         if (record == null)
         {
             // 如果数据库里不存在的话，set就转化为add
-            cache.put(new Record<>(this, key, value, Record.State.ADD), true);
+            cache.put(new Record<>(this, key, value, recordDbState.getDbState(), Record.State.ADD), true);
         }
         else
         {
@@ -176,7 +178,7 @@ public abstract class Table<K, V> implements ITable
     }
 
     /**
-     * put接近于add，是强制add，无论什么情况都不会失败，比如前面删除了，调用put可以重新加回来
+     * put接近于add，是强制add，无论什么情况都不会失败，比如前面删除了，调用put可以重新加回来 另一方面，它只查询缓存，不查询数据库，它不管数据库里是否已经有相同key的记录。这就给后续存入数据库时使用插入还是更新带来了问题。
      */
     public final void put(K key, V value)
     {
@@ -223,7 +225,7 @@ public abstract class Table<K, V> implements ITable
         record = lockAndFindInCache(key);
         if (record == null)
         {
-            cache.put(new Record<>(this, key, value, Record.State.ADD), true);
+            cache.put(new Record<>(this, key, value, DbState.UNKNOWN, Record.State.ADD), true);
         }
         else
         {
@@ -265,12 +267,13 @@ public abstract class Table<K, V> implements ITable
             return true;
         }
 
-        record = lockAndFind(key);
+        RecordDbState recordDbState = new RecordDbState();
+        record = lockAndFind(key, recordDbState);
         boolean isNotExists = record == null;
         if (isNotExists)
         {
             // 线程缓存和数据库里都没有，是最理想的状态，添加成功
-            cache.put(new Record<>(this, key, value, Record.State.ADD), true);
+            cache.put(new Record<>(this, key, value, recordDbState.getDbState(), Record.State.ADD), true);
         }
         else
         {
@@ -327,7 +330,7 @@ public abstract class Table<K, V> implements ITable
             return true;
         }
 
-        record = lockAndFind(key);
+        record = lockAndFind(key, null);
         if (record == null)
         {
             return false;
@@ -352,11 +355,10 @@ public abstract class Table<K, V> implements ITable
         Transaction transaction = Transaction.current();
         transaction.visitTable(this);
 
-        K key = nextKey();
-
+        K key = (K)nextKey();
         transaction.addLock(new RecordKey(lockOrder, key));
         TableLocalCache<K, V> cache = localCache.get();
-        cache.put(new Record<>(this, key, value, Record.State.ADD), true);
+        cache.put(new Record<>(this, key, value, DbState.NOT_EXIST, Record.State.ADD), true);
         return key;
     }
 
@@ -395,7 +397,7 @@ public abstract class Table<K, V> implements ITable
             return;
         }
 
-        record = lockAndFind(key);
+        record = lockAndFind(key, null);
         if (record == null)
         {
             return;
@@ -446,7 +448,7 @@ public abstract class Table<K, V> implements ITable
         record = lockAndFindInCache(key);
         if (record == null)
         {
-            record = new Record<>(this, key, null);
+            record = new Record<>(this, key, null, DbState.UNKNOWN);
         }
 
         Utils.assertTrue(record.getState() == Record.State.NO_CHANGE);
@@ -481,7 +483,7 @@ public abstract class Table<K, V> implements ITable
             return record.getValue();
         }
 
-        record = findRecord(key, false);
+        record = findRecord(key, false, null);
         return record == null ? null : record.getValue();
     }
 
@@ -514,9 +516,9 @@ public abstract class Table<K, V> implements ITable
         return false;
     }
 
-    public abstract K nextKey();
+    public abstract Long nextKey();
 
-    protected abstract Record<K, V> findRecord(K key, boolean withLock);
+    protected abstract Record<K, V> findRecord(K key, boolean withLock, RecordDbState recordDbState);
 
     protected abstract Record<K, V> findRecordInCache(K key);
 
@@ -581,25 +583,25 @@ public abstract class Table<K, V> implements ITable
         }
     }
 
-    private Record<K, V> lockAndFind(K key)
+    private Record<K, V> lockAndFind(K key, RecordDbState recordDbState)
     {
         Transaction transaction = Transaction.current();
         transaction.visitTable(this);
-        Record<K, V> record;
         transaction.addLock(new RecordKey(lockOrder, key));
-        record = findRecord(key, true);
-
-        return record;
+        return findRecord(key, true, recordDbState);
     }
 
     private Record<K, V> lockAndFindInCache(K key)
     {
         Transaction transaction = Transaction.current();
         transaction.visitTable(this);
-        Record<K, V> record;
         transaction.addLock(new RecordKey(lockOrder, key));
-        record = findRecordInCache(key);
+        return findRecordInCache(key);
+    }
 
-        return record;
+    public void invalidateCache(K key)
+    {
+        TableLocalCache<K, V> cache = localCache.get();
+        cache.remove(key);
     }
 }

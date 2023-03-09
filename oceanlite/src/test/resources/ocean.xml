@@ -1,0 +1,56 @@
+<ocean>
+    <package parent="sothoth.test"/>
+    <bean name="TestBean">
+        <variable name="version" type="int"/>
+        <variable name="userId" type="int"/>
+        <variable name="sessionKey" type="string"/>
+    </bean>
+    <bean name="Int2StringTestBean">
+        <variable name="version" type="int"/>
+        <variable name="userId" type="string"/>
+        <variable name="sessionKey" type="string"/>
+    </bean>
+    
+    <table name="TestMemoryTable" id="1" key="long" value="TestBean" persist="memory" lock="rolelock" increment="true"/>
+    <table name="TestFileTable" id="2" key="long" value="TestBean" persist="file" lock="rolelock" increment="true"/>
+    <table name="TestMongodbTable" id="3" key="long" value="TestBean" persist="mongodb" lock="rolelock" increment="true"/>
+    <table name="Int2StringMongodbTable" key="long" value="Int2StringTestBean" persist="mongodb" lock="rolelock" increment="true"/>
+    
+    <bean name="AccountData">
+        <variable name="roleId" type="long"/>
+        <variable name="createTime" type="int"/>
+        <variable name="friendList" type="list" value="string"/>
+    </bean>
+    
+    <table cache="10000" key="string" lock="accountlock" name="AccountFileTable" persist="file" value="AccountData"/>
+    <table cache="10000" key="string" lock="accountlock" name="AccountMongodbTable" persist="mongodb" value="AccountData"/>
+    
+    <bean name="Cell">
+        <variable name="cellId" type="int"/>
+        <variable name="schematicId" type="int" description="图纸ID"/>
+        <variable name="needTime" type="float" description="一个成品需要的时间"/>
+    </bean>
+    <bean name="CellBox">
+        <variable name="version" type="long"/>
+        <variable name="cellInfo" type="map" key="int" value="Cell"/>
+        <variable name="numberList" type="list" value="long"/>
+    </bean>
+    <table cache="10000" key="long" lock="rolelock" name="CellMongodbTable" persist="mongodb" value="CellBox"/>
+    
+    <table cache="10000" key="int" lock="rolelock" name="IntIntTable" persist="mongodb" value="int"/>
+    <table cache="10000" key="int" lock="rolelock" name="IntLongTable" persist="mongodb" value="long"/>
+    <table cache="10000" key="int" lock="rolelock" name="IntStrTable" persist="mongodb" value="string"/>
+    <table cache="10000" key="long" lock="rolelock" name="LongIntTable" persist="mongodb" value="int"/>
+    <table cache="10000" key="long" lock="rolelock" name="LongLongTable" persist="mongodb" value="long"/>
+    <table cache="10000" key="long" lock="rolelock" name="LongStrTable" persist="mongodb" value="string"/>
+    <table cache="10000" key="string" lock="rolelock" name="StrIntTable" persist="mongodb" value="int"/>
+    <table cache="10000" key="string" lock="rolelock" name="StrLongTable" persist="mongodb" value="long"/>
+    <table cache="10000" key="string" lock="rolelock" name="StrStrTable" persist="mongodb" value="string"/>
+    
+    <bean name="NumberBox">
+        <variable name="numbers" type="set" value="int"/>
+    </bean>
+    <table cache="10000" key="long" lock="rolelock" name="NumberMongodbTable" persist="mongodb" value="NumberBox"/>
+    
+    <import file="oceanlite\src\test\resources\bag.xml"/>
+</ocean>

@@ -102,7 +102,7 @@ public final class MapChange<K, V> extends Change
         Field field = logNotify.pop();
         if (logNotify.isLast())
         {
-            this.merge((Change)logNotify.getChange());
+            this.merge(logNotify.getChange());
         }
         else
         {

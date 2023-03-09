@@ -15,12 +15,12 @@ import sothoth.ocean.transaction.log.BasicLog;
 import java.util.HashMap;
 import java.util.Map;
 
-public final class TestBean extends Bean implements ValueMap
+public final class TestBean extends Bean implements ValueMap, sothoth.ocean.base.WithID
 {
     private int version;
     private int userId;
     private String sessionKey = "";
-    private String _id = "";
+    private long id;
 
     public TestBean()
     {
@@ -52,9 +52,9 @@ public final class TestBean extends Bean implements ValueMap
         return sessionKey;
     }
 
-    public String get_id()
+    public long getId()
     {
-        return _id;
+        return id;
     }
 
     public void setVersion(int v)
@@ -131,9 +131,16 @@ public final class TestBean extends Bean implements ValueMap
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void set_id(String v)
+    public void setId(long v)
     {
-        _id = v;
+        id = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initId(Object v)
+    {
+        id = (long)v;
     }
 
     @Override
@@ -148,7 +155,7 @@ public final class TestBean extends Bean implements ValueMap
         version = data.version;
         userId = data.userId;
         sessionKey = data.sessionKey;
-        _id = data._id;
+        id = data.id;
         return this;
     }
 
@@ -177,7 +184,7 @@ public final class TestBean extends Bean implements ValueMap
         map.put("version", version);
         map.put("userId", userId);
         map.put("sessionKey", sessionKey);
-        map.put("_id", _id);
+        map.put("id", id);
         return map;
     }
 

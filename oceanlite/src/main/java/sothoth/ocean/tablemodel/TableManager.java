@@ -45,9 +45,9 @@ public final class TableManager
         }
     }
 
-    public List<Flushable> getChangedTables()
+    public List<FlushableTable<?, ?>> getChangedTables()
     {
-        return tables.values().stream().filter(t -> t instanceof FlushableTable).map(t -> (FlushableTable<?, ?>)t).filter(FlushableTable::snapshot)
+        return tables.values().stream().filter(t -> t instanceof FlushableTable).map(t -> (FlushableTable<?, ?>)t).filter(Flushable::snapshot)
                    .collect(Collectors.toList());
     }
 

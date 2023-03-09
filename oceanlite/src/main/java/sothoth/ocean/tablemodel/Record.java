@@ -3,52 +3,63 @@ package sothoth.ocean.tablemodel;
 import meta.common.io.Octets;
 import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Change;
+import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
 import sothoth.ocean.base.LogNotify;
+import sothoth.ocean.base.WithID;
 import sothoth.ocean.transaction.Transaction;
 
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 记录是一个实例化了的Bean？记录是Table的组成元素
+ * 记录表示保存在Table里的数据，以及数据的状态信息和数据发生的修改
  */
 public final class Record<K, V> extends Bean
 {
     final Table<K, V> table;
     final K key;
     private V value;
-    private State state = State.NO_CHANGE;
+    private State state;
+    /**
+     * 是不是新记录取决于主键key是否已经存在于数据库，与State无关
+     */
+    private DbState dbState;
 
     private Map<String, Change> changes;
 
-    public Record(Table<K, V> table, K key, V value)
+    public Record(Table<K, V> table, K key, V value, DbState dbState)
     {
-        this(table, key, value, State.NO_CHANGE);
+        this(table, key, value, dbState, State.NO_CHANGE);
     }
 
-    public Record(Table<K, V> table, K key, V value, State state)
+    public Record(Table<K, V> table, K key, V value, DbState dbState, State state)
     {
         this.table = table;
         this.key = key;
         this.value = value;
+        this.dbState = dbState;
         this.state = state;
 
         if (value instanceof Bean)
         {
             ((Bean)value).setField(new Field(this, "value"));
         }
+        if (value instanceof WithID)
+        {
+            ((WithID)value).initId(key);
+        }
     }
 
     /**
-     * 把当前记录复制一份。 复制的方法是先查找原始的二进制数据，再根据二进制数据反序列化一个Value的实例，最后创建一份新的Record 新的Record与当前Record公用Table和Key，但是Value是不同的对象
+     * 把当前记录复制一份。 复制的方法是先查找原始的二进制数据，再根据二进制数据反序列化一个Value的实例，最后创建一份新的Record。 新的Record与当前Record公用Table和Key，但是Value是不同的对象。
      */
     public Record<K, V> duplicate()
     {
         Octets oc = table.marshalValue(value);
         V copy = table.unmarshalValue(oc);
-        return new Record<>(table, key, copy);
+        return new Record<>(table, key, copy, dbState);
     }
 
     public Table<K, V> getTable()
@@ -64,6 +75,16 @@ public final class Record<K, V> extends Bean
     public V getValue()
     {
         return value;
+    }
+
+    public DbState getDbState()
+    {
+        return dbState;
+    }
+
+    public void setDbState(DbState dbState)
+    {
+        this.dbState = dbState;
     }
 
     public State getState()
@@ -176,14 +197,12 @@ public final class Record<K, V> extends Bean
             setStateNoLog(State.CHANGE);
         }
 
-        if (!table.haveListener())
+        if (table.haveListener())
         {
-            return;
+            notify.pop();
+            String fieldName = notify.last().getFieldName();
+            getChange(fieldName).collect(notify);
         }
-
-        notify.pop();
-        String fieldName = notify.last().getFieldName();
-        getChange(fieldName).collect(notify);
     }
 
     @Override
@@ -228,11 +247,7 @@ public final class Record<K, V> extends Bean
 
     public enum State
     {
-        NO_CHANGE,
-        ADD,
-        REPLACE,
-        REMOVE,
-        CHANGE;
+        NO_CHANGE, ADD, REPLACE, REMOVE, CHANGE;
     }
 
     /**
@@ -250,7 +265,6 @@ public final class Record<K, V> extends Bean
         @Override
         public void commit()
         {
-
         }
 
         @Override
@@ -281,7 +295,6 @@ public final class Record<K, V> extends Bean
         @Override
         public void commit()
         {
-
         }
 
         @Override

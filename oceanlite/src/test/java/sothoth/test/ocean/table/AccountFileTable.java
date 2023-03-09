@@ -25,22 +25,25 @@ public final class AccountFileTable
 
     public static void set(String key, sothoth.test.ocean.bean.AccountData value)
     {
+        value.setId(key);
         INS.set(key, value);
     }
 
     public static void put(String key, sothoth.test.ocean.bean.AccountData value)
     {
+        value.setId(key);
         INS.put(key, value);
     }
 
     public static boolean add(String key, sothoth.test.ocean.bean.AccountData value)
     {
-        value.set_id(String.valueOf(key));
+        value.setId(key);
         return INS.add(key, value);
     }
 
     public static boolean replace(String key, sothoth.test.ocean.bean.AccountData value)
     {
+        value.setId(key);
         return INS.replace(key, value);
     }
 
@@ -77,7 +80,7 @@ public final class AccountFileTable
     {
         private InnerAccountFileTable()
         {
-            super(1026, "accountfiletable", "accountlock");
+            super(1028, "accountfiletable", "accountlock");
         }
 
         @Override

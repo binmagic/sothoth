@@ -1,0 +1,18 @@
+# Change Log
+
+## 0.0.2
+
+### Added
+
+- 在记录（Record）里增加了DbState，表示这条记录数据库里有没有，取值是有、没有和不知道。在有些情况下，查询数据的时候不访问数据库，只看缓存，这种情况就是”不知道“。
+- 增加了对数值表的MongoDB存储支持。所谓”数值表“就是Table的内容不是Bean，而是基本数据类型，如int，long和string。目前支持key_type=(int,long,string)，value_type=(int,long,string)的任意组合，共九种情况
+- 字符串从Mongodb里读取出来之后，执行intern操作，节约内存
+
+### Changed
+
+- 存储Mongodb时，根据记录的DbState区分操作，数据库没有的使用Insert，数据库已有的使用Update，不知道数据库里有没有的使用Update(unsert=true)
+- 存储Mongodb时，使用BulkWrite机制批量删除和更新，使用InertMany操作批量添加新记录
+- Bean里隐藏的_id属性改为id。使用ocean-gen生成Bean的id属性时，数据类型根据ocean.xml的定义对应生成。在此之前的_id属性一律使用String
+
+### Fixed
+- 如果在初次定义ocean bean时，某个字段定义为int或long类型，并且已有数据存入了Mongodb。后来修改了ocean bean的定义，把这个字段修改成string类型，在读取旧的数据时会报错。在此版本里修正了这个问题，字符串类型的字段可以兼容整数，比如数据库里存储的是100，而相关字段的数据类型是String，读取后会把"100"赋值给字段。

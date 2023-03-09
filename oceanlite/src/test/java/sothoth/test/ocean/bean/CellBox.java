@@ -15,14 +15,14 @@ import sothoth.ocean.transaction.log.BasicLog;
 import java.util.HashMap;
 import java.util.Map;
 
-public final class CellBox extends Bean implements ValueMap
+public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.WithID
 {
     private long version;
     private java.util.Map<Integer, sothoth.test.ocean.bean.Cell> cellInfo = new java.util.HashMap<Integer, sothoth.test.ocean.bean.Cell>();
     private java.util.Map<Integer, sothoth.test.ocean.bean.Cell> cellInfoProxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "cellInfo"), cellInfo);
     private java.util.List<Long> numberList = new java.util.ArrayList<Long>();
     private java.util.List<Long> numberListProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "numberList"), numberList);
-    private String _id = "";
+    private long id;
 
     public CellBox()
     {
@@ -54,9 +54,9 @@ public final class CellBox extends Bean implements ValueMap
         return numberListProxy;
     }
 
-    public String get_id()
+    public long getId()
     {
-        return _id;
+        return id;
     }
 
     public void setVersion(long v)
@@ -101,9 +101,16 @@ public final class CellBox extends Bean implements ValueMap
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void set_id(String v)
+    public void setId(long v)
     {
-        _id = v;
+        id = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initId(Object v)
+    {
+        id = (long)v;
     }
 
     @Override
@@ -124,7 +131,7 @@ public final class CellBox extends Bean implements ValueMap
         {
             numberList.add(v);
         }
-        _id = data._id;
+        id = data.id;
         return this;
     }
 
@@ -174,7 +181,7 @@ public final class CellBox extends Bean implements ValueMap
         map.put("version", version);
         map.put("cellInfo", cellInfo);
         map.put("numberList", numberList);
-        map.put("_id", _id);
+        map.put("id", id);
         return map;
     }
 

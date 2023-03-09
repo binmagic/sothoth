@@ -7,6 +7,9 @@ package sothoth.ocean.transaction;
  */
 public final class RecordKey implements Comparable<RecordKey>
 {
+    /**
+     * 它不是锁的唯一编号，它更接近于锁的类型，它是从锁的名称转化而来的
+     */
     private final int id;
     /**
      * 这是Record里的key?

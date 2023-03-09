@@ -25,6 +25,9 @@ public class Transaction
     private long procedureId;
     private List<SavePoint> savePoints = new ArrayList<>();
     private Set<ITable> visitedTables = new HashSet<>();
+    /**
+     * 事务用到的锁的主键。这里保存的不是锁本身，而是锁的主键，用它可以查找到锁。
+     */
     private Set<RecordKey> locks = new HashSet<>();
     private boolean readOnly = false;
     /**
@@ -47,6 +50,11 @@ public class Transaction
         visitedTables.add(table);
     }
 
+    private int lastSavePointIndex()
+    {
+        return savePoints.size() - 1;
+    }
+
     /**
      * 从最近的存储点获取Log
      */
@@ -56,7 +64,7 @@ public class Transaction
         {
             throw new Error("[ocean]can not modify db on readonly mode");
         }
-        return savePoints.get(savePoints.size() - 1).getLog(field);
+        return savePoints.get(lastSavePointIndex()).getLog(field);
     }
 
     public boolean addLog(Field field)
@@ -68,7 +76,7 @@ public class Transaction
             throw new Error("[ocean]can not modify db on readonly mode");
         }
 
-        return savePoints.get(savePoints.size() - 1).addLog(field);
+        return savePoints.get(lastSavePointIndex()).addLog(field);
     }
 
     /**
@@ -82,12 +90,7 @@ public class Transaction
             throw new Error("[ocean]can not modify db on readonly mode");
         }
 
-        return savePoints.get(savePoints.size() - 1).addLog(field, log);
-    }
-
-    public final boolean containsLock(RecordKey lock)
-    {
-        return locks.contains(lock);
+        return savePoints.get(lastSavePointIndex()).addLog(field, log);
     }
 
     public final boolean addLock(RecordKey lockKey)
@@ -98,11 +101,11 @@ public class Transaction
         }
         if (locks.isEmpty())
         {
-            lockOrderIsRight = RecordLocks.INS.lockAndCheck(lockKey, procedureId);
+            lockOrderIsRight = RecordLocks.getInstance().lockAndCheck(lockKey, procedureId);
         }
         else if (lockOrderIsRight)
         {
-            RecordLocks.INS.checkAndLock(lockKey, procedureId);
+            RecordLocks.getInstance().checkAndLock(lockKey, procedureId);
         }
         else
         {
@@ -132,7 +135,7 @@ public class Transaction
     {
         try
         {
-            for (int i = savePoints.size() - 1; i >= 0; i--)
+            for (int i = lastSavePointIndex(); i >= 0; i--)
             {
                 savePoints.get(i).rollback();
             }
@@ -151,7 +154,7 @@ public class Transaction
     {
         while (this.savePoints.size() >= i)
         {
-            this.savePoints.remove(this.savePoints.size() - 1).rollback();
+            this.savePoints.remove(lastSavePointIndex()).rollback();
         }
     }
 
@@ -202,7 +205,7 @@ public class Transaction
         finally
         {
             // 释放全部的锁
-            locks.forEach(lockKey -> RecordLocks.INS.unlock(lockKey, procedureId));
+            locks.forEach(lockKey -> RecordLocks.getInstance().unlock(lockKey, procedureId));
             destroy();
         }
     }

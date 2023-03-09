@@ -6,12 +6,23 @@ public final class Tables
 {
     public Tables()
     {
-        AccountMongodbTable.newInstance();
-        TestFileTable.newInstance();
         CellMongodbTable.newInstance();
+        IntIntTable.newInstance();
+        IntLongTable.newInstance();
         TestMemoryTable.newInstance();
         AccountFileTable.newInstance();
-        Role2Account.newInstance();
-        GlobalNextID.newInstance();
+        Int2StringMongodbTable.newInstance();
+        ComplexMongodbTable.newInstance();
+        AccountMongodbTable.newInstance();
+        TestFileTable.newInstance();
+        LongStrTable.newInstance();
+        NumberMongodbTable.newInstance();
+        TestMongodbTable.newInstance();
+        LongLongTable.newInstance();
+        StrIntTable.newInstance();
+        LongIntTable.newInstance();
+        IntStrTable.newInstance();
+        StrLongTable.newInstance();
+        StrStrTable.newInstance();
     }
 }

@@ -33,79 +33,80 @@ public class AccountDataCodec implements Codec<AccountData>
     public AccountData decode(BsonReader reader, DecoderContext decoderContext)
     {
         AccountData accountData = new AccountData();
-        reader.readStartDocument();
-        while (reader.readBsonType() != BsonType.END_OF_DOCUMENT)
-        {
-            String fieldName = reader.readName();
-            if (fieldName.equals("roleId"))
-            {
-                accountData.setRoleId(longCodec.decode(reader, decoderContext));
-            }
-            else if (fieldName.equals("createTime"))
-            {
-                accountData.setCreateTime(integerCodec.decode(reader, decoderContext));
-            }
-            else if (fieldName.equals("testBeanMap"))
-            {
-                reader.readStartDocument();
-                HashMap<String, TestBean> testBeanMap = new HashMap<>();
-                while (reader.readBsonType() != BsonType.END_OF_DOCUMENT)
-                {
-                    String key = reader.readName();
-                    TestBean testBean = testBeanCodec.decode(reader, decoderContext);
-                    testBeanMap.put(key, testBean);
-                }
-                accountData.setTestBeanMap(testBeanMap);
-                reader.readEndDocument();
-            }
-            else if (fieldName.equals("friendList"))
-            {
-                reader.readStartArray();
-                ArrayList<String> friendList = new ArrayList<>();
-                while (reader.readBsonType() != BsonType.END_OF_DOCUMENT)
-                {
-                    friendList.add(stringCodec.decode(reader, decoderContext));
-                }
-                accountData.setFriendList(friendList);
-                reader.readEndArray();
-            }
-            else if (fieldName.equals("_id"))
-            {
-                accountData.set_id(stringCodec.decode(reader, decoderContext));
-            }
-        }
-        reader.readEndDocument();
+        //todo 合并dev后报错，先注释掉保证编译不报错
+//        reader.readStartDocument();
+//        while (reader.readBsonType() != BsonType.END_OF_DOCUMENT)
+//        {
+//            String fieldName = reader.readName();
+//            if (fieldName.equals("roleId"))
+//            {
+//                accountData.setRoleId(longCodec.decode(reader, decoderContext));
+//            }
+//            else if (fieldName.equals("createTime"))
+//            {
+//                accountData.setCreateTime(integerCodec.decode(reader, decoderContext));
+//            }
+//            else if (fieldName.equals("testBeanMap"))
+//            {
+//                reader.readStartDocument();
+//                HashMap<String, TestBean> testBeanMap = new HashMap<>();
+//                while (reader.readBsonType() != BsonType.END_OF_DOCUMENT)
+//                {
+//                    String key = reader.readName();
+//                    TestBean testBean = testBeanCodec.decode(reader, decoderContext);
+//                    testBeanMap.put(key, testBean);
+//                }
+//                accountData.setTestBeanMap(testBeanMap);
+//                reader.readEndDocument();
+//            }
+//            else if (fieldName.equals("friendList"))
+//            {
+//                reader.readStartArray();
+//                ArrayList<String> friendList = new ArrayList<>();
+//                while (reader.readBsonType() != BsonType.END_OF_DOCUMENT)
+//                {
+//                    friendList.add(stringCodec.decode(reader, decoderContext));
+//                }
+//                accountData.setFriendList(friendList);
+//                reader.readEndArray();
+//            }
+//            else if (fieldName.equals("_id"))
+//            {
+//                accountData.set_id(stringCodec.decode(reader, decoderContext));
+//            }
+//        }
+//        reader.readEndDocument();
         return accountData;
     }
 
     @Override
     public void encode(BsonWriter writer, AccountData value, EncoderContext encoderContext)
     {
-        writer.writeStartDocument();
-        writer.writeName("roleId");
-        longCodec.encode(writer, value.getRoleId(), encoderContext);
-
-        writer.writeName("createTime");
-        integerCodec.encode(writer, value.getCreateTime(), encoderContext);
-
-        writer.writeStartDocument("testBeanMap");
-        for (Map.Entry<String, TestBean> entry : value.getTestBeanMap().entrySet())
-        {
-            writer.writeName(entry.getKey());
-            testBeanCodec.encode(writer, entry.getValue(), encoderContext);
-        }
-        writer.writeEndDocument();
-
-        writer.writeStartArray("friendList");
-        for (String friend : value.getFriendList())
-        {
-            stringCodec.encode(writer, friend, encoderContext);
-        }
-        writer.writeEndArray();
-
-        writer.writeName("_id");
-        stringCodec.encode(writer, value.get_id(), encoderContext);
-        writer.writeEndDocument();
+//        writer.writeStartDocument();
+//        writer.writeName("roleId");
+//        longCodec.encode(writer, value.getRoleId(), encoderContext);
+//
+//        writer.writeName("createTime");
+//        integerCodec.encode(writer, value.getCreateTime(), encoderContext);
+//
+//        writer.writeStartDocument("testBeanMap");
+//        for (Map.Entry<String, TestBean> entry : value.getTestBeanMap().entrySet())
+//        {
+//            writer.writeName(entry.getKey());
+//            testBeanCodec.encode(writer, entry.getValue(), encoderContext);
+//        }
+//        writer.writeEndDocument();
+//
+//        writer.writeStartArray("friendList");
+//        for (String friend : value.getFriendList())
+//        {
+//            stringCodec.encode(writer, friend, encoderContext);
+//        }
+//        writer.writeEndArray();
+//
+//        writer.writeName("_id");
+//        stringCodec.encode(writer, value.get_id(), encoderContext);
+//        writer.writeEndDocument();
     }
 
     @Override

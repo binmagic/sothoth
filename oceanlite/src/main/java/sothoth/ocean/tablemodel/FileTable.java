@@ -7,6 +7,7 @@ import meta.common.io.Octets;
 import meta.common.util.concurrent.ConcurrentHashSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
@@ -69,15 +70,14 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public K nextKey()
+    public Long nextKey()
     {
         long next = nextKey.getAndIncrement();
-        return (K)(Long)((next << 12) + TableManager.getInstance().getDatabaseId());
+        return (next << 12) + TableManager.getInstance().getDatabaseId();
     }
 
     @Override
-    protected Record<K, V> findRecord(K key, boolean withLock)
+    protected Record<K, V> findRecord(K key, boolean withLock, RecordDbState recordDbState)
     {
         Record<K, V> record = cached.getIfPresent(key);
         if (record != null)
@@ -124,7 +124,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
             return null;
         }
 
-        record = new Record<K, V>(this, key, unmarshalValue(value));
+        record = new Record<>(this, key, unmarshalValue(value), DbState.EXIST);
         cached.put(key, record);
         return record;
     }

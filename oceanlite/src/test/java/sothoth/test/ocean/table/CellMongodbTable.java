@@ -25,22 +25,25 @@ public final class CellMongodbTable
 
     public static void set(Long key, sothoth.test.ocean.bean.CellBox value)
     {
+        value.setId(key);
         INS.set(key, value);
     }
 
     public static void put(Long key, sothoth.test.ocean.bean.CellBox value)
     {
+        value.setId(key);
         INS.put(key, value);
     }
 
     public static boolean add(Long key, sothoth.test.ocean.bean.CellBox value)
     {
-        value.set_id(String.valueOf(key));
+        value.setId(key);
         return INS.add(key, value);
     }
 
     public static boolean replace(Long key, sothoth.test.ocean.bean.CellBox value)
     {
+        value.setId(key);
         return INS.replace(key, value);
     }
 
@@ -77,7 +80,7 @@ public final class CellMongodbTable
     {
         private InnerCellMongodbTable()
         {
-            super(1028, "cellmongodbtable", "rolelock");
+            super(1030, "cellmongodbtable", "rolelock");
         }
 
         @Override

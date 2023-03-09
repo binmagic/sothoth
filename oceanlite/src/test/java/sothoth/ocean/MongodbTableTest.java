@@ -1,0 +1,210 @@
+package sothoth.ocean;
+
+import org.junit.Assert;
+import org.junit.Test;
+import sothoth.test.ocean.bean.ComplexTestBean;
+import sothoth.test.ocean.bean.Int2StringTestBean;
+import sothoth.test.ocean.bean.ItemBean;
+import sothoth.test.ocean.bean.TestBean;
+import sothoth.test.ocean.table.ComplexMongodbTable;
+import sothoth.test.ocean.table.Int2StringMongodbTable;
+import sothoth.test.ocean.table.TestMongodbTable;
+
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * 专门测试记录存储到Mongodb的情况
+ */
+public class MongodbTableTest extends AbstractOceanTest
+{
+    @Test
+    public void testSaveMongodb()
+    {
+        float floatValue = 5.5f;
+        int intValue = Integer.MIN_VALUE;
+        long longValue = Long.MAX_VALUE;
+        String strValue = "HelloWorld";
+
+        final long recordId = ThreadLocalRandom.current().nextLong();
+        ComplexTestBean bean = new ComplexTestBean();
+        new Procedure()
+        {
+            @Override
+            protected boolean process()
+            {
+                ItemBean itemBean2 = new ItemBean();
+                itemBean2.setConfigId(2);
+                ItemBean itemBean3 = new ItemBean();
+                itemBean3.setConfigId(3);
+                ItemBean itemBean4 = new ItemBean();
+                itemBean4.setConfigId(4);
+
+                bean.setIntNumber(intValue);
+                bean.setFloatNumber(floatValue);
+                bean.setLongNumber(longValue);
+                bean.setStrValue(strValue);
+
+                bean.getIntList().add(intValue);
+                bean.getStringList().add(strValue);
+                bean.getIntMap().put(intValue, longValue);
+                bean.getLongMap().put(longValue, strValue);
+                bean.getStrMap().put(strValue, intValue);
+                bean.getLongSet().add(longValue);
+                bean.getStrSet().add(strValue);
+
+                bean.getMainBean().setConfigId(1);
+                bean.getMainBean().getProperties().add(strValue);
+                bean.getBeanList().add(itemBean2);
+                bean.getBeanSet().add(itemBean3);
+                bean.getBeanMap().put(4, itemBean4);
+                ComplexMongodbTable.add(recordId, bean);
+                return true;
+            }
+        }.call();
+        Ocean.getInstance().flush();
+        ComplexMongodbTable.getTable().invalidateCache(recordId);
+        ComplexTestBean queryBean = ComplexMongodbTable.getNoLock(recordId);
+
+        Assert.assertNotSame(bean, queryBean);
+        Assert.assertEquals(intValue, queryBean.getIntNumber());
+        Assert.assertEquals(longValue, queryBean.getLongNumber());
+        Assert.assertEquals(strValue, queryBean.getStrValue());
+        Assert.assertEquals(floatValue, queryBean.getFloatNumber(), 0.00001);
+        Assert.assertEquals(intValue, (long)queryBean.getIntList().get(0));
+        Assert.assertEquals(strValue, queryBean.getStringList().get(0));
+        Assert.assertEquals(longValue, (long)queryBean.getIntMap().get(intValue));
+        Assert.assertEquals(strValue, queryBean.getLongMap().get(longValue));
+        Assert.assertEquals(intValue, (long)queryBean.getStrMap().get(strValue));
+        Assert.assertTrue(queryBean.getLongSet().contains(longValue));
+        Assert.assertTrue(queryBean.getStrSet().contains(strValue));
+        Assert.assertEquals(1, queryBean.getMainBean().getConfigId());
+        Assert.assertEquals(strValue, queryBean.getMainBean().getProperties().get(0));
+        Assert.assertEquals(2, queryBean.getBeanList().get(0).getConfigId());
+        Assert.assertFalse(queryBean.getBeanSet().isEmpty());
+        Assert.assertEquals(4, queryBean.getBeanMap().get(4).getConfigId());
+    }
+
+    @Test
+    public void testAddRecord()
+    {
+        long tableKey = ThreadLocalRandom.current().nextLong();
+        TestBean bean = new TestBean();
+        bean.setUserId(100);
+        addBean(tableKey, bean);
+
+        Ocean.getInstance().flush();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+        TestBean result = TestMongodbTable.getNoLock(tableKey);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(tableKey, result.getId());
+        Assert.assertEquals(100, result.getUserId());
+    }
+
+    /**
+     * 测试数据更新入库。添加-存库-清缓存-更新-存库-清缓存-读取-验证
+     */
+    @Test
+    public void testReplaceRecord()
+    {
+        long tableKey = ThreadLocalRandom.current().nextLong();
+        TestBean bean1 = new TestBean();
+        bean1.setUserId(100);
+        addBean(tableKey, bean1);
+        Ocean.getInstance().flush();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+
+        TestBean bean2 = TestMongodbTable.getNoLock(tableKey);
+        bean2.setUserId(200);
+        replaceBean(tableKey, bean2);
+        Ocean.getInstance().flush();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+
+        TestBean result = TestMongodbTable.getNoLock(tableKey);
+
+        Assert.assertNotSame(bean1, bean2);
+        Assert.assertNotSame(bean2, result);
+        Assert.assertEquals(bean1.getId(), result.getId());
+        Assert.assertEquals(bean2.getId(), result.getId());
+        Assert.assertNotEquals(bean1.getUserId(), result.getUserId());
+        Assert.assertEquals(bean2.getUserId(), result.getUserId());
+    }
+
+    @Test
+    public void testDeleteRecord()
+    {
+        long tableKey = ThreadLocalRandom.current().nextLong();
+        TestBean bean = new TestBean();
+        addBean(tableKey, bean);
+        Ocean.getInstance().flush();
+        delBean(tableKey);
+        Ocean.getInstance().flush();
+
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+        TestBean result = TestMongodbTable.getNoLock(tableKey);
+
+        Assert.assertNull(result);
+    }
+
+    /**
+     * 验证数据库里整数类型的变量可以作为字符串被读取出来。
+     * <br>
+     * 1，确保TestMongodbTable和Int2StringMongodbTable里的name属性相同，也就是操作同一个数据库集合
+     * <br>
+     * 2，TestBean里int类型的userId，在Int2StringTestBean里改为String，保持名称不变
+     * <br>
+     * 3，通过TestMongodbTable存入TestBean，再通过Int2StringMongodbTable读取Int2StringTestBean
+     * <br>
+     * 4，验证Int2StringTestBean里的userId字段内容
+     */
+    @Test
+    public void testInt2String()
+    {
+        int userId = 10001;
+        long tableKey = ThreadLocalRandom.current().nextLong();
+        TestBean bean = new TestBean();
+        bean.setUserId(userId);
+        addBean(tableKey, bean);
+        Ocean.getInstance().flush();
+
+        Int2StringTestBean queryResult = Int2StringMongodbTable.getNoLock(tableKey);
+        Assert.assertEquals(Integer.toString(userId), queryResult.getUserId());
+    }
+
+    private static void addBean(long beanKey, TestBean bean)
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process()
+            {
+                return TestMongodbTable.add(beanKey, bean);
+            }
+        }.call();
+    }
+
+    private static void replaceBean(long beanKey, TestBean bean)
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process()
+            {
+                return TestMongodbTable.replace(beanKey, bean);
+            }
+        }.call();
+    }
+
+    private static void delBean(long beanKey)
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process()
+            {
+                TestMongodbTable.del(beanKey);
+                return true;
+            }
+        }.call();
+    }
+}

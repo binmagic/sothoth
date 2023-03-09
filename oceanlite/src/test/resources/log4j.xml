@@ -20,8 +20,9 @@
     </appender>
     
     <logger name="ocean" additivity="false">
-        <level value="info"/>
+        <level value="debug"/>
         <appender-ref ref="ocean"/>
+        <appender-ref ref="console"/>
     </logger>
     
     <root>

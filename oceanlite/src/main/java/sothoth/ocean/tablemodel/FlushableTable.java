@@ -6,6 +6,4 @@ public abstract class FlushableTable<K, V> extends Table<K, V> implements Flusha
     {
         super(id, name, lockName);
     }
-
-    abstract boolean snapshot();
 }

@@ -19,8 +19,7 @@ public class ConcurrentLRU<K, V> implements ConcurrentMap<K, V>
 
     public ConcurrentLRU(int concurrencyLevel, long capacity)
     {
-        this.cache = new ConcurrentLinkedHashMap.Builder<K, V>().concurrencyLevel(concurrencyLevel).maximumWeightedCapacity(capacity).listener(new Listener())
-                             .build();
+        this.cache = new ConcurrentLinkedHashMap.Builder<K, V>().concurrencyLevel(concurrencyLevel).maximumWeightedCapacity(capacity).listener(new Listener()).build();
     }
 
     public long capacity()

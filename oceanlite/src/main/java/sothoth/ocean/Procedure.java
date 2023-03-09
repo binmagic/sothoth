@@ -27,7 +27,7 @@ public abstract class Procedure extends Task
     // listeners
     private static final List<Result> LISTENERS = new CopyOnWriteArrayList<>();
 
-    private final long id = NEXT_ID.incrementAndGet();
+    protected final long id = NEXT_ID.incrementAndGet();
     private int redoNum = 0;
     private int maxRedoNum = 8;
 
@@ -39,6 +39,11 @@ public abstract class Procedure extends Task
     public Procedure(String key)
     {
         super(key);
+    }
+
+    public long getId()
+    {
+        return id;
     }
 
     public final void submit()
@@ -54,7 +59,7 @@ public abstract class Procedure extends Task
 
     public final void schedule(long delay)
     {
-        Ocean.getInstance().getScheduleExecutor().schedule(this, delay, TimeUnit.MILLISECONDS);
+        Ocean.getInstance().getScheduleExecutor().schedule(() -> this.submit(), delay, TimeUnit.MILLISECONDS);
     }
 
     @Override
@@ -81,10 +86,13 @@ public abstract class Procedure extends Task
             int i = trans.beginSavePoint();
             try
             {
-                // 返回false或者抛出违例都会回滚，什么时候提交呢？
                 if (process())
                 {
                     return true;
+                }
+                else
+                {
+                    trans.rollback(i);
                 }
             }
             catch (LockOrderException e)
@@ -98,17 +106,12 @@ public abstract class Procedure extends Task
                 LOGGER.error("sub procedure process {} error", getClass().getName(), e);
                 throw new RuntimeException("call sub procedure exception");
             }
-
-            trans.rollback(i);
-            return false;
         }
         else
         {
             // 这是事务还没有创建保存点的情况，可以理解为新事务第一次被触发
             // 也说明这个Procedure是顶层Procedure
             trans.setProcedureId(id);
-            boolean result = false;
-            boolean needRedo = false;
             // 这里获得的是一个Ocean框架全局读锁，也就是当系统flush或者清理锁的时候不能执行Procedure
             final Lock lock = Ocean.getInstance().getFlushReadLock();
             lock.lock();
@@ -117,8 +120,9 @@ public abstract class Procedure extends Task
             try
             {
                 Ocean.getInstance().onProcedureRunBegin(this);
-
                 trans.beginSavePoint();
+                boolean result;
+                boolean needRedo = false;
                 try
                 {
                     result = process();
@@ -140,7 +144,6 @@ public abstract class Procedure extends Task
                     tryRedo();
                 }
                 return result;
-
             }
             catch (Throwable throwable)
             {
@@ -153,9 +156,8 @@ public abstract class Procedure extends Task
                 lock.unlock();
                 Ocean.getInstance().onProcedureRunEnd(this, System.currentTimeMillis() - procedureBeginTime);
             }
-
-            return false;
         }
+        return false;
     }
 
     private void afterProcess(Transaction trans, boolean result)

@@ -15,15 +15,13 @@ import sothoth.ocean.transaction.log.BasicLog;
 import java.util.HashMap;
 import java.util.Map;
 
-public final class AccountData extends Bean implements ValueMap
+public final class AccountData extends Bean implements ValueMap, sothoth.ocean.base.WithID
 {
     private long roleId;
     private int createTime;
-    private java.util.Map<String, sothoth.test.ocean.bean.TestBean> testBeanMap = new java.util.HashMap<String, sothoth.test.ocean.bean.TestBean>();
-    private java.util.Map<String, sothoth.test.ocean.bean.TestBean> testBeanMapProxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "testBeanMap"), testBeanMap);
     private java.util.List<String> friendList = new java.util.ArrayList<String>();
     private java.util.List<String> friendListProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "friendList"), friendList);
-    private String _id = "";
+    private String id = "";
 
     public AccountData()
     {
@@ -50,19 +48,14 @@ public final class AccountData extends Bean implements ValueMap
         return createTime;
     }
 
-    public java.util.Map<String, sothoth.test.ocean.bean.TestBean> getTestBeanMap()
-    {
-        return testBeanMapProxy;
-    }
-
     public java.util.List<String> getFriendList()
     {
         return friendListProxy;
     }
 
-    public String get_id()
+    public String getId()
     {
-        return _id;
+        return id;
     }
 
     public void setRoleId(long v)
@@ -115,14 +108,6 @@ public final class AccountData extends Bean implements ValueMap
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setTestBeanMap(java.util.HashMap<String, sothoth.test.ocean.bean.TestBean> v)
-    {
-        testBeanMap.clear();
-        testBeanMap.putAll(v);
-    }
-
-    @Deprecated
-    // This method does not support transactions, can not be rolled back, use with caution!
     public void setFriendList(java.util.ArrayList<String> v)
     {
         friendList.clear();
@@ -131,9 +116,16 @@ public final class AccountData extends Bean implements ValueMap
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void set_id(String v)
+    public void setId(String v)
     {
-        _id = v;
+        id = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initId(Object v)
+    {
+        id = (String)v;
     }
 
     @Override
@@ -147,15 +139,11 @@ public final class AccountData extends Bean implements ValueMap
     {
         roleId = data.roleId;
         createTime = data.createTime;
-        for (java.util.Map.Entry<String, sothoth.test.ocean.bean.TestBean> entry : data.testBeanMap.entrySet())
-        {
-            testBeanMap.put(entry.getKey(), new TestBean(entry.getValue(), this, "testBeanMap", entry.getKey()));
-        }
         for (String v : data.friendList)
         {
             friendList.add(v);
         }
-        _id = data._id;
+        id = data.id;
         return this;
     }
 
@@ -164,12 +152,6 @@ public final class AccountData extends Bean implements ValueMap
     {
         oc.push(roleId);
         oc.push(createTime);
-        oc.push(testBeanMap.size());
-        for (java.util.Map.Entry<String, sothoth.test.ocean.bean.TestBean> entry : testBeanMap.entrySet())
-        {
-            oc.push(entry.getKey());
-            oc.push(entry.getValue());
-        }
         oc.push(friendList.size());
         for (String  v : friendList)
         {
@@ -185,14 +167,6 @@ public final class AccountData extends Bean implements ValueMap
         createTime = oc.popInt();
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            String k = "";
-            k = oc.popString();
-            sothoth.test.ocean.bean.TestBean v = new sothoth.test.ocean.bean.TestBean(this, "testBeanMap", k);
-            oc.pop(v);
-            testBeanMap.put(k, v);
-        }
-        for (int i = 0, size = oc.popInt(); i < size; ++i)
-        {
             String v = "";
             v = oc.popString();
             friendList.add(v);
@@ -206,9 +180,8 @@ public final class AccountData extends Bean implements ValueMap
         Map<String, Object> map = new HashMap<>();
         map.put("roleId", roleId);
         map.put("createTime", createTime);
-        map.put("testBeanMap", testBeanMap);
         map.put("friendList", friendList);
-        map.put("_id", _id);
+        map.put("id", id);
         return map;
     }
 
@@ -218,7 +191,6 @@ public final class AccountData extends Bean implements ValueMap
         java.util.Map<String, Change> changesMap = new java.util.HashMap<>();
         changesMap.put("roleId", new sothoth.ocean.base.change.BasicChange<Long>());
         changesMap.put("createTime", new sothoth.ocean.base.change.BasicChange<Integer>());
-        changesMap.put("testBeanMap", new sothoth.ocean.base.change.MapChange<String, sothoth.test.ocean.bean.TestBean>());
         changesMap.put("friendList", new sothoth.ocean.base.Change());
         return changesMap;
     }

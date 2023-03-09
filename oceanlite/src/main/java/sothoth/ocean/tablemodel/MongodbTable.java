@@ -6,6 +6,7 @@ import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import meta.common.util.concurrent.ConcurrentHashSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
@@ -26,11 +27,14 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     private final Cache<K, Object> nullCached;
     private final AtomicLong nextKey = new AtomicLong();
 
-    private ConcurrentHashMap<K, Record<K, V>> changed;
-    private ConcurrentHashSet<K> removed;
-    private ConcurrentHashMap<K, Record<K, V>> flushingChanged;
-    private ConcurrentHashSet<K> flushingRemoved;
-    private long flushingNextKey = 0;
+    private ConcurrentHashMap<K, Record<K, V>> changed = Utils.newConcurrentHashMap();
+    private ConcurrentHashSet<K> removed = Utils.newConcurrentHashSet();
+    private ConcurrentHashMap<K, Record<K, V>> flushingChanged = Utils.newConcurrentHashMap();
+    private ConcurrentHashSet<K> flushingRemoved = Utils.newConcurrentHashSet();
+    private long flushingNextKey;
+    /**
+     * 正在把表里被改变的数据转存到数据库层，但是不包括数据库落盘的过程
+     */
     private volatile boolean isFlushing = false;
     private final MongodbOceanDb oceanDb;
 
@@ -61,10 +65,6 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         cached = oceanDb.getRecordStatus() ? caffeine.recordStats().build() : caffeine.build();
         nullCached = Caffeine.newBuilder().maximumSize(localCacheSize).expireAfterAccess(expireMinutes, TimeUnit.MINUTES).build();
 
-        changed = Utils.newConcurrentHashMap();
-        removed = Utils.newConcurrentHashSet();
-        flushingChanged = Utils.newConcurrentHashMap();
-        flushingRemoved = Utils.newConcurrentHashSet();
         nextKey.set(oceanDb.getNextKey(id));
         flushingNextKey = nextKey.get();
     }
@@ -75,82 +75,66 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public K nextKey()
+    public Long nextKey()
     {
         long next = nextKey.getAndIncrement();
-        return (K)(Long)((next << 12) + TableManager.getInstance().getDatabaseId());
+        return (next << 12) + TableManager.getInstance().getDatabaseId();
     }
 
     @Override
-    protected Record<K, V> findRecord(K key, boolean withLock)
+    protected Record<K, V> findRecord(K key, boolean withLock, RecordDbState recordDbState)
     {
         if (nullCached.getIfPresent(key) == NULL)
         {
-            // LOGGER.info("[快速失败生效][findRecord]");
             return null;
         }
-        // LOGGER.info("[快速失败没有生效][findRecord]");
         Record<K, V> record = cached.getIfPresent(key);
         if (record != null)
         {
-            if (isFlushing && flushingChanged.containsKey(key))
+            if (isFlushing && record == flushingChanged.get(key))
             {
+                // flushingChanged里的记录随时准备落盘，如果把原始记录返还给上层应用，上层应用可能修改它使数据变脏，还可能在集合序列化的时候产生并发错误，所以要复制一份。
                 record = record.duplicate();
-                if (withLock)
-                {
-                    cached.put(key, record);
-                }
+                cached.put(key, record);
             }
-
             return record;
         }
 
         record = changed.get(key);
         if (record != null)
         {
-            return record;
-        }
-
-        if (removed.contains(key))
-        {
-            return null;
-        }
-
-        record = flushingChanged.get(key);
-        if (record != null)
-        {
-            record = record.duplicate();
             cached.put(key, record);
             return record;
         }
-
-        if (flushingRemoved.contains(key))
+        if (isFlushing)
+        {
+            record = flushingChanged.get(key);
+            if (record != null)
+            {
+                record = record.duplicate();
+                cached.put(key, record);
+                return record;
+            }
+        }
+        if (removed.contains(key) || isFlushing && flushingRemoved.contains(key))
         {
             return null;
         }
 
-        // Octets value = oceanDb.find(id, marshalKey(key));
         V value = oceanDb.find(name, getKeyName(), key, getValueClass());
         if (value == null)
         {
             nullCached.put(key, NULL);
-            // LOGGER.info("[把数据库里查询不到的记录放入空记录缓存]");
+            if (recordDbState != null)
+            {
+                recordDbState.setDbState(DbState.NOT_EXIST);
+            }
             return null;
         }
         value = regulateValue(value);
-        // record = new Record<>(this, key, unmarshalValue(value));
-        record = new Record<>(this, key, value);
+        record = new Record<>(this, key, value, DbState.EXIST);
         cached.put(key, record);
         return record;
-    }
-
-    /**
-     * 这是专门提供给子类继承用的，对value的值进行某种调整
-     */
-    protected V regulateValue(V value)
-    {
-        return value;
     }
 
     @Override
@@ -165,32 +149,29 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         Record<K, V> record = cached.getIfPresent(key);
         if (record != null)
         {
-            if (isFlushing && flushingChanged.containsKey(key))
+            if (isFlushing && record == flushingChanged.get(key))
             {
                 record = record.duplicate();
                 cached.put(key, record);
             }
-
             return record;
         }
 
         record = changed.get(key);
         if (record != null)
         {
-            return record;
-        }
-
-        if (removed.contains(key))
-        {
-            return null;
-        }
-
-        record = flushingChanged.get(key);
-        if (record != null)
-        {
-            record = record.duplicate();
             cached.put(key, record);
             return record;
+        }
+        if (isFlushing)
+        {
+            record = flushingChanged.get(key);
+            if (record != null)
+            {
+                record = record.duplicate();
+                cached.put(key, record);
+                return record;
+            }
         }
 
         return null;
@@ -226,15 +207,10 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         {
             return false;
         }
-
-        ConcurrentHashMap<K, Record<K, V>> tmpChanged = changed;
-        changed = flushingChanged;
-        flushingChanged = tmpChanged;
-
-        ConcurrentHashSet<K> tmpRemoved = removed;
-        removed = flushingRemoved;
-        flushingRemoved = tmpRemoved;
-
+        flushingChanged = changed;
+        changed = Utils.newConcurrentHashMap();
+        flushingRemoved = removed;
+        removed = Utils.newConcurrentHashSet();
         flushingNextKey = nextKey.get();
         isFlushing = true;
 
@@ -250,7 +226,14 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         }
         final String keyName = getKeyName();
         flushingRemoved.forEach(key -> oceanDb.remove(name, keyName, key));
-        flushingChanged.forEach((key, record) -> oceanDb.put(name, keyName, key, record.getValue()));
+        flushingChanged.forEach((key, record) -> {
+            oceanDb.put(name, keyName, key, record.getValue(), record.getDbState());
+            // 曾经不存在的记录在交付给持久化层以后状态会发生变化，已经不能确保它一定不存在了
+            if (record.getDbState() == DbState.NOT_EXIST)
+            {
+                record.setDbState(DbState.UNKNOWN);
+            }
+        });
 
         if (oceanDb.getRecordStatus())
         {
@@ -268,6 +251,14 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         }
     }
 
+    @Override
+    public void clearFlush()
+    {
+        flushingChanged.clear();
+        flushingRemoved.clear();
+        isFlushing = false;
+    }
+
     protected String getKeyName()
     {
         return "_id";
@@ -275,11 +266,24 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 
     protected abstract Class<V> getValueClass();
 
+    /**
+     * 从缓存里清除记录
+     *
+     * @param key 指定要清除的key
+     */
     @Override
-    public void clearFlush()
+    public void invalidateCache(K key)
     {
-        flushingChanged = Utils.newConcurrentHashMap();
-        flushingRemoved = Utils.newConcurrentHashSet();
-        isFlushing = false;
+        super.invalidateCache(key);
+        cached.invalidate(key);
+        nullCached.invalidate(key);
+    }
+
+    /**
+     * 这是专门提供给子类继承用的，对value的值进行某种调整
+     */
+    protected V regulateValue(V value)
+    {
+        return value;
     }
 }

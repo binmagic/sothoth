@@ -8,6 +8,7 @@ import sothoth.ocean.base.Conf;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.tablemodel.Flushable;
+import sothoth.ocean.tablemodel.FlushableTable;
 import sothoth.ocean.tablemodel.TableManager;
 import sothoth.ocean.transaction.RecordLocks;
 
@@ -34,7 +35,7 @@ public final class Ocean
     private int id;
     private OceanDb[] oceanDbs;
     /**
-     * 保存lockName和lockOrder的映射关系。
+     * 保存lockName和lockOrder的映射关系，包含Table用到的所有的锁
      * <br>
      * lockOrder与lockName之间没有内在的逻辑关系，lockOrder是根据查询顺序生成的
      */
@@ -190,12 +191,12 @@ public final class Ocean
         this.scheduleExecutor = scheduleExecutor;
     }
 
-    public Lock getFlushReadLock()
+    Lock getFlushReadLock()
     {
         return flushLock.readLock();
     }
 
-    public Lock getFlushWriteLock()
+    Lock getFlushWriteLock()
     {
         return flushLock.writeLock();
     }
@@ -203,7 +204,7 @@ public final class Ocean
     /**
      * FIXME 应该改成监听接口？
      */
-    public void onProcedureRunBegin(Procedure p)
+    void onProcedureRunBegin(Procedure p)
     {
         runningProcedureCount.incrementAndGet();
         ProcedureStat stat = procedureStats.computeIfAbsent(p.getClass(), k -> new ProcedureStat(k.getName()));
@@ -213,14 +214,20 @@ public final class Ocean
     /**
      * FIXME 应该改成监听接口？
      */
-    public void onProcedureRunEnd(Procedure p, long usedTime)
+    void onProcedureRunEnd(Procedure p, long usedTime)
     {
         runningProcedureCount.decrementAndGet();
         ProcedureStat stat = procedureStats.get(p.getClass());
         stat.onRunEnd(usedTime);
     }
 
-    public Integer getLockOrder(String lockName)
+    /**
+     * 把锁的名称转化成整数，这个整数从1开始，表示加入锁集合的顺序。
+     *
+     * @param lockName 锁的名称
+     * @return 加入锁集合的顺序，从1开始
+     */
+    public int getLockOrder(String lockName)
     {
         return lockName2Order.computeIfAbsent(lockName, k -> lockName2Order.size() + 1);
     }
@@ -240,12 +247,12 @@ public final class Ocean
     private void flush(boolean stop)
     {
         LOGGER.info("ocean snapshot begin");
-        Lock lock = getFlushWriteLock();
-        List<Flushable> changedTables;
+        Lock writeLock = getFlushWriteLock();
+        List<FlushableTable<?, ?>> changedTables;
         try
         {
             // Stop the world
-            while (!lock.tryLock(1000L, TimeUnit.MILLISECONDS))
+            while (!writeLock.tryLock(1000L, TimeUnit.MILLISECONDS))
             {
                 // 没有获得写锁，打行日志，等1秒，然后再次尝试获取锁
                 onWriteLockFetchFailure();
@@ -255,13 +262,13 @@ public final class Ocean
         }
         catch (InterruptedException e)
         {
-            LOGGER.error("ocean flush try lock Interrupted!");
+            LOGGER.error("ocean flush try writeLock Interrupted!");
             return;
         }
         finally
         {
             // 释放写锁，世界恢复运转
-            lock.unlock();
+            writeLock.unlock();
         }
 
         if (changedTables.isEmpty())
@@ -271,29 +278,26 @@ public final class Ocean
         else
         {
             LOGGER.info("ocean flush begin, changed table num:{}", changedTables.size());
-            long startTime = System.currentTimeMillis();
-            flushChangedTables(changedTables);
+            final long startTime = System.currentTimeMillis();
+            changedTables.forEach(Ocean::flushTable);
             for (OceanDb oceanDb : oceanDbs)
             {
                 oceanDb.flush(stop);
             }
+            changedTables.forEach(Flushable::clearFlush);
             LOGGER.info("ocean flush end, use time {}ms", System.currentTimeMillis() - startTime);
         }
     }
 
-    private void flushChangedTables(List<Flushable> changedTables)
+    private static void flushTable(FlushableTable<?, ?> table)
     {
-        for (Flushable fileTable : changedTables)
+        try
         {
-            try
-            {
-                fileTable.flush();
-            }
-            catch (Exception e)
-            {
-                LOGGER.error("table {} flush error", fileTable.getId(), e);
-            }
-            fileTable.clearFlush();
+            table.flush();
+        }
+        catch (Exception e)
+        {
+            LOGGER.error("table {} flush error", table.getId(), e);
         }
     }
 
@@ -325,7 +329,7 @@ public final class Ocean
         lock.lock();
         try
         {
-            RecordLocks.INS.cleanup();
+            RecordLocks.getInstance().cleanup();
         }
         finally
         {
