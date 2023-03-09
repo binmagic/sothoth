@@ -18,6 +18,13 @@ import static com.mongodb.MongoClientSettings.getDefaultCodecRegistry;
 import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
 import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 
+/**
+ * 插入性能测试，比较使用默认_id类型、long类型_id和自定义唯一索引的主键字段：<br>
+ * 插入100万个文档，<br>
+ * 1.使用Mongodb默认的_id类型，78206毫秒。<br>
+ * 2.自定义主键，并设置唯一索引，long类型，92030毫秒。<br>
+ * 3.使用自定义的_id类型，long类型的_id字段，77833毫秒。<br>
+ */
 public class MongodbIdInsertTest
 {
     /**
