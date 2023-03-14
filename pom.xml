@@ -246,7 +246,7 @@
                         
                         <configuration>
                             <excludes>
-                                <exclude>${project.artifactId}-${project.version}-sources.jar</exclude>
+                                <exclude>${artifactId}-${version}-sources.jar</exclude>
                             </excludes>
                         </configuration>
                     </execution>
