@@ -1,12 +1,7 @@
 package sothoth.ocean.base;
 
-import lombok.Getter;
-import lombok.Setter;
-
 import java.util.List;
 
-@Getter
-@Setter
 public class Conf
 {
     private int id;
@@ -16,4 +11,74 @@ public class Conf
     private String tablesClassName;
     private PageFileConfig pageFile;
     private MongodbConfig mongodb;
+
+    public int getId()
+    {
+        return id;
+    }
+
+    public void setId(int id)
+    {
+        this.id = id;
+    }
+
+    public int getThreadNum()
+    {
+        return threadNum;
+    }
+
+    public void setThreadNum(int threadNum)
+    {
+        this.threadNum = threadNum;
+    }
+
+    public int getFlushPeriod()
+    {
+        return flushPeriod;
+    }
+
+    public void setFlushPeriod(int flushPeriod)
+    {
+        this.flushPeriod = flushPeriod;
+    }
+
+    public List<String> getOceanDbs()
+    {
+        return oceanDbs;
+    }
+
+    public void setOceanDbs(List<String> oceanDbs)
+    {
+        this.oceanDbs = oceanDbs;
+    }
+
+    public String getTablesClassName()
+    {
+        return tablesClassName;
+    }
+
+    public void setTablesClassName(String tablesClassName)
+    {
+        this.tablesClassName = tablesClassName;
+    }
+
+    public PageFileConfig getPageFile()
+    {
+        return pageFile;
+    }
+
+    public void setPageFile(PageFileConfig pageFile)
+    {
+        this.pageFile = pageFile;
+    }
+
+    public MongodbConfig getMongodb()
+    {
+        return mongodb;
+    }
+
+    public void setMongodb(MongodbConfig mongodb)
+    {
+        this.mongodb = mongodb;
+    }
 }
