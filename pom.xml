@@ -65,8 +65,8 @@
         <clirr-maven-plugin.version>2.7</clirr-maven-plugin.version>
         <maven-enforcer-plugin.version>1.4.1</maven-enforcer-plugin.version>
         <maven-compiler-plugin.version>3.5.1</maven-compiler-plugin.version>
-        <maven-javadoc-plugin.version>3.0.1</maven-javadoc-plugin.version>
-        <maven-source-plugin.version>3.0.1</maven-source-plugin.version>
+        <maven-javadoc-plugin.version>3.2.0</maven-javadoc-plugin.version>
+        <maven-source-plugin.version>3.2.1</maven-source-plugin.version>
         <maven-resources-plugin.version>3.0.2</maven-resources-plugin.version>
         <jacoco-maven-plugin.version>0.8.7</jacoco-maven-plugin.version>
         <maven-surefire-plugin.version>2.20</maven-surefire-plugin.version>
@@ -246,7 +246,7 @@
                         
                         <configuration>
                             <excludes>
-                                <exclude>${project.artifactId}-${project.version}-sources.jar</exclude>
+                                <exclude>${artifactId}-${version}-sources.jar</exclude>
                             </excludes>
                         </configuration>
                     </execution>
@@ -438,7 +438,7 @@
             <properties>
                 <profiles.active>release</profiles.active>
                 <skip-javadoc>true</skip-javadoc>
-                <skip-source>true</skip-source>
+                <skip-source>false</skip-source>
                 <skip-tests>true</skip-tests>
                 <skip-jacoco>true</skip-jacoco>
                 <skip-sonar>true</skip-sonar>
@@ -474,7 +474,7 @@
             <properties>
                 <profiles.active>release</profiles.active>
                 <skip-javadoc>true</skip-javadoc>
-                <skip-source>true</skip-source>
+                <skip-source>false</skip-source>
                 <skip-tests>true</skip-tests>
                 <skip-jacoco>true</skip-jacoco>
                 <skip-sonar>true</skip-sonar>
