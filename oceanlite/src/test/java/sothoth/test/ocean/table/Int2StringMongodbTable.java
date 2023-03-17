@@ -85,7 +85,7 @@ public final class Int2StringMongodbTable
     {
         private InnerInt2StringMongodbTable()
         {
-            super(1027, "testmongodbtable", "rolelock");
+            super(1027, "int2stringmongodbtable", "rolelock", 10000);
         }
 
         @Override

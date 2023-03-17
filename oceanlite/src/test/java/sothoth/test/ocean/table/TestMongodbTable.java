@@ -85,7 +85,7 @@ public final class TestMongodbTable
     {
         private InnerTestMongodbTable()
         {
-            super(1026, "testmongodbtable", "rolelock");
+            super(1026, "testmongodbtable", "rolelock", 10000);
         }
 
         @Override

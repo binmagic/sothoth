@@ -45,16 +45,16 @@ public class MongodbOceanDb implements OceanDb
     private static final String TABLE_IDX = "tableIdx";
     private MongoClient mongoClient;
     private MongoDatabase database;
-    private Map<String, List<Object>> notExists = new HashMap<>();
+    private final Map<String, List<Object>> notExists = new HashMap<>();
     /**
      * key:集合名字<br> value:所有要删除文档的filterBson集合
      */
-    private Map<String, Collection<Bson>> removed = new HashMap<>();
+    private final Map<String, Collection<Bson>> removed = new HashMap<>();
     /**
      * key:集合名字<br> value:所有要替换的文档
      */
-    private Map<String, List<ChangedRecord>> changed = new HashMap<>();
-    private Map<String, Class<?>> tableClassMap = new HashMap<>();
+    private final Map<String, List<ChangedRecord>> changed = new HashMap<>();
+    private final Map<String, Class<?>> tableClassMap = new HashMap<>();
 
     @Override
     public void init(Conf conf) throws Exception

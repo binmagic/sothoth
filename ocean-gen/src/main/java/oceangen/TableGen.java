@@ -105,14 +105,7 @@ public class TableGen extends Generator
         printfln("private Inner%s()", this.table.getName());
         println('{');
         addIndent();
-        if (table.isFileTable())
-        {
-            printfln("super(%d, \"%s\", \"%s\", %s);", table.getId(), table.getName().toLowerCase(), table.getLockName(), table.getCacheSize());
-        }
-        else
-        {
-            printfln("super(%d, \"%s\", \"%s\");", table.getId(), table.getName().toLowerCase(), table.getLockName());
-        }
+        printfln("super(%d, \"%s\", \"%s\", %s);", table.getId(), table.getName().toLowerCase(), table.getLockName(), table.getCacheSize());
 
         reduceIndent();
         println('}');

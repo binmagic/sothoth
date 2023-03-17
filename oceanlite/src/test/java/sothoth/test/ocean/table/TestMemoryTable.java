@@ -85,7 +85,7 @@ public final class TestMemoryTable
     {
         private InnerTestMemoryTable()
         {
-            super(1024, "testmemorytable", "rolelock");
+            super(1024, "testmemorytable", "rolelock", 10000);
         }
 
         @Override

@@ -77,6 +77,7 @@ public final class OceanGenManager
 
     public void loadXml(String path, PersistChange persistChange) throws Exception
     {
+        final int defaultCache = Integer.parseInt(System.getProperty("cache", "10000"));
         use = "";
         File xmlFile = new File(path);
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -108,7 +109,7 @@ public final class OceanGenManager
                     }
                 }
 
-                Table table = new Table((Element)node, persistChange, use);
+                Table table = new Table((Element)node, persistChange, defaultCache, use);
                 if (this.tables.put(table.getName(), table) != null)
                 {
                     throw new RuntimeException("duplicate table name : " + table.getName());
