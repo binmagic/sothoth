@@ -105,8 +105,14 @@ public class TableGen extends Generator
         printfln("private Inner%s()", this.table.getName());
         println('{');
         addIndent();
-        printfln("super(%d, \"%s\", \"%s\", %s);", table.getId(), table.getName().toLowerCase(), table.getLockName(), table.getCacheSize());
-
+        if (table.isCacheable())
+        {
+            printfln("super(%d, \"%s\", \"%s\", %s);", table.getId(), table.getName().toLowerCase(), table.getLockName(), table.getCacheSize());
+        }
+        else
+        {
+            printfln("super(%d, \"%s\", \"%s\");", table.getId(), table.getName().toLowerCase(), table.getLockName());
+        }
         reduceIndent();
         println('}');
     }

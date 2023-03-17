@@ -153,9 +153,9 @@ public final class Table
         return cacheSize;
     }
 
-    public boolean isFileTable()
+    public boolean isCacheable()
     {
-        return persist.equals("file");
+        return persist.equals("file") || persist.equals("mongodb");
     }
 
     public boolean isBeanValue()
