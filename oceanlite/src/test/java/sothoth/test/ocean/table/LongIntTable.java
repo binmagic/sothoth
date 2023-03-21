@@ -76,7 +76,7 @@ public final class LongIntTable
     {
         private InnerLongIntTable()
         {
-            super(1034, "longinttable", "rolelock");
+            super(1034, "longinttable", "rolelock", 10000);
         }
 
         @Override

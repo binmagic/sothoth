@@ -76,7 +76,7 @@ public final class StrIntTable
     {
         private InnerStrIntTable()
         {
-            super(1037, "strinttable", "rolelock");
+            super(1037, "strinttable", "rolelock", 10000);
         }
 
         @Override

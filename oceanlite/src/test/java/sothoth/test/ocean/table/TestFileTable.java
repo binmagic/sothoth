@@ -85,7 +85,7 @@ public final class TestFileTable
     {
         private InnerTestFileTable()
         {
-            super(1025, "testfiletable", "rolelock");
+            super(1025, "testfiletable", "rolelock", 10000);
         }
 
         @Override

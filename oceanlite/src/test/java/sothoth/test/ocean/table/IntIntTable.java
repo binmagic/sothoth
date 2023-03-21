@@ -76,7 +76,7 @@ public final class IntIntTable
     {
         private InnerIntIntTable()
         {
-            super(1031, "intinttable", "rolelock");
+            super(1031, "intinttable", "rolelock", 10000);
         }
 
         @Override

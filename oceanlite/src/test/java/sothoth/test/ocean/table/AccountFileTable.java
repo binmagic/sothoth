@@ -80,7 +80,7 @@ public final class AccountFileTable
     {
         private InnerAccountFileTable()
         {
-            super(1028, "accountfiletable", "accountlock");
+            super(1028, "accountfiletable", "accountlock", 10000);
         }
 
         @Override

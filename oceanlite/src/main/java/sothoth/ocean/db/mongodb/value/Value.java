@@ -1,14 +1,10 @@
 package sothoth.ocean.db.mongodb.value;
 
-import lombok.Getter;
-import lombok.Setter;
 import sothoth.ocean.db.mongodb.ValueMap;
 
 import java.util.HashMap;
 import java.util.Map;
 
-@Getter
-@Setter
 public class Value<K, V> implements ValueMap
 {
     private K id;
@@ -31,5 +27,25 @@ public class Value<K, V> implements ValueMap
         map.put("value", value);
         map.put("id", id);
         return map;
+    }
+
+    public K getId()
+    {
+        return id;
+    }
+
+    public void setId(K id)
+    {
+        this.id = id;
+    }
+
+    public V getValue()
+    {
+        return value;
+    }
+
+    public void setValue(V value)
+    {
+        this.value = value;
     }
 }

@@ -103,6 +103,7 @@ public abstract class Procedure extends Task
             catch (Exception e)
             {
                 trans.rollback(i);
+                exceptionCaught(e);
                 LOGGER.error("sub procedure process {} error", getClass().getName(), e);
                 throw new RuntimeException("call sub procedure exception");
             }
@@ -135,6 +136,7 @@ public abstract class Procedure extends Task
                 catch (Throwable e)
                 {
                     result = false;
+                    exceptionCaught(e);
                     LOGGER.error("procedure {} process error", getClass().getName(), e);
                 }
 
@@ -266,6 +268,11 @@ public abstract class Procedure extends Task
      * @return 如果执行中途有错误，返回false，如果一直都正确，最后返回true
      */
     protected abstract boolean process() throws Exception;
+
+    protected void exceptionCaught(Throwable cause)
+    {
+
+    }
 
     private void notifyResult(boolean commit)
     {

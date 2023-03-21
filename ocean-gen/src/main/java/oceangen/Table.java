@@ -35,7 +35,7 @@ public final class Table
     private String firstMapValueType;
     private String protocolType;
 
-    public Table(Element element, PersistChange persistChange, String use)
+    public Table(Element element, PersistChange persistChange, int defaultCache, String use)
     {
         String str = element.getAttribute("name");
         if (!Utils.checkName(str))
@@ -58,7 +58,8 @@ public final class Table
         {
             throw new RuntimeException("only long key can increment");
         }
-        this.cacheSize = element.hasAttribute("cache") ? Integer.parseInt(element.getAttribute("cache")) : 10000;
+
+        this.cacheSize = element.hasAttribute("cache") ? Integer.parseInt(element.getAttribute("cache")) : defaultCache;
         this.dataSyncType = element.hasAttribute("dataSyncType") ? Integer.parseInt(element.getAttribute("dataSyncType")) : 0;
         this.protocolType = element.hasAttribute("protocolType") ? element.getAttribute("protocolType") : "";
     }
@@ -152,9 +153,9 @@ public final class Table
         return cacheSize;
     }
 
-    public boolean isFileTable()
+    public boolean isCacheable()
     {
-        return persist.equals("file");
+        return persist.equals("file") || persist.equals("mongodb");
     }
 
     public boolean isBeanValue()
