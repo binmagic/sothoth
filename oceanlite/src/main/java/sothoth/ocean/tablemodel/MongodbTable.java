@@ -12,6 +12,9 @@ import sothoth.ocean.db.mongodb.MongodbOceanDb;
 import sothoth.ocean.util.UnitaryCache;
 import sothoth.ocean.util.UnitaryCacheBuilder;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -279,5 +282,33 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     protected V regulateValue(V value)
     {
         return value;
+    }
+
+    @Override
+    public void flushHotKeys()
+    {
+        Set<K> cachedKeys = cached.asMap().keySet();
+        Set<K> cacheNullKeys = nullCached.asMap().keySet();
+
+        ArrayList<Object> hotKeys = new ArrayList<>(cachedKeys);
+        hotKeys.addAll(cacheNullKeys);
+
+        if (!hotKeys.isEmpty())
+        {
+            oceanDb.flushHotKeys(name, hotKeys);
+            LOGGER.debug("table {} flush hot keys: {}", name, hotKeys);
+        }
+
+    }
+
+    @Override
+    public void loadHotKeys()
+    {
+        @SuppressWarnings("unchecked") List<K> hotKeys = (List<K>)oceanDb.loadHotKeys(name);
+        if (!hotKeys.isEmpty())
+        {
+            hotKeys.parallelStream().forEach(this::getNoLock);
+            LOGGER.debug("table {} load hot keys:{}", name, hotKeys);
+        }
     }
 }

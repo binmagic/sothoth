@@ -13,6 +13,14 @@ import sothoth.ocean.db.pagefile.FileOceanDb;
 import sothoth.ocean.util.UnitaryCache;
 import sothoth.ocean.util.UnitaryCacheBuilder;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -260,5 +268,54 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
         flushingChanged = Utils.newConcurrentHashMap();
         flushingRemoved = Utils.newConcurrentHashSet();
         isFlushing = false;
+    }
+
+    @Override
+    public void flushHotKeys()
+    {
+        List<K> hotKeys = new ArrayList<>(cached.asMap().keySet());
+
+        final File file = new File(System.getProperty("user.dir") + File.separator + "_hotKeys_" + File.separator + "table1");
+        if (!file.getParentFile().exists())
+        {
+            file.getParentFile().mkdirs();
+        }
+        if (file.exists())
+        {
+            file.delete();
+        }
+        try
+        {
+            file.createNewFile();
+            ObjectOutputStream os = new ObjectOutputStream(new FileOutputStream(file));
+            os.writeObject(hotKeys);
+            os.close();
+        }
+        catch (IOException e)
+        {
+            e.printStackTrace();
+        }
+
+    }
+
+    @Override
+    public void loadHotKeys()
+    {
+        try
+        {
+            final File file = new File(System.getProperty("user.dir") + File.separator + "_hotKeys_" + File.separator + "table1");
+            if (!file.exists())
+            {
+                return;
+            }
+            ObjectInputStream is = new ObjectInputStream(new FileInputStream(file));
+            @SuppressWarnings("unchecked") List<K> hotKeys = (ArrayList<K>)is.readObject();
+            hotKeys.parallelStream().forEach(this::getNoLock);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
     }
 }

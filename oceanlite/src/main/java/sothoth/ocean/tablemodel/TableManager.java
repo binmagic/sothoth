@@ -1,5 +1,6 @@
 package sothoth.ocean.tablemodel;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,11 @@ public final class TableManager
     public Table<?, ?> getTable(int id)
     {
         return tables.get(id);
+    }
+
+    public Collection<Table<?, ?>> getAllTable()
+    {
+        return tables.values();
     }
 
     public void addTable(Table<?, ?> table)

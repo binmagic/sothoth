@@ -121,6 +121,9 @@ public final class Ocean
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
         LockOrderChecker.INSTANCE.initializeLockIdMap();
 
+        TableManager.getInstance().getAllTable().parallelStream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t)
+                .forEach(Flushable::loadHotKeys);
+
         flushPeriod = conf.getFlushPeriod();
         flushExecutor = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("ocean-flush-thread"));
         flushLock = new ReentrantReadWriteLock();
@@ -160,6 +163,7 @@ public final class Ocean
 
         LOGGER.info("start to shutdown flush executor");
         flushExecutor.execute(() -> flush(true));
+        flushExecutor.execute(this::flushHotKeys);
 
         flushExecutor.shutdown();
         while (!flushExecutor.awaitTermination(1, TimeUnit.SECONDS))
@@ -302,6 +306,12 @@ public final class Ocean
         {
             LOGGER.error("table {} flush error", table.getId(), e);
         }
+    }
+
+    private void flushHotKeys()
+    {
+        TableManager.getInstance().getAllTable().parallelStream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t)
+                .forEach(Flushable::flushHotKeys);
     }
 
     /**

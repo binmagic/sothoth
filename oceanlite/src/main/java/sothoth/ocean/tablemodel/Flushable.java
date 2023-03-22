@@ -15,4 +15,14 @@ public interface Flushable
      * @return 是否有数据需要落库
      */
     boolean snapshot();
+
+    default void flushHotKeys()
+    {
+
+    }
+
+    default void loadHotKeys()
+    {
+
+    }
 }

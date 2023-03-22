@@ -476,4 +476,17 @@ public class MongodbOceanDb implements OceanDb
                 return null;
         }
     }
+
+    public void flushHotKeys(String tableName, List<Object> hotKeys)
+    {
+        Document value = new Document().append("id", tableName).append("hotKeys", hotKeys);
+        database.getCollection("_TableName2HotKeys").replaceOne(eq("id", tableName), value, new ReplaceOptions().upsert(true));
+    }
+
+    public List<Object> loadHotKeys(String tableName)
+    {
+        Document next = database.getCollection("_TableName2HotKeys").find(eq("id", tableName)).cursor().next();
+        @SuppressWarnings("unchecked") List<Object> hotKeys = (List<Object>)next.get("hotKeys");
+        return hotKeys;
+    }
 }
