@@ -39,6 +39,7 @@
 - 在记录（Record）里增加了DbState，表示这条记录数据库里有没有，取值是有、没有和不知道。在有些情况下，查询数据的时候不访问数据库，只看缓存，这种情况就是”不知道“。
 - 增加了对数值表的MongoDB存储支持。所谓”数值表“就是Table的内容不是Bean，而是基本数据类型，如int，long和string。目前支持key_type=(int,long,string)，value_type=(int,long,string)的任意组合，共九种情况
 - 字符串从Mongodb里读取出来之后，执行intern操作，节约内存
+- 增加flush table（mongodb和file类型）在ocean关闭时对热数据key的存档逻辑；在启动ocean时增加热数据加载逻辑
 
 ### Changed
 
