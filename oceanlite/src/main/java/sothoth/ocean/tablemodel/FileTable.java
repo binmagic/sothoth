@@ -275,7 +275,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     {
         List<K> hotKeys = new ArrayList<>(cached.asMap().keySet());
 
-        final File file = new File(System.getProperty("user.dir") + File.separator + "_hotKeys_" + File.separator + "table1");
+        final File file = new File(System.getProperty("user.dir") + File.separator + "_hotKeys_" + File.separator + name);
         if (!file.getParentFile().exists())
         {
             file.getParentFile().mkdirs();
