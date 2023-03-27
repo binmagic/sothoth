@@ -60,7 +60,8 @@ public class AsyncActuator implements SerializedRunnableExecutor
     {
         if (queueKey == null)
         {
-            taskExecutor.execute(runnable);
+            // taskExecutor.execute(runnable);
+            taskExecutor.execute(new DefaultTask(null, runnable));
         }
         else
         {
@@ -70,17 +71,23 @@ public class AsyncActuator implements SerializedRunnableExecutor
     }
 
     @Override
+    public void addSlowTask(Object queueKey, Task task)
+    {
+        if (queueKey == null)
+        {
+            queueKey = task.toString();
+        }
+        addQueueTask(queueKey, task, slowTaskQueues);
+    }
+
+    @Override
     public void addSlowTask(Object queueKey, Runnable runnable)
     {
         if (queueKey == null)
         {
-            taskExecutor.execute(runnable);
+            queueKey = runnable.toString();
         }
-        else
-        {
-            Task task = new DefaultTask(queueKey.toString(), runnable);
-            addQueueTask(queueKey, task, slowTaskQueues);
-        }
+        addQueueTask(queueKey, new DefaultTask(null, runnable), slowTaskQueues);
     }
 
     @Override
