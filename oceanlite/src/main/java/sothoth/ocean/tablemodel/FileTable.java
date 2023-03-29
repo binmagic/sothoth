@@ -296,6 +296,8 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
             e.printStackTrace();
         }
 
+        LOGGER.debug("table {} flush {} hot keys:{}...", name, hotKeys.size(), hotKeys.subList(0, Math.min(hotKeys.size(), 10)));
+
     }
 
     @Override
@@ -311,6 +313,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
             ObjectInputStream is = new ObjectInputStream(new FileInputStream(file));
             @SuppressWarnings("unchecked") List<K> hotKeys = (ArrayList<K>)is.readObject();
             hotKeys.parallelStream().forEach(this::getNoLock);
+            LOGGER.debug("table {} load {} hot keys:{}...", name, hotKeys.size(), hotKeys.subList(0, Math.min(hotKeys.size(), 10)));
         }
         catch (Exception e)
         {

@@ -296,7 +296,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         if (!hotKeys.isEmpty())
         {
             oceanDb.flushHotKeys(name, hotKeys);
-            LOGGER.debug("table {} flush hot keys: {}", name, hotKeys);
+            LOGGER.debug("table {} flush {} hot keys:{}...", name, hotKeys.size(), hotKeys.subList(0, Math.min(hotKeys.size(), 10)));
         }
 
     }
@@ -308,7 +308,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         if (!hotKeys.isEmpty())
         {
             hotKeys.parallelStream().forEach(this::getNoLock);
-            LOGGER.debug("table {} load hot keys:{}", name, hotKeys);
+            LOGGER.debug("table {} load {} hot keys:{}...", name, hotKeys.size(), hotKeys.subList(0, Math.min(hotKeys.size(), 10)));
         }
     }
 }
