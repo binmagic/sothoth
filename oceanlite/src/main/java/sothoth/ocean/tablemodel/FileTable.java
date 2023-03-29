@@ -12,6 +12,8 @@ import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.db.pagefile.FileOceanDb;
+import sothoth.ocean.util.UnitaryCache;
+import sothoth.ocean.util.UnitaryCacheBuilder;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,7 +23,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public abstract class FileTable<K, V> extends FlushableTable<K, V>
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
-    private final Cache<K, Record<K, V>> cached;
+    private final UnitaryCache<K, Record<K, V>> cached;
     private final AtomicLong nextKey = new AtomicLong();
 
     private ConcurrentHashMap<K, Record<K, V>> changed;
@@ -46,8 +48,13 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     {
         super(id, name, lockName);
         oceanDb = (FileOceanDb)OceanDb.getIns(OceanDbEnum.FILE);
-        Caffeine<Object, Object> caffeine = Caffeine.newBuilder().maximumSize(localCacheSize).expireAfterAccess(expireMinutes, TimeUnit.MINUTES);
-        cached = oceanDb.getRecordStatus() ? caffeine.recordStats().build() : caffeine.build();
+
+        UnitaryCacheBuilder<K, Record<K, V>> unitaryCacheBuilder = new UnitaryCacheBuilder<>();
+        unitaryCacheBuilder.setMainCacheMaximumSize(localCacheSize).setMainCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES)
+                .setMainCacheRecordStats(oceanDb.getRecordStatus());
+        unitaryCacheBuilder.setNullCacheMaximumSize(localCacheSize).setNullCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES);
+        cached = unitaryCacheBuilder.build();
+
         changed = Utils.newConcurrentHashMap();
         removed = Utils.newConcurrentHashSet();
         flushingChanged = Utils.newConcurrentHashMap();
@@ -79,6 +86,10 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     @Override
     protected Record<K, V> findRecord(K key, boolean withLock, RecordDbState recordDbState)
     {
+        if (cached.isCachedNull(key))
+        {
+            return null;
+        }
         Record<K, V> record = cached.getIfPresent(key);
         if (record != null)
         {
@@ -121,6 +132,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
         Octets value = oceanDb.find(id, marshalKey(key));
         if (value == null)
         {
+            cached.put(key, null);
             return null;
         }
 
@@ -132,6 +144,10 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     @Override
     protected Record<K, V> findRecordInCache(K key)
     {
+        if (cached.isCachedNull(key))
+        {
+            return null;
+        }
         Record<K, V> record = cached.getIfPresent(key);
         if (record != null)
         {
@@ -169,7 +185,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     @Override
     protected void removeRecord(K key)
     {
-        cached.invalidate(key);
+        cached.put(key, null);
         changed.remove(key);
         removed.add(key);
     }
