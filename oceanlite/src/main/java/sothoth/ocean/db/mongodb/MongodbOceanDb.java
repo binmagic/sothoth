@@ -25,12 +25,14 @@ import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static com.mongodb.MongoClientSettings.getDefaultCodecRegistry;
@@ -55,6 +57,7 @@ public class MongodbOceanDb implements OceanDb
      */
     private final Map<String, List<ChangedRecord>> changed = new HashMap<>();
     private final Map<String, Class<?>> tableClassMap = new HashMap<>();
+    private int maxWriteBatchSize = 1000;
 
     @Override
     public void init(Conf conf) throws Exception
@@ -64,6 +67,7 @@ public class MongodbOceanDb implements OceanDb
         CodecRegistry pojoCodecRegistry = fromRegistries(fromCodecs(new NumberStringCodec()), getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
         mongoClient = MongoClients.create(mongodb.getUri());
         database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
+        maxWriteBatchSize = mongodb.getMaxWriteBatchSize();
     }
 
     @Override
@@ -179,6 +183,7 @@ public class MongodbOceanDb implements OceanDb
         }
     }
 
+    @SuppressWarnings("checkstyle:UnnecessaryParentheses")
     private void flushRemoved(Map<String, Collection<Bson>> tmpCache)
     {
         // 并发执行BulkDelete操作
@@ -188,11 +193,35 @@ public class MongodbOceanDb implements OceanDb
             try
             {
                 List operations = values.parallelStream().map(bson -> new DeleteOneModel<Document>(bson)).collect(Collectors.toList());
-                database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
-                if (LOGGER.isDebugEnabled())
+                if (operations.size() <= maxWriteBatchSize)
                 {
-                    List<Object> idList = values.stream().map(MongodbOceanDb::getId).collect(Collectors.toList());
-                    LOGGER.debug("[Mongodb][bulkDelete][name={}][keys={}]", tableName, idList);
+                    database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+                    if (LOGGER.isDebugEnabled())
+                    {
+                        List<Object> idList = values.stream().map(MongodbOceanDb::getId).collect(Collectors.toList());
+                        LOGGER.debug("[Mongodb][bulkDelete][name={}][keys={}]", tableName, idList);
+                    }
+                }
+                else
+                {
+                    splitBatchBulk(operations, (subList) -> {
+                        // 处理一批
+                        database.getCollection(tableName).bulkWrite(subList, new BulkWriteOptions().ordered(false));
+                        if (LOGGER.isDebugEnabled())
+                        {
+                            List<Object> idList = new ArrayList<>();
+                            for (Object subItem : subList)
+                            {
+                                Bson filter = ((DeleteOneModel<?>)subItem).getFilter();
+                                Object id = getId(filter);
+                                if (id != null)
+                                {
+                                    idList.add(id);
+                                }
+                            }
+                            LOGGER.debug("[Mongodb][bulkDelete][name={}][keys={}]", tableName, idList);
+                        }
+                    });
                 }
             }
             catch (Exception e)
@@ -203,6 +232,7 @@ public class MongodbOceanDb implements OceanDb
         });
     }
 
+    @SuppressWarnings("checkstyle:UnnecessaryParentheses")
     private void flushNotExist(Map<String, List<Object>> tmpCache)
     {
         // 执行Insert操作
@@ -212,11 +242,34 @@ public class MongodbOceanDb implements OceanDb
             try
             {
                 MongoCollection collection = database.getCollection(tableName, tableClassMap.get(tableName));
-                collection.insertMany(values, new InsertManyOptions().ordered(false));
-                if (LOGGER.isDebugEnabled())
+                if (values.size() <= maxWriteBatchSize)
                 {
-                    List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("id")).collect(Collectors.toList());
-                    LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, idList);
+                    collection.insertMany(values, new InsertManyOptions().ordered(false));
+                    if (LOGGER.isDebugEnabled())
+                    {
+                        List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("id")).collect(Collectors.toList());
+                        LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, idList);
+                    }
+                }
+                else
+                {
+                    splitBatchBulk(values, (subList) -> {
+                        // 处理一批
+                        collection.insertMany(subList, new InsertManyOptions().ordered(false));
+                        if (LOGGER.isDebugEnabled())
+                        {
+                            List<Object> idList = new ArrayList<>();
+                            for (Object subItem : subList)
+                            {
+                                Object id = ((ValueMap)subItem).toValueMap().get("id");
+                                if (id != null)
+                                {
+                                    idList.add(id);
+                                }
+                            }
+                            LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, idList);
+                        }
+                    });
                 }
             }
             catch (Exception ex)
@@ -227,6 +280,7 @@ public class MongodbOceanDb implements OceanDb
         });
     }
 
+    @SuppressWarnings("checkstyle:UnnecessaryParentheses")
     private void flushChanged(Map<String, List<ChangedRecord>> tmpCache)
     {
         // 执行Upsert操作
@@ -236,11 +290,35 @@ public class MongodbOceanDb implements OceanDb
             try
             {
                 List operations = values.parallelStream().map(this::toReplaceModel).collect(Collectors.toList());
-                database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(operations, new BulkWriteOptions().ordered(false));
-                if (LOGGER.isDebugEnabled())
+                if (operations.size() <= maxWriteBatchSize)
                 {
-                    List<Object> idList = values.stream().map(cr -> getId(cr.filterBson)).collect(Collectors.toList());
-                    LOGGER.debug("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList);
+                    database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+                    if (LOGGER.isDebugEnabled())
+                    {
+                        List<Object> idList = values.stream().map(cr -> getId(cr.filterBson)).collect(Collectors.toList());
+                        LOGGER.debug("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList);
+                    }
+                }
+                else
+                {
+                    splitBatchBulk(operations, (subList) -> {
+                        // 处理一批
+                        database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(subList, new BulkWriteOptions().ordered(false));
+                        if (LOGGER.isDebugEnabled())
+                        {
+                            List<Object> idList = new ArrayList<>();
+                            for (Object subItem : subList)
+                            {
+                                Bson filter = ((ReplaceOneModel<?>)subItem).getFilter();
+                                Object id = getId(filter);
+                                if (id != null)
+                                {
+                                    idList.add(id);
+                                }
+                            }
+                            LOGGER.debug("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList);
+                        }
+                    });
                 }
             }
             catch (Exception e)
@@ -250,6 +328,26 @@ public class MongodbOceanDb implements OceanDb
                 LOGGER.error("[Mongodb][bulkReplace][name={}][keys={}][realIds={}]", tableName, idList, idList2, e);
             }
         });
+    }
+
+    /**
+     * 分批进行批出来
+     *
+     * @param allOperations
+     * @param onceBatchConsumer
+     */
+    private void splitBatchBulk(List allOperations, Consumer<List> onceBatchConsumer)
+    {
+        int startIndex = 0;
+        int totalSize = allOperations.size();
+        while (startIndex < totalSize)
+        {
+            int endIndex = Math.min(startIndex + maxWriteBatchSize, totalSize);
+            List subList = allOperations.subList(startIndex, endIndex);
+            // 处理一批
+            onceBatchConsumer.accept(subList);
+            startIndex += maxWriteBatchSize;
+        }
     }
 
     private WriteModel<?> toReplaceModel(ChangedRecord cr)
