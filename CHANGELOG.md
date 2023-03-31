@@ -15,7 +15,7 @@
 ## 0.0.3
 
 ### Added
-- 配置增加 MaxWriteBatchSize [zc]  
+- 配置增加 MaxWriteBatchSize [zc] done
 - 软删除 [zc]  
 - ocean-gen 打包，两个module， 打单包  [ly]  
 - RecordLock  sync 使用 lockInterruptly & MongodbOceanDb::cleanupLocks 使用 trylock [ww]  
