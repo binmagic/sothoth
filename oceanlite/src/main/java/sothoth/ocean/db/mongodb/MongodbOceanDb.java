@@ -331,10 +331,10 @@ public class MongodbOceanDb implements OceanDb
     }
 
     /**
-     * 分批进行批出来
+     * 分批进行批处理
      *
-     * @param allOperations
-     * @param onceBatchConsumer
+     * @param allOperations 所有db操作list
+     * @param onceBatchConsumer 某一批次DB操作的逻辑
      */
     private void splitBatchBulk(List allOperations, Consumer<List> onceBatchConsumer)
     {
