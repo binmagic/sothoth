@@ -189,7 +189,14 @@ public final class RecordLocks
 
             while (true)
             {
-                sync.lock();
+                try
+                {
+                    sync.lockInterruptibly();
+                }
+                catch (InterruptedException e)
+                {
+                    throw new OceanLockInterrupted(e);
+                }
                 synchronized (this)
                 {
                     if (waitingList.peekFirst() == arg)
@@ -210,7 +217,14 @@ public final class RecordLocks
          */
         public boolean lockAndCheck(long arg)
         {
-            sync.lock();
+            try
+            {
+                sync.lockInterruptibly();
+            }
+            catch (InterruptedException e)
+            {
+                throw new OceanLockInterrupted(e);
+            }
             synchronized (this)
             {
                 boolean result = waitingList.isEmpty() || (ASCENDING ? arg < waitingList.peekFirst() : arg > waitingList.peekFirst());

@@ -10,6 +10,7 @@ import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.tablemodel.Flushable;
 import sothoth.ocean.tablemodel.FlushableTable;
 import sothoth.ocean.tablemodel.TableManager;
+import sothoth.ocean.transaction.OceanLockInterrupted;
 import sothoth.ocean.transaction.RecordLocks;
 
 import java.util.HashMap;
@@ -326,7 +327,14 @@ public final class Ocean
         LOGGER.info("ocean cleanup locks begin");
         Lock lock = getFlushWriteLock();
         // Stop the world
-        lock.lock();
+        try
+        {
+            lock.lockInterruptibly();
+        }
+        catch (InterruptedException e)
+        {
+            throw new OceanLockInterrupted(e);
+        }
         try
         {
             RecordLocks.getInstance().cleanup();

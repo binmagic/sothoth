@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sothoth.concurrent.Task;
 import sothoth.ocean.transaction.LockOrderException;
+import sothoth.ocean.transaction.OceanLockInterrupted;
 import sothoth.ocean.transaction.Transaction;
 
 import java.util.List;
@@ -116,7 +117,14 @@ public abstract class Procedure extends Task
             trans.setProcedureId(id);
             // 这里获得的是一个Ocean框架全局读锁，也就是当系统flush或者清理锁的时候不能执行Procedure
             final Lock lock = Ocean.getInstance().getFlushReadLock();
-            lock.lock();
+            try
+            {
+                lock.lockInterruptibly();
+            }
+            catch (InterruptedException e)
+            {
+                throw new OceanLockInterrupted(e);
+            }
 
             long procedureBeginTime = System.currentTimeMillis();
             try
