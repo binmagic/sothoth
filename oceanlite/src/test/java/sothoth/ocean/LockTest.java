@@ -2,11 +2,17 @@ package sothoth.ocean;
 
 import org.junit.Assert;
 import org.junit.Test;
+import sothoth.ocean.transaction.LockOrderException;
 import sothoth.ocean.transaction.LockStatus;
 import sothoth.ocean.transaction.RecordKey;
 import sothoth.ocean.transaction.RecordLocks;
 import sothoth.test.ocean.table.CellMongodbTable;
+import sothoth.test.ocean.table.IntIntTable;
 import sothoth.test.ocean.table.TestMemoryTable;
+
+import java.util.Random;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class LockTest extends AbstractOceanTest
 {
@@ -142,5 +148,104 @@ public class LockTest extends AbstractOceanTest
         Thread.sleep(200);
         Assert.assertTrue(data.costTime1 < 10);
         Assert.assertTrue(data.costTime2 > 110);
+    }
+
+
+    /**
+     * 1.测试 {@link sothoth.ocean.transaction.RecordLocks#ASCENDING}对锁异常影响
+     * 2.测试 {@link Procedure#id}生成时机对锁异常影响
+     * @throws InterruptedException
+     */
+    @Test
+    public void testLockException() throws InterruptedException
+    {
+        final AtomicInteger addTotal = new AtomicInteger(0);
+        final AtomicInteger subTotal = new AtomicInteger(0);
+        final int leftRange = 0;
+        final int rightRange = 10;
+        final AtomicInteger oldTotal = new AtomicInteger(0);
+        final AtomicInteger newTotal = new AtomicInteger(0);
+        int threads = 1_00_000;
+        int sleepBefore = 1;
+        int sleepAfter = 2;
+
+        final CountDownLatch countDownLatch = new CountDownLatch(threads);
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                for (int i = leftRange; i < rightRange - leftRange; i++)
+                {
+                    Integer old = IntIntTable.get(i);
+                    if (old != null)
+                    {
+                        oldTotal.addAndGet(old);
+                    }
+                }
+                return true;
+            }
+        }.call();
+
+        for (int i = 0; i < threads; i++)
+        {
+            new Procedure()
+            {
+                @Override
+                protected boolean process() throws Exception
+                {
+                    Random random = new Random();
+                    Thread.sleep(random.nextInt(sleepBefore));
+                    for (int i = leftRange; i < leftRange + random.nextInt(rightRange - leftRange); i++)
+                    {
+                        Integer old = IntIntTable.get(i);
+                        if (old == null)
+                        {
+                            old = 0;
+                            IntIntTable.add(i, old);
+                        }
+                        int change = random.nextInt(100);
+                        if (random.nextBoolean())
+                        {
+                            IntIntTable.put(i, old + change);
+                            addTotal.addAndGet(change);
+                        }
+                        else
+                        {
+                            IntIntTable.put(i, old - change);
+                            subTotal.addAndGet(change);
+                        }
+                    }
+                    Thread.sleep(random.nextInt(sleepAfter));
+                    countDownLatch.countDown();
+                    return true;
+                }
+            }.submit();
+        }
+
+        countDownLatch.await();
+
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                Random random = new Random();
+                for (int i = leftRange; i < rightRange - leftRange; i++)
+                {
+                    Integer old = IntIntTable.get(i);
+                    if (old != null)
+                    {
+                        newTotal.addAndGet(old);
+                    }
+                }
+                return true;
+            }
+        }.call();
+
+        Assert.assertEquals(oldTotal.get(), newTotal.get() - addTotal.get() + subTotal.get());
+
+        Assert.assertEquals(LockOrderException.COUNT.get(), 0);
+
     }
 }
