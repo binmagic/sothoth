@@ -148,6 +148,8 @@ public final class RecordLocks
         }
     }
 
+    public static final boolean ASCENDING = true;
+
     private static final class RecordLock
     {
         private final ReentrantLock sync = new ReentrantLock(true);
@@ -177,7 +179,7 @@ public final class RecordLocks
             {
                 if (!waitingList.isEmpty())
                 {
-                    if (arg > waitingList.peekLast())
+                    if (ASCENDING ? arg < waitingList.peekLast() : arg > waitingList.peekLast())
                     {
                         throw new LockOrderException();
                     }
@@ -211,7 +213,7 @@ public final class RecordLocks
             sync.lock();
             synchronized (this)
             {
-                boolean result = waitingList.isEmpty() || arg > waitingList.peekFirst();
+                boolean result = waitingList.isEmpty() || (ASCENDING ? arg < waitingList.peekFirst() : arg > waitingList.peekFirst());
                 waitingList.addFirst(arg);
                 return result;
             }

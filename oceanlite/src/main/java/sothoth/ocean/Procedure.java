@@ -27,7 +27,7 @@ public abstract class Procedure extends Task
     // listeners
     private static final List<Result> LISTENERS = new CopyOnWriteArrayList<>();
 
-    protected final long id = NEXT_ID.incrementAndGet();
+    protected long id;
     private int redoNum = 0;
     private int maxRedoNum = 8;
 
@@ -80,6 +80,7 @@ public abstract class Procedure extends Task
         final Transaction trans = Transaction.begin();
         final boolean isTopTransaction = trans.isTop();
 
+        beforeProcess();
         if (!isTopTransaction)
         {
             // 创建一个新的保存点，i是保存点的序号，用于回滚。
@@ -160,6 +161,11 @@ public abstract class Procedure extends Task
             }
         }
         return false;
+    }
+
+    private void beforeProcess()
+    {
+        this.id = NEXT_ID.incrementAndGet();
     }
 
     private void afterProcess(Transaction trans, boolean result)
