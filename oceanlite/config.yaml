@@ -21,3 +21,4 @@ mongodb:
   uri: "mongodb://localhost/"
   database: sample
   maxWriteBatchSize: 1000
+  softRemove: false

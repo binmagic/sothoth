@@ -1,6 +1,7 @@
 package sothoth.test.junit;
 
 import org.junit.Test;
+import sothoth.ocean.Ocean;
 import sothoth.ocean.Procedure;
 import sothoth.test.ocean.bean.AccountData;
 import sothoth.test.ocean.table.AccountMongodbTable;
@@ -31,7 +32,7 @@ public class MongodbBatchBulkTest extends OceanTest
             Procedure addProcedure = new AddAccountProcedure(account, i + roleId, ResultEnum.TRUE);
             addProcedure.call();
         }
-        Thread.sleep(sleepMs);
+        Ocean.getInstance().flush();
 
         for (int i = 0; i < loopNum; i++)
         {
@@ -41,7 +42,7 @@ public class MongodbBatchBulkTest extends OceanTest
             Procedure updateProcedure = new UpdateAccountProcedure(account, accountData, roleId2, ResultEnum.TRUE);
             updateProcedure.call();
         }
-        Thread.sleep(sleepMs);
+        Ocean.getInstance().flush();
 
         for (int i = 0; i < loopNum; i++)
         {
@@ -49,7 +50,7 @@ public class MongodbBatchBulkTest extends OceanTest
             Procedure delProcedure = new DeleteAccountProcedure(account, ResultEnum.TRUE);
             delProcedure.call();
         }
-        Thread.sleep(sleepMs);
+        Ocean.getInstance().flush();
     }
 
 }

@@ -6,9 +6,12 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.BulkWriteOptions;
 import com.mongodb.client.model.DeleteOneModel;
+import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.InsertManyOptions;
 import com.mongodb.client.model.ReplaceOneModel;
 import com.mongodb.client.model.ReplaceOptions;
+import com.mongodb.client.model.UpdateOneModel;
+import com.mongodb.client.model.Updates;
 import com.mongodb.client.model.WriteModel;
 import org.bson.BsonValue;
 import org.bson.Document;
@@ -16,6 +19,7 @@ import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
 import org.bson.conversions.Bson;
+import org.checkerframework.checker.units.qual.K;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sothoth.ocean.base.Conf;
@@ -45,6 +49,10 @@ public class MongodbOceanDb implements OceanDb
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     private static final String TABLE_IDX = "tableIdx";
+    /**
+     * 软删除标记
+     */
+    private static final String SOFT_REMOVE_KEY = "_removed";
     private MongoClient mongoClient;
     private MongoDatabase database;
     private final Map<String, List<Object>> notExists = new HashMap<>();
@@ -58,6 +66,7 @@ public class MongodbOceanDb implements OceanDb
     private final Map<String, List<ChangedRecord>> changed = new HashMap<>();
     private final Map<String, Class<?>> tableClassMap = new HashMap<>();
     private int maxWriteBatchSize = 1000;
+    private boolean softRemove;
 
     @Override
     public void init(Conf conf) throws Exception
@@ -68,6 +77,7 @@ public class MongodbOceanDb implements OceanDb
         mongoClient = MongoClients.create(mongodb.getUri());
         database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
         maxWriteBatchSize = mongodb.getMaxWriteBatchSize();
+        softRemove = mongodb.isSoftRemove();
     }
 
     @Override
@@ -130,20 +140,48 @@ public class MongodbOceanDb implements OceanDb
             {
                 Class<? extends Value<?, ?>> valueClass = ValueTranslator.translateClass(key.getClass(), clazz);
                 assert valueClass != null;
-                Value<?, ?> value = database.getCollection(name, valueClass).find(eq(keyName, key)).first();
+                Value<?, ?> value = null;
+                if (!softRemove)
+                {
+                    value = database.getCollection(name, valueClass).find(eq(keyName, key)).first();
+                }
+                else
+                {
+                    Bson orQuery = softRemoveQuery(keyName, key);
+                    value = database.getCollection(name, valueClass).find(orQuery).first();
+                }
+
                 if (value == null)
                 {
                     return null;
                 }
                 return (V)value.getValue();
             }
-            return database.getCollection(name, clazz).find(eq(keyName, key)).first();
+
+            if (!softRemove)
+            {
+                return database.getCollection(name, clazz).find(eq(keyName, key)).first();
+            }
+            else
+            {
+                Bson orQuery = softRemoveQuery(keyName, key);
+                return database.getCollection(name, clazz).find(orQuery).first();
+            }
         }
         catch (Exception e)
         {
             LOGGER.error("[Mongodb][find][name={}][key={}][class={}]", name, key, clazz.getSimpleName(), e);
         }
         return null;
+    }
+
+    private <K> Bson softRemoveQuery(String keyName, K key)
+    {
+        // 无软删除标记字段
+        Bson query1 = Filters.and(eq(keyName, key), Filters.exists(SOFT_REMOVE_KEY, false));
+        // 有软删除标记字段，且为false
+        Bson query2 = Filters.and(eq(keyName, key), eq(SOFT_REMOVE_KEY, false));
+        return Filters.or(query1, query2);
     }
 
     public void put(String tableName, String keyName, Object key, Object value, DbState dbState)
@@ -183,8 +221,20 @@ public class MongodbOceanDb implements OceanDb
         }
     }
 
-    @SuppressWarnings("checkstyle:UnnecessaryParentheses")
     private void flushRemoved(Map<String, Collection<Bson>> tmpCache)
+    {
+        if (!softRemove)
+        {
+            doFlushRemoved(tmpCache);
+        }
+        else
+        {
+            flushSoftRemove(tmpCache);
+        }
+    }
+
+    @SuppressWarnings("checkstyle:UnnecessaryParentheses")
+    private void doFlushRemoved(Map<String, Collection<Bson>> tmpCache)
     {
         // 并发执行BulkDelete操作
         tmpCache.entrySet().parallelStream().forEach(entry -> {
@@ -228,6 +278,55 @@ public class MongodbOceanDb implements OceanDb
             {
                 List<Object> idList = values.stream().map(MongodbOceanDb::getId).collect(Collectors.toList());
                 LOGGER.error("[Mongodb][bulkDelete][name={}][keys={}]", tableName, idList, e);
+            }
+        });
+    }
+
+    @SuppressWarnings("checkstyle:UnnecessaryParentheses")
+    private void flushSoftRemove(Map<String, Collection<Bson>> tmpCache)
+    {
+        // 并发执行BulkDelete操作
+        tmpCache.entrySet().parallelStream().forEach(entry -> {
+            String tableName = entry.getKey();
+            Collection<Bson> values = entry.getValue();
+            try
+            {
+                List operations = values.parallelStream().map(bson -> new UpdateOneModel<Document>(bson, Updates.set(SOFT_REMOVE_KEY, true))).collect(Collectors.toList());
+                if (operations.size() <= maxWriteBatchSize)
+                {
+                    database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+                    if (LOGGER.isDebugEnabled())
+                    {
+                        List<Object> idList = values.stream().map(MongodbOceanDb::getId).collect(Collectors.toList());
+                        LOGGER.debug("[Mongodb][bulkSoftRemove][name={}][keys={}]", tableName, idList);
+                    }
+                }
+                else
+                {
+                    splitBatchBulk(operations, (subList) -> {
+                        // 处理一批
+                        database.getCollection(tableName).bulkWrite(subList, new BulkWriteOptions().ordered(false));
+                        if (LOGGER.isDebugEnabled())
+                        {
+                            List<Object> idList = new ArrayList<>();
+                            for (Object subItem : subList)
+                            {
+                                Bson filter = ((UpdateOneModel<?>)subItem).getFilter();
+                                Object id = getId(filter);
+                                if (id != null)
+                                {
+                                    idList.add(id);
+                                }
+                            }
+                            LOGGER.debug("[Mongodb][bulkSoftRemove][name={}][keys={}]", tableName, idList);
+                        }
+                    });
+                }
+            }
+            catch (Exception e)
+            {
+                List<Object> idList = values.stream().map(MongodbOceanDb::getId).collect(Collectors.toList());
+                LOGGER.error("[Mongodb][bulkSoftRemove][name={}][keys={}]", tableName, idList, e);
             }
         });
     }
