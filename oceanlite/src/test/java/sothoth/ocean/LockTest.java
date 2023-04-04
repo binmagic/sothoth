@@ -152,8 +152,8 @@ public class LockTest extends AbstractOceanTest
 
 
     /**
-     * 1.测试 {@link sothoth.ocean.transaction.RecordLocks#ASCENDING}对锁异常影响
-     * 2.测试 {@link Procedure#id}生成时机对锁异常影响
+     * 1.测试 {@link sothoth.ocean.transaction.RecordLocks#ASCENDING}对锁异常影响 2.测试 {@link Procedure#id}生成时机对锁异常影响
+     *
      * @throws InterruptedException
      */
     @Test
@@ -247,5 +247,34 @@ public class LockTest extends AbstractOceanTest
 
         Assert.assertEquals(LockOrderException.COUNT.get(), 0);
 
+    }
+
+    @Test
+    public void testLockInterruptibly() throws Exception
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                IntIntTable.get(1);
+                Thread.sleep(100_000);
+                return true;
+            }
+        }.submit();
+
+        Thread.sleep(100);
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                IntIntTable.get(1);
+                Thread.sleep(100_000);
+                return true;
+            }
+        }.submit();
+        Ocean.getInstance().stop();
+        System.out.println("ok");
     }
 }

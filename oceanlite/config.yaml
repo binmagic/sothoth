@@ -1,5 +1,5 @@
 id: 1001
-threadNum: 10
+threadNum: 200
 flushPeriod: 6
 oceanDbs:
   - MONGODB
