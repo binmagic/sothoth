@@ -1,13 +1,16 @@
 package sothoth.ocean;
 
+import meta.common.io.Octets;
 import org.junit.Assert;
 import org.junit.Test;
 import sothoth.test.ocean.bean.ComplexTestBean;
 import sothoth.test.ocean.bean.Int2StringTestBean;
 import sothoth.test.ocean.bean.ItemBean;
+import sothoth.test.ocean.bean.OctetsBean;
 import sothoth.test.ocean.bean.TestBean;
 import sothoth.test.ocean.table.ComplexMongodbTable;
 import sothoth.test.ocean.table.Int2StringMongodbTable;
+import sothoth.test.ocean.table.OctetsTestTable;
 import sothoth.test.ocean.table.TestMongodbTable;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -169,6 +172,32 @@ public class MongodbTableTest extends AbstractOceanTest
 
         Int2StringTestBean queryResult = Int2StringMongodbTable.getNoLock(tableKey);
         Assert.assertEquals(Integer.toString(userId), queryResult.getUserId());
+    }
+
+    @Test
+    public void testOctets()
+    {
+        long tableKey = ThreadLocalRandom.current().nextLong();
+        new Procedure()
+        {
+            @Override
+            protected boolean process()
+            {
+                OctetsBean bean = new OctetsBean();
+                bean.setRecordId(1);
+                bean.setValue(new Octets().push(200));
+                bean.getSubRecords().add(new Octets().push("hello"));
+                bean.getSubRecords().add(new Octets().push("world"));
+                return OctetsTestTable.add(tableKey, bean);
+            }
+        }.call();
+
+        Ocean.getInstance().flush();
+        OctetsTestTable.getTable().invalidateCache(tableKey);
+
+        OctetsBean octetsBean = OctetsTestTable.getNoLock(tableKey);
+        Assert.assertEquals(200, octetsBean.getValue().popInt());
+        Assert.assertEquals("world", octetsBean.getSubRecords().get(1).popString());
     }
 
     private static void addBean(long beanKey, TestBean bean)

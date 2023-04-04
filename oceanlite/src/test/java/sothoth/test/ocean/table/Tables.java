@@ -21,6 +21,7 @@ public final class Tables
         LongLongTable.newInstance();
         StrIntTable.newInstance();
         LongIntTable.newInstance();
+        OctetsTestTable.newInstance();
         IntStrTable.newInstance();
         StrLongTable.newInstance();
         StrStrTable.newInstance();

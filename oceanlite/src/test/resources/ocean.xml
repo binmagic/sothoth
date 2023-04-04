@@ -52,5 +52,12 @@
     </bean>
     <table cache="10000" key="long" lock="rolelock" name="NumberMongodbTable" persist="mongodb" value="NumberBox"/>
     
+    <bean name="OctetsBean">
+        <variable name="recordId" type="int"/>
+        <variable name="value" type="octets"/>
+        <variable name="subRecords" type="list" value="octets"/>
+    </bean>
+    <table cache="10000" key="long" lock="common" name="OctetsTestTable" persist="mongodb" value="OctetsBean"/>
+    
     <import file="oceanlite\src\test\resources\bag.xml"/>
 </ocean>

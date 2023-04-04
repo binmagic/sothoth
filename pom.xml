@@ -18,6 +18,7 @@
         <module>oceanlite</module>
         <module>concurrent</module>
         <module>ocean-gen</module>
+        <module>ocean-gen-sample</module>
     </modules>
     
     <licenses>
