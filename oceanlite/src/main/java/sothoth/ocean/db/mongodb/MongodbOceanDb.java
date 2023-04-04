@@ -291,7 +291,8 @@ public class MongodbOceanDb implements OceanDb
             Collection<Bson> values = entry.getValue();
             try
             {
-                List operations = values.parallelStream().map(bson -> new UpdateOneModel<Document>(bson, Updates.set(SOFT_REMOVE_KEY, true))).collect(Collectors.toList());
+                List operations = values.parallelStream().map(bson -> new UpdateOneModel<Document>(
+                    bson, Updates.set(SOFT_REMOVE_KEY, true))).collect(Collectors.toList());
                 if (operations.size() <= maxWriteBatchSize)
                 {
                     database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
