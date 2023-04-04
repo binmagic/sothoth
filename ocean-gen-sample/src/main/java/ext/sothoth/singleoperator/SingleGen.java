@@ -1,6 +1,5 @@
 package ext.sothoth.singleoperator;
 
-
 import oceangen.Main;
 
 public class SingleGen
