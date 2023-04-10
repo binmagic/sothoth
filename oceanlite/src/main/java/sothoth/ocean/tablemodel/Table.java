@@ -1,6 +1,8 @@
 package sothoth.ocean.tablemodel;
 
 import meta.common.io.Octets;
+import meta.common.util.TimeUtils;
+import sothoth.ocean.Ocean;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
@@ -13,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class Table<K, V> implements ITable
 {
@@ -29,6 +32,14 @@ public abstract class Table<K, V> implements ITable
     Map<String, Change> initialChanges = null;
     final ListenerMap<K, V> listeners = new ListenerMap<>();
     final ThreadLocal<Boolean> haveListener = new ThreadLocal<>();
+
+    public ConcurrentHashMap<K, Long> getKey2changeTime()
+    {
+        return key2changeTime;
+    }
+
+    final ConcurrentHashMap<K, Long> key2changeTime = new ConcurrentHashMap<>();
+    final boolean needCacheChangedKey;
     /**
      * 仅仅为了事务处理而存在的线程级缓存
      */
@@ -42,6 +53,7 @@ public abstract class Table<K, V> implements ITable
         //        lockOrder = Ocean.INSTANCE.getLockOrder(this.lockName);
         TableManager.getInstance().addTable(this);
         LockOrderChecker.INSTANCE.addLockNameAndTableId(lockName, id);
+        needCacheChangedKey = HotspotManger.getInstance().needCacheChangedKey(name);
     }
 
     public final void setLockOrder(final int lockOrder)
@@ -554,6 +566,10 @@ public abstract class Table<K, V> implements ITable
             if (state == Record.State.ADD || state == Record.State.REPLACE || state == Record.State.CHANGE)
             {
                 putRecord(record);
+                if (needCacheChangedKey)
+                {
+                    key2changeTime.put(record.key, TimeUtils.timeMills());
+                }
                 record.setStateNoLog(Record.State.NO_CHANGE);
             }
             else if (state == Record.State.REMOVE)

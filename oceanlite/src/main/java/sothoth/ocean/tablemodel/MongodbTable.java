@@ -13,7 +13,6 @@ import sothoth.ocean.util.UnitaryCache;
 import sothoth.ocean.util.UnitaryCacheBuilder;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -287,6 +286,11 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     @Override
     public void flushHotKeys()
     {
+        oceanDb.flushHotKeysV2(name, getKey2changeTime(), this.getClass());
+    }
+
+    public void flushHotKeysV1()
+    {
         Set<K> cachedKeys = cached.asMap().keySet();
         Set<K> cacheNullKeys = nullCached.asMap().keySet();
 
@@ -295,20 +299,29 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 
         if (!hotKeys.isEmpty())
         {
-            oceanDb.flushHotKeys(name, hotKeys);
+            oceanDb.flushHotKeysV1(name, hotKeys);
             LOGGER.debug("table {} flush {} hot keys:{}...", name, hotKeys.size(), hotKeys.subList(0, Math.min(hotKeys.size(), 10)));
         }
-
     }
 
     @Override
     public void loadHotKeys()
     {
-        @SuppressWarnings("unchecked") List<K> hotKeys = (List<K>)oceanDb.loadHotKeys(name);
-        if (!hotKeys.isEmpty())
+
+        if (!HotspotManger.getInstance().needCacheChangedKey(name))
         {
-            hotKeys.parallelStream().forEach(this::getNoLock);
-            LOGGER.debug("table {} load {} hot keys:{}...", name, hotKeys.size(), hotKeys.subList(0, Math.min(hotKeys.size(), 10)));
+            return;
         }
+        @SuppressWarnings("unchecked") Set<Object> hotKeys = (Set<Object>)oceanDb.loadHotKeysV2(name, this.getClass());
+
+        String tableGroup = HotspotManger.getInstance().getTableGroup(name);
+
+        HotspotManger.getInstance().collectGroupHotKeys(tableGroup, hotKeys);
+
+        //        if (!hotKeys.isEmpty())
+        //        {
+        //            hotKeys.parallelStream().forEach(this::getNoLock);
+        //            LOGGER.debug("table {} load {} hot keys", name, hotKeys.size());
+        //        }
     }
 }

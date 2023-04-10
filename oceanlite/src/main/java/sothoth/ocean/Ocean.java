@@ -9,6 +9,7 @@ import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.tablemodel.Flushable;
 import sothoth.ocean.tablemodel.FlushableTable;
+import sothoth.ocean.tablemodel.HotspotManger;
 import sothoth.ocean.tablemodel.TableManager;
 import sothoth.ocean.transaction.LockOrderChecker;
 import sothoth.ocean.transaction.OceanLockInterrupted;
@@ -96,6 +97,7 @@ public final class Ocean
         {
             return;
         }
+        HotspotManger.getInstance().init();
         this.id = conf.getId();
         if (id < 0 || id >= 4096)
         {
@@ -121,8 +123,8 @@ public final class Ocean
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
         LockOrderChecker.INSTANCE.initializeLockIdMap();
 
-        TableManager.getInstance().getAllTable().parallelStream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t)
-                .forEach(Flushable::loadHotKeys);
+        TableManager.getInstance().getAllTable().stream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t).forEach(Flushable::loadHotKeys);
+        HotspotManger.getInstance().doLoadHotData();
 
         flushPeriod = conf.getFlushPeriod();
         flushExecutor = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("ocean-flush-thread"));
@@ -319,8 +321,8 @@ public final class Ocean
      */
     private void onWriteLockFetchFailure()
     {
-        String head =
-            String.format("ocean flush try lock timeout, next procedure id is %d, %d running procedure are ", Procedure.NEXT_ID.get(), runningProcedureCount.get());
+        String head = String.format("ocean flush try lock timeout, next procedure id is %d, %d running procedure are ", Procedure.NEXT_ID.get(),
+                runningProcedureCount.get());
         String content = head + '{' + dumpRunningProcedureInfo() + '}';
         LOGGER.warn(content);
     }

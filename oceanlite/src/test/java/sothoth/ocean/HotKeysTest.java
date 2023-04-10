@@ -6,6 +6,7 @@ import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.db.mongodb.MongodbOceanDb;
 import sothoth.ocean.tablemodel.FileTable;
+import sothoth.ocean.tablemodel.HotspotManger;
 import sothoth.ocean.tablemodel.MongodbBeanTable;
 import sothoth.test.ocean.table.AccountMongodbTable;
 import sothoth.test.ocean.table.IntIntFileTable;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -55,16 +57,16 @@ public class HotKeysTest extends AbstractOceanTest
 
         ((MongodbBeanTable<?, ?>)AccountMongodbTable.getTable()).flushHotKeys();
         MongodbOceanDb mongodbOceanDb = (MongodbOceanDb)OceanDb.getIns(OceanDbEnum.MONGODB);
-        List<Object> hotKeys = mongodbOceanDb.loadHotKeys(tableName);
+        Set<?> hotKeys = mongodbOceanDb.loadHotKeysV1(tableName);
 
         Assert.assertTrue(hotKeys.containsAll(accounts));
 
     }
 
     @Test
-    public void hotKeyBenchmarkTest_putData()
+    public void hotKeyBenchmarkTest_putData() throws InterruptedException
     {
-        int maxCount = 1_000_000;
+        int maxCount = 1_000;
         List<Integer> keys = new ArrayList<>(maxCount);
         for (int i = 0; i < maxCount; i++)
         {
@@ -81,15 +83,13 @@ public class HotKeysTest extends AbstractOceanTest
                 @Override
                 protected boolean process() throws Exception
                 {
-                    if (IntIntFileTable.get(i) != null)
-                    {
-                        IntIntFileTable.remove(i);
-                    }
-                    IntIntFileTable.add(i, i);
+                    IntIntFileTable.put(i, i - 10);
+                    Thread.sleep(new Random().nextInt(100));
                     return true;
                 }
             }.call();
         });
+        Thread.sleep(2000);
         System.out.printf("put data done, use %d secs\n", (System.currentTimeMillis() - t1) / 1000);
 
     }
@@ -201,6 +201,12 @@ public class HotKeysTest extends AbstractOceanTest
             }
         };
         p2.submit();
+    }
+
+    @Test
+    public void testHotspotCfg() throws Exception
+    {
+        HotspotManger.getInstance().init();
     }
 
 }

@@ -1,0 +1,35 @@
+<cfg>
+    <group name="role">
+        <major>
+            <table name="LongIntTable" updateTime="48"/>
+            <table name="LongLongTable" updateTime="48"/>
+        </major>
+        
+        <minor>
+            <table name="LongLongTable"/>
+            <table name="LongStrTable"/>
+        </minor>
+    </group>
+    
+    
+    <group name="account">
+        <major>
+            <table name="AccountMongodbTable" updateTime="48"/>
+        </major>
+        
+        <minor>
+            <table name="StrIntTable"/>
+            <table name="StrLongTable"/>
+            <table name="StrStrTable"/>
+            <table name="AccountFileTable"/>
+        </minor>
+    </group>
+    
+    <group name="test">
+        <major>
+            <table name="intintfiletable" updateTime="48"/>
+        </major>
+        
+    </group>
+    
+</cfg>

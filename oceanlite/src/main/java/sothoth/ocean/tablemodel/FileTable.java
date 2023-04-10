@@ -2,6 +2,8 @@ package sothoth.ocean.tablemodel;
 
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import meta.common.io.Octets;
+import meta.common.util.Pair;
+import meta.common.util.TimeUtils;
 import meta.common.util.concurrent.ConcurrentHashSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +22,8 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -273,6 +277,11 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     @Override
     public void flushHotKeys()
     {
+        flushHotKeysV2();
+    }
+
+    private void flushHotKeysV1()
+    {
         List<K> hotKeys = new ArrayList<>(cached.asMap().keySet());
 
         final File file = new File(System.getProperty("user.dir") + File.separator + "_hotKeys_" + File.separator + name);
@@ -297,11 +306,76 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
         }
 
         LOGGER.debug("table {} flush {} hot keys:{}...", name, hotKeys.size(), hotKeys.subList(0, Math.min(hotKeys.size(), 10)));
+    }
 
+    Comparator<Pair<K, Long>> comparator = new Comparator<>()
+    {
+        @Override
+        public int compare(Pair<K, Long> o1, Pair<K, Long> o2)
+        {
+            return (int)(o2.getValue() - o1.getValue());
+        }
+    };
+
+    private void flushHotKeysV2()
+    {
+        Map<K, Long> key2changeTime = getKey2changeTime();
+        if (key2changeTime.isEmpty())
+        {
+            return;
+        }
+        try
+        {
+
+            final File file = new File(System.getProperty("user.dir") + File.separator + "_keyAndUpdateTime_" + File.separator + name);
+            if (!file.getParentFile().exists())
+            {
+                file.getParentFile().mkdirs();
+            }
+            ArrayList<Pair<K, Long>> keyAndUpdateTimes = new ArrayList<>(key2changeTime.size());
+            int index = 0;
+            if (file.exists())
+            {
+                ObjectInputStream is = new ObjectInputStream(new FileInputStream(file));
+                ArrayList<Pair<K, Long>> keyAndUpdateTimesInFile = (ArrayList<Pair<K, Long>>)is.readObject();
+                index = Collections.binarySearch(keyAndUpdateTimesInFile,
+                        new Pair<>(null, TimeUtils.timeMills() - HotspotManger.getInstance().getUpdateTime(name)), comparator);
+                index = index < 0 ? -1 - index : index;
+                for (int i = 0; i < index; i++)
+                {
+                    if (!key2changeTime.containsKey(keyAndUpdateTimesInFile.get(i).getKey()))
+                    {
+                        keyAndUpdateTimes.add(keyAndUpdateTimesInFile.get(i));
+                    }
+                }
+                file.delete();
+            }
+            for (Map.Entry<K, Long> entry : key2changeTime.entrySet())
+            {
+                keyAndUpdateTimes.add(new Pair<>(entry.getKey(), entry.getValue()));
+            }
+            keyAndUpdateTimes.sort(comparator);
+            file.createNewFile();
+            ObjectOutputStream os = new ObjectOutputStream(new FileOutputStream(file));
+            os.writeObject(keyAndUpdateTimes);
+            os.close();
+
+            LOGGER.debug("table {} flush {}", name, keyAndUpdateTimes.size());
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
     }
 
     @Override
     public void loadHotKeys()
+    {
+        loadHotKeysV2();
+
+    }
+
+    public void loadHotKeysV1()
     {
         try
         {
@@ -314,6 +388,30 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
             @SuppressWarnings("unchecked") List<K> hotKeys = (ArrayList<K>)is.readObject();
             hotKeys.parallelStream().forEach(this::getNoLock);
             LOGGER.debug("table {} load {} hot keys:{}...", name, hotKeys.size(), hotKeys.subList(0, Math.min(hotKeys.size(), 10)));
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+    }
+
+    public void loadHotKeysV2()
+    {
+        try
+        {
+            final File file = new File(System.getProperty("user.dir") + File.separator + "_keyAndUpdateTime_" + File.separator + name);
+            if (!file.exists())
+            {
+                return;
+            }
+            ObjectInputStream is = new ObjectInputStream(new FileInputStream(file));
+            ArrayList<Pair<K, Long>> keyAndUpdateTimesInFile = (ArrayList<Pair<K, Long>>)is.readObject();
+            int index = Collections.binarySearch(keyAndUpdateTimesInFile,
+                    new Pair<>(null, TimeUtils.timeMills() - HotspotManger.getInstance().getUpdateTime(name)), comparator);
+            index = index < 0 ? -1 - index : index;
+            keyAndUpdateTimesInFile.subList(0, index).parallelStream().forEach(kv -> getNoLock(kv.getKey()));
+            LOGGER.debug("table {} load {} hot keys:{}...", name, index);
         }
         catch (Exception e)
         {
