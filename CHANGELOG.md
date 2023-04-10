@@ -8,9 +8,9 @@
 - _id 保留、应用和单节点与大多数节点的应用出现选主情况的调研 [zc]  
 - 复合主键  
 - 复合cache及存储选择的支持  
-- 增加锁顺序检查机制, 检查锁配置 [ww]  
+- 增加锁顺序检查机制, 检查锁配置 [ww]  done
 - 表的关连性的设计 [是否要做未知]  
-- 热数据v2 由关系表改为数据表  [ww]  
+- 热数据v2 由关系表改为数据表  [ww]  done
 -------------------
 ## 0.0.3
 
@@ -18,15 +18,15 @@
 - 配置增加 MaxWriteBatchSize [zc] done
 - 软删除 [zc] done 
 - ocean-gen 打包，两个module， 打单包  [ly]  
-- RecordLock  sync 使用 lockInterruptly & MongodbOceanDb::cleanupLocks 使用 trylock [ww]  
+- RecordLock  sync 使用 lockInterruptly & MongodbOceanDb::cleanupLocks 使用 trylock [ww]  done
 
 ### Changed
-- 统一cache层 [ww]  
+- 统一cache层 [ww]  done
 - 继续完善单元测试 [ww]
 
 
 ### Fixed
-- AsyncActuator 优化 [ww]  
+- AsyncActuator 优化 [ww]  done
 -------------------
 ## 0.0.2
 
