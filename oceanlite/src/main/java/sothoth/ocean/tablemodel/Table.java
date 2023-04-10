@@ -1,11 +1,11 @@
 package sothoth.ocean.tablemodel;
 
 import meta.common.io.Octets;
-import sothoth.ocean.Ocean;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.transaction.ITable;
+import sothoth.ocean.transaction.LockOrderChecker;
 import sothoth.ocean.transaction.RecordKey;
 import sothoth.ocean.transaction.Transaction;
 
@@ -25,7 +25,7 @@ public abstract class Table<K, V> implements ITable
      * 此外，lockOrder会变成RecordKey的id。这样，RecordKey实际表达的是lockName+表记录的主键
      * FIXME 试想，如果把RecordKey里的id换成lockName，那么这个lockOrder是不是不需要了？
      */
-    protected final int lockOrder;
+    protected int lockOrder;
     Map<String, Change> initialChanges = null;
     final ListenerMap<K, V> listeners = new ListenerMap<>();
     final ThreadLocal<Boolean> haveListener = new ThreadLocal<>();
@@ -39,8 +39,14 @@ public abstract class Table<K, V> implements ITable
         this.id = id;
         this.name = name;
         this.lockName = lockName.toLowerCase();
-        lockOrder = Ocean.INSTANCE.getLockOrder(this.lockName);
+        //        lockOrder = Ocean.INSTANCE.getLockOrder(this.lockName);
         TableManager.getInstance().addTable(this);
+        LockOrderChecker.INSTANCE.addLockNameAndTableId(lockName, id);
+    }
+
+    public final void setLockOrder(final int lockOrder)
+    {
+        this.lockOrder = lockOrder;
     }
 
     public final int getId()

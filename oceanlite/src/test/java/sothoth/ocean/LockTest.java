@@ -2,10 +2,12 @@ package sothoth.ocean;
 
 import org.junit.Assert;
 import org.junit.Test;
+import sothoth.ocean.transaction.LockOrderChecker;
 import sothoth.ocean.transaction.LockOrderException;
 import sothoth.ocean.transaction.LockStatus;
 import sothoth.ocean.transaction.RecordKey;
 import sothoth.ocean.transaction.RecordLocks;
+import sothoth.test.ocean.table.AccountFileTable;
 import sothoth.test.ocean.table.CellMongodbTable;
 import sothoth.test.ocean.table.IntIntTable;
 import sothoth.test.ocean.table.TestMemoryTable;
@@ -276,5 +278,56 @@ public class LockTest extends AbstractOceanTest
         }.submit();
         Ocean.getInstance().stop();
         System.out.println("ok");
+    }
+
+    @Test
+    public void testDeadLock()
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                IntIntTable.get(1);
+                Thread.sleep(1000);
+                IntIntTable.get(2);
+                return true;
+            }
+        }.submit();
+
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                IntIntTable.get(2);
+                Thread.sleep(1000);
+                IntIntTable.get(1);
+                return true;
+            }
+        }.submit();
+    }
+
+    @Test
+    public void testLockCheck()
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                IntIntTable.get(1);
+                AccountFileTable.get("2");
+                return true;
+            }
+        }.submit();
+
+    }
+
+
+    @Test
+    public void testLockOrderCfg()
+    {
+        LockOrderChecker.INSTANCE.initializeLockIdMap();
     }
 }

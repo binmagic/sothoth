@@ -35,6 +35,18 @@ public class Transaction
      */
     private boolean lockOrderIsRight = true;
 
+    private RecordKey lastLock;
+
+    public RecordKey getLastLock()
+    {
+        return lastLock;
+    }
+
+    public void setLastLock(RecordKey lastLock)
+    {
+        this.lastLock = lastLock;
+    }
+
     public final void setProcedureId(long pId)
     {
         procedureId = pId;

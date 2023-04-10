@@ -10,6 +10,7 @@ import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.tablemodel.Flushable;
 import sothoth.ocean.tablemodel.FlushableTable;
 import sothoth.ocean.tablemodel.TableManager;
+import sothoth.ocean.transaction.LockOrderChecker;
 import sothoth.ocean.transaction.OceanLockInterrupted;
 import sothoth.ocean.transaction.RecordLocks;
 
@@ -118,6 +119,7 @@ public final class Ocean
         }
         // 这里是为了执行一下Tables类的构建器
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
+        LockOrderChecker.INSTANCE.initializeLockIdMap();
 
         flushPeriod = conf.getFlushPeriod();
         flushExecutor = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("ocean-flush-thread"));

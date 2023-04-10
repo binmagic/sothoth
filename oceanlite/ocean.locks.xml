@@ -1,0 +1,11 @@
+<locks>
+    <module name="Login">
+        <lock name="accountlock"/>
+        <lock name="rolelock"/>
+    </module>
+    
+<!--    <module name="Activity">-->
+<!--        <lock name="role"/>-->
+<!--        <lock name="account"/>-->
+<!--    </module>-->
+</locks>

@@ -76,4 +76,10 @@ public final class RecordKey implements Comparable<RecordKey>
     {
         return this.hashcode;
     }
+
+    @Override
+    public String toString()
+    {
+        return key.toString() + "@" + LockOrderChecker.INSTANCE.getLockNameById(id);
+    }
 }
