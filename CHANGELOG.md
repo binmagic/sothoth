@@ -19,10 +19,13 @@
 - 软删除 [zc] done 
 - ocean-gen 打包，两个module， 打单包  [ly]  
 - RecordLock  sync 使用 lockInterruptly & MongodbOceanDb::cleanupLocks 使用 trylock [ww]  done
+- 增加 git CI 的支持 [ww]
 
 ### Changed
 - 统一cache层 [ww]  done
 - 继续完善单元测试 [ww]
+- 整理规划mvn版本号 [zc]
+- 合并 movesql 分支，将分库分表的mysql合并到主干 [zc]
 
 
 ### Fixed
