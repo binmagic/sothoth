@@ -35,7 +35,7 @@ public class TypeEnum extends Type
                     continue;
                 }
 
-                if (!node.getNodeName().equalsIgnoreCase("case"))
+                if (!"case".equalsIgnoreCase(node.getNodeName()))
                 {
                     continue;
                 }

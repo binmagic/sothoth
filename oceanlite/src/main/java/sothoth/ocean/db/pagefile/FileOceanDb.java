@@ -55,6 +55,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         name2FileTables = new HashMap<>();
     }
 
+    @Override
     public void init(Conf config) throws Exception
     {
         this.conf = config.getPageFile();
@@ -254,6 +255,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         executorService.scheduleAtFixedRate(this::checkAndBackup, initialDelay, backupTaskPeriod, TimeUnit.SECONDS);
     }
 
+    @Override
     public void shutdown() throws Exception
     {
         LOGGER.info("oceandb start shutdown");
@@ -287,6 +289,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         return fullDataDir2;
     }
 
+    @Override
     public boolean getRecordStatus()
     {
         return recordStatus;
@@ -302,17 +305,20 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         return sysTable;
     }
 
+    @Override
     public String getTableFilePath(String tableName)
     {
         return dataDir + tableName + ".odata";
     }
 
+    @Override
     public long getNextKey(int tableId)
     {
         final HashFile table = id2tables.get(tableId);
         return table.getNextKey();
     }
 
+    @Override
     public void setNextKey(int tableId, long nextKey) throws IOException
     {
         final HashFile table = id2tables.get(tableId);
@@ -410,6 +416,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         }
     }
 
+    @Override
     public void flush(boolean stop)
     {
         try
@@ -490,13 +497,13 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
                 continue;
             }
 
-            if (!node.getNodeName().equalsIgnoreCase("table"))
+            if (!"table".equalsIgnoreCase(node.getNodeName()))
             {
                 continue;
             }
 
             TableConf tableConf = new TableConf((Element)node);
-            if (tableConf.persist.equals("file"))
+            if ("file".equals(tableConf.persist))
             {
                 if (tableConfs.put(tableConf.id, tableConf) != null)
                 {
@@ -508,13 +515,13 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         for (Map.Entry<Integer, TableConf> entry : tableConfs.entrySet())
         {
             TableConf tableConf = entry.getValue();
-            HashFile table = new HashFile(dataDir + tableConf.name + ".odata", tableConf.pageCacheSize, !tableConf.persist.equalsIgnoreCase("file"));
+            HashFile table = new HashFile(dataDir + tableConf.name + ".odata", tableConf.pageCacheSize, !"file".equalsIgnoreCase(tableConf.persist));
             if (id2tables.put(entry.getKey(), table) != null)
             {
                 throw new RuntimeException("duplicated tableid " + entry.getKey());
             }
 
-            if (tableConf.persist.equalsIgnoreCase("file"))
+            if ("file".equalsIgnoreCase(tableConf.persist))
             {
                 name2FileTables.put(tableConf.name, table);
 

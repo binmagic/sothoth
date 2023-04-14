@@ -93,10 +93,10 @@ public final class OceanGenManager
                 continue;
             }
 
-            if (node.getNodeName().equalsIgnoreCase("table"))
+            if ("table".equalsIgnoreCase(node.getNodeName()))
             {
                 Element element = (Element)node;
-                if (use.equalsIgnoreCase("client"))
+                if ("client".equalsIgnoreCase(use))
                 {
                     if (!element.hasAttribute("dataSyncType"))
                     {
@@ -120,7 +120,7 @@ public final class OceanGenManager
                 }
 
             }
-            else if (node.getNodeName().equalsIgnoreCase("bean"))
+            else if ("bean".equalsIgnoreCase(node.getNodeName()))
             {
                 Bean bean = new Bean((Element)node, use);
                 if (this.tables.containsKey(bean.getName()) || this.beans.put(bean.getName(), bean) != null)
@@ -128,17 +128,17 @@ public final class OceanGenManager
                     throw new RuntimeException("duplicate bean name : " + bean.getName());
                 }
             }
-            else if (node.getNodeName().equalsIgnoreCase("import"))
+            else if ("import".equalsIgnoreCase(node.getNodeName()))
             {
                 String importFile = ((Element)node).getAttribute("file");
                 loadXml(importFile, persistChange);
             }
-            else if (node.getNodeName().equalsIgnoreCase("package"))
+            else if ("package".equalsIgnoreCase(node.getNodeName()))
             {
                 this.packageParent = ((Element)node).getAttribute("parent");
                 System.out.println(packageParent);
             }
-            else if (node.getNodeName().equalsIgnoreCase("dataSync"))
+            else if ("dataSync".equalsIgnoreCase(node.getNodeName()))
             {
                 this.use = ((Element)node).getAttribute("use");
                 System.out.println(use);
@@ -213,7 +213,7 @@ public final class OceanGenManager
         ArrayList<String> deleteBeanNames = new ArrayList<>();
         for (Map.Entry<String, Bean> entry : this.beans.entrySet())
         {
-            if (entry.getValue().getUse().equalsIgnoreCase("client") && !tmpBeanSet.contains(entry.getKey()))
+            if ("client".equalsIgnoreCase(entry.getValue().getUse()) && !tmpBeanSet.contains(entry.getKey()))
             {
                 deleteBeanNames.add(entry.getKey());
             }
@@ -390,7 +390,7 @@ public final class OceanGenManager
         List<Table> sortedTableList = tables.values().stream().sorted(Comparator.comparing(Table::getName)).collect(Collectors.toList());
         for (Table table : sortedTableList)
         {
-            if (table.getPersist().equals("local"))
+            if ("local".equals(table.getPersist()))
             {
                 continue;
             }

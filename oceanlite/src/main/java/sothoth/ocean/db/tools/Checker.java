@@ -46,6 +46,7 @@ public final class Checker
 
                 Arrays.sort(files, new Comparator<File>()
                 {
+                    @Override
                     public int compare(File file, File newFile)
                     {
                         if (file.lastModified() < newFile.lastModified())

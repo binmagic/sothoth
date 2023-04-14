@@ -70,6 +70,7 @@ final class ListVariable extends AbstractVariable<List<Object>>
         return valueType.compatible(other.valueType);
     }
 
+    @Override
     @SuppressWarnings("unchecked")
     public void setValue(Object obj)
     {
@@ -78,6 +79,7 @@ final class ListVariable extends AbstractVariable<List<Object>>
         value.addAll(list);
     }
 
+    @Override
     public void assignTo(Variable other)
     {
         if (other.getClass() != getClass())

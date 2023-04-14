@@ -24,6 +24,7 @@ final class MapPropertyCodecProvider implements PropertyCodecProvider
     {
     }
 
+    @Override
     public <T> Codec<T> get(TypeWithTypeParameters<T> type, PropertyCodecRegistry registry)
     {
         Class<T> tClass = type.getType();
@@ -58,6 +59,7 @@ final class MapPropertyCodecProvider implements PropertyCodecProvider
             this.codec = codec;
         }
 
+        @Override
         public void encode(BsonWriter writer, Map<Integer, T> map, EncoderContext encoderContext)
         {
             writer.writeStartDocument();
@@ -78,6 +80,7 @@ final class MapPropertyCodecProvider implements PropertyCodecProvider
             writer.writeEndDocument();
         }
 
+        @Override
         public Map<Integer, T> decode(BsonReader reader, DecoderContext context)
         {
             reader.readStartDocument();
@@ -100,6 +103,7 @@ final class MapPropertyCodecProvider implements PropertyCodecProvider
             return map;
         }
 
+        @Override
         public Class<Map<Integer, T>> getEncoderClass()
         {
             return this.encoderClass;
@@ -139,6 +143,7 @@ final class MapPropertyCodecProvider implements PropertyCodecProvider
             this.codec = codec;
         }
 
+        @Override
         public void encode(BsonWriter writer, Map<Long, T> map, EncoderContext encoderContext)
         {
             writer.writeStartDocument();
@@ -159,6 +164,7 @@ final class MapPropertyCodecProvider implements PropertyCodecProvider
             writer.writeEndDocument();
         }
 
+        @Override
         public Map<Long, T> decode(BsonReader reader, DecoderContext context)
         {
             reader.readStartDocument();
@@ -181,6 +187,7 @@ final class MapPropertyCodecProvider implements PropertyCodecProvider
             return map;
         }
 
+        @Override
         public Class<Map<Long, T>> getEncoderClass()
         {
             return this.encoderClass;

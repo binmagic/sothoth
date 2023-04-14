@@ -82,7 +82,7 @@ public class TableGen extends Generator
         println();
         genMarshalKey();
 
-        if (!this.table.getPersist().equalsIgnoreCase("local"))
+        if (!"local".equalsIgnoreCase(this.table.getPersist()))
         {
             println();
             genMarshalValue();
@@ -90,7 +90,7 @@ public class TableGen extends Generator
             genUnMarshalKey();
             println();
             genUnMarshalValue();
-            if (this.table.getPersist().equalsIgnoreCase("mongodb"))
+            if ("mongodb".equalsIgnoreCase(this.table.getPersist()))
             {
                 genValueClass();
             }
@@ -329,23 +329,23 @@ public class TableGen extends Generator
     private String getParentTable()
     {
         boolean isOceanLite = OceanGenManager.getInstance().isForOceanLite();
-        if (this.table.getPersist().equalsIgnoreCase("file"))
+        if ("file".equalsIgnoreCase(this.table.getPersist()))
         {
             return isOceanLite ? "sothoth.ocean.tablemodel.FileTable" : "ocean.RemoteTable";
         }
-        if (this.table.getPersist().equalsIgnoreCase("memory"))
+        if ("memory".equalsIgnoreCase(this.table.getPersist()))
         {
             return isOceanLite ? "sothoth.ocean.tablemodel.MemoryTable" : "ocean.RemoteTable";
         }
-        if (this.table.getPersist().equalsIgnoreCase("session"))
+        if ("session".equalsIgnoreCase(this.table.getPersist()))
         {
             return isOceanLite ? "sothoth.ocean.tablemodel.MemoryTable" : "ocean.RemoteTable";
         }
-        if (this.table.getPersist().equalsIgnoreCase("local"))
+        if ("local".equalsIgnoreCase(this.table.getPersist()))
         {
             return isOceanLite ? "sothoth.ocean.tablemodel.MemoryTable" : "ocean.LocalTable";
         }
-        if (this.table.getPersist().equalsIgnoreCase("mongodb"))
+        if ("mongodb".equalsIgnoreCase(this.table.getPersist()))
         {
             return isOceanLite ? (table.isBeanValue() ? "sothoth.ocean.tablemodel.MongodbBeanTable" : "sothoth.ocean.tablemodel.MongodbTable") : "ocean.RemoteTable";
         }

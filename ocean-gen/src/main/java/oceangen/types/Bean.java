@@ -56,7 +56,7 @@ public class Bean extends Type
                 }
 
                 Element element = (Element)node;
-                if (node.getNodeName().equalsIgnoreCase("variable"))
+                if ("variable".equalsIgnoreCase(node.getNodeName()))
                 {
                     Variable variable = new Variable(element);
 
@@ -70,7 +70,7 @@ public class Bean extends Type
                         Type.add(new TypeAny(variable.getValueType()));
                     }
                 }
-                else if (node.getNodeName().equalsIgnoreCase("enum"))
+                else if ("enum".equalsIgnoreCase(node.getNodeName()))
                 {
                     if (this.enums.put(element.getAttribute("name"), Integer.valueOf(element.getAttribute("value"))) != null)
                     {

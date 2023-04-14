@@ -115,7 +115,7 @@ public final class Utils
                 continue;
             }
 
-            if (!node.getNodeName().equalsIgnoreCase("lock"))
+            if (!"lock".equalsIgnoreCase(node.getNodeName()))
             {
                 continue;
             }

@@ -126,47 +126,47 @@ public final class Meta
     @SuppressWarnings("checkstyle:ReturnCount")
     Variable createVariable(String type, boolean createBean, String... extra)
     {
-        if (type.equals("byte"))
+        if ("byte".equals(type))
         {
             return new ByteVariable();
         }
-        if (type.equals("short"))
+        if ("short".equals(type))
         {
             return new ShortVariable();
         }
-        if (type.equals("int"))
+        if ("int".equals(type))
         {
             return new IntVariable();
         }
-        if (type.equals("long"))
+        if ("long".equals(type))
         {
             return new LongVariable();
         }
-        if (type.equals("float"))
+        if ("float".equals(type))
         {
             return new FloatVariable();
         }
-        if (type.equals("bool"))
+        if ("bool".equals(type))
         {
             return new BoolVariable();
         }
-        if (type.equals("string"))
+        if ("string".equals(type))
         {
             return new StringVariable();
         }
-        if (type.equals("octets"))
+        if ("octets".equals(type))
         {
             return new OctetsVariable();
         }
-        if (type.equals("set"))
+        if ("set".equals(type))
         {
             return new SetVariable(createVariable(extra[1], createBean));
         }
-        if (type.equals("list"))
+        if ("list".equals(type))
         {
             return new ListVariable(createVariable(extra[1], createBean));
         }
-        if (type.equals("map"))
+        if ("map".equals(type))
         {
             return new MapVariable(createVariable(extra[0], createBean), createVariable(extra[1], createBean));
         }
@@ -199,7 +199,7 @@ public final class Meta
             }
 
             Element element = (Element)node;
-            if (element.getNodeName().equalsIgnoreCase("bean"))
+            if ("bean".equalsIgnoreCase(element.getNodeName()))
             {
                 if (element.hasAttribute("any"))
                 {
@@ -223,7 +223,7 @@ public final class Meta
             }
 
             Element element = (Element)node;
-            if (element.getNodeName().equalsIgnoreCase("bean"))
+            if ("bean".equalsIgnoreCase(element.getNodeName()))
             {
                 if (element.hasAttribute("any"))
                 {
@@ -244,9 +244,9 @@ public final class Meta
             }
 
             Element element = (Element)node;
-            if (element.getNodeName().equalsIgnoreCase("table"))
+            if ("table".equalsIgnoreCase(element.getNodeName()))
             {
-                if (!element.getAttribute("persist").equals("file"))
+                if (!"file".equals(element.getAttribute("persist")))
                 {
                     continue;
                 }
