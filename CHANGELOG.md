@@ -25,7 +25,7 @@
 - 统一cache层 [ww]  done
 - 继续完善单元测试 [ww]
 - 整理规划mvn版本号 [zc]
-- 合并 movesql 分支，将分库分表的mysql合并到主干 [zc]
+- 合并 movesql 分支，将分库分表的mysql合并到主干 [zc] done
 
 
 ### Fixed
