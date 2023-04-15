@@ -35,7 +35,7 @@ public class StringUtils
     {
         if (null == cs || 0 == cs.length())
         {
-            return false;
+            return true;
         }
 
         int len = cs.length();
