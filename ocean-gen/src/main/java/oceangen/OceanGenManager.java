@@ -203,12 +203,11 @@ public final class OceanGenManager
         HashSet<String> tmpBeanSet = new HashSet<>();
         for (Table table : tables.values())
         {
-            if (table.getDataSyncType() != 1 && table.getDataSyncType() != 2)
+            if (table.getDataSyncType() != 0)
             {
-                continue;
+                Bean bean = this.beans.get(table.getValueType().getName());
+                addBean(bean, tmpBeanSet);
             }
-            Bean bean = this.beans.get(table.getValueType().getName());
-            addBean(bean, tmpBeanSet);
         }
         ArrayList<String> deleteBeanNames = new ArrayList<>();
         for (Map.Entry<String, Bean> entry : this.beans.entrySet())
