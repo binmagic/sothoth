@@ -15,8 +15,10 @@ import oceangen.visitor.Unmarshal;
 
 import java.io.PrintStream;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class BeanGen extends Generator
 {
@@ -136,14 +138,14 @@ public class BeanGen extends Generator
         println('}');
 
         // 生成一个基于所有属性的构建器代码
-        //        Collection<Variable> variables = bean.getVariables().values();
-        //        String paramList = variables.stream().map(Variable::getTypeAndName).collect(Collectors.joining(", "));
-        //        printfln("public %s(%s)", this.bean.getName(), paramList);
-        //        println('{');
-        //        addIndent();
-        //        variables.forEach(v -> printfln("this.%s = %s;", v.getName(), v.getName()));
-        //        reduceIndent();
-        //        println('}');
+        Collection<Variable> variables = bean.getVariables().values();
+        String paramList = variables.stream().map(Variable::getTypeAndName).collect(Collectors.joining(", "));
+        printfln("public %s(%s)", this.bean.getName(), paramList);
+        println('{');
+        addIndent();
+        variables.forEach(v -> printfln("this.%s = %s;", v.getName(), v.getName()));
+        reduceIndent();
+        println('}');
     }
 
     private void genGetter()
