@@ -11,13 +11,14 @@
 - 增加锁顺序检查机制, 检查锁配置 [ww]  done
 - 表的关连性的设计 [是否要做未知]  
 - 热数据v2 由关系表改为数据表  [ww]  done
+- 支持某个集合全部数据的读取，类似select * from table
 -------------------
 ## 0.0.3
 
 ### Added
 - 配置增加 MaxWriteBatchSize [zc] done
 - 软删除 [zc] done 
-- ocean-gen 打包，两个module， 打单包  [ly]  
+- ocean-gen 打包，两个module， 打单包  [ly]  done
 - RecordLock  sync 使用 lockInterruptly & MongodbOceanDb::cleanupLocks 使用 trylock [ww]  done
 - 增加 git CI 的支持 [ww]
 
