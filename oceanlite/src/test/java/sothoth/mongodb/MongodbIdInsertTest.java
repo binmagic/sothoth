@@ -1,4 +1,4 @@
-package sothoth.test.junit;
+package sothoth.mongodb;
 
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
@@ -188,21 +188,23 @@ public class MongodbIdInsertTest
     }
 
     private MongoClient mongoClient;
+    private MongoDatabase database;
 
     @Before
     public void init()
     {
         String uri = "mongodb://localhost:27017";
         mongoClient = MongoClients.create(uri);
+        CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).build();
+        CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
+        database = mongoClient.getDatabase("test_mongoid_insert").withCodecRegistry(pojoCodecRegistry);
     }
 
     @Test
     public void mongoidInsertTest()
     {
-        CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).build();
-        CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
-        MongoDatabase database = mongoClient.getDatabase("test_mongoid_insert").withCodecRegistry(pojoCodecRegistry);
         MongoCollection<Player> coll = database.getCollection("players", Player.class);
+        coll.drop();
 
         long start = System.currentTimeMillis();
         for (int i = 0; i < 100_0000; i++)
@@ -220,10 +222,8 @@ public class MongodbIdInsertTest
     @Test
     public void mongoidInsertTest02()
     {
-        CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).build();
-        CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
-        MongoDatabase database = mongoClient.getDatabase("test_mongoid_insert").withCodecRegistry(pojoCodecRegistry);
         MongoCollection<Player02> coll = database.getCollection("players02", Player02.class);
+        coll.drop();
 
         Document index = new Document("playerGuid", 1);
         // 设置索引名字、唯一索引
@@ -247,10 +247,8 @@ public class MongodbIdInsertTest
     @Test
     public void mongoidInsertTest03()
     {
-        CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).build();
-        CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
-        MongoDatabase database = mongoClient.getDatabase("test_mongoid_insert").withCodecRegistry(pojoCodecRegistry);
         MongoCollection<Player03> coll = database.getCollection("players03", Player03.class);
+        coll.drop();
 
         long start = System.currentTimeMillis();
         for (int i = 0; i < 100_0000; i++)
@@ -269,10 +267,8 @@ public class MongodbIdInsertTest
     @Test
     public void mongoidBulkInsertTest01()
     {
-        CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).build();
-        CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
-        MongoDatabase database = mongoClient.getDatabase("test_mongoid_insert").withCodecRegistry(pojoCodecRegistry);
         MongoCollection<Player> coll = database.getCollection("players", Player.class);
+        coll.drop();
 
         List<WriteModel<Player>> bulk = new ArrayList<>();
         long start = System.currentTimeMillis();
@@ -292,10 +288,8 @@ public class MongodbIdInsertTest
     @Test
     public void mongoidBulkInsertTest02()
     {
-        CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).build();
-        CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
-        MongoDatabase database = mongoClient.getDatabase("test_mongoid_insert").withCodecRegistry(pojoCodecRegistry);
         MongoCollection<Player02> coll = database.getCollection("players02", Player02.class);
+        coll.drop();
 
         Document index = new Document("playerGuid", 1);
         // 设置索引名字、唯一索引
@@ -321,10 +315,8 @@ public class MongodbIdInsertTest
     @Test
     public void mongoidBulkInsertTest03()
     {
-        CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).build();
-        CodecRegistry pojoCodecRegistry = fromRegistries(getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
-        MongoDatabase database = mongoClient.getDatabase("test_mongoid_insert").withCodecRegistry(pojoCodecRegistry);
         MongoCollection<Player03> coll = database.getCollection("players03", Player03.class);
+        coll.drop();
 
         List<WriteModel<Player03>> bulk = new ArrayList<>();
         long start = System.currentTimeMillis();
