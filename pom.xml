@@ -333,7 +333,7 @@
                         
                         <configuration>
                             <excludes>
-                                <exclude>${artifactId}-${version}-sources.jar</exclude>
+                                <exclude>${project.artifactId}-${project.version}-sources.jar</exclude>
                             </excludes>
                         </configuration>
                     </execution>
@@ -483,7 +483,7 @@
                 <skipOsgiTestsuite>true</skipOsgiTestsuite>
                 <!--profiles.active是自定义的字段（名字随便起），自定义字段可以有多个-->
                 <profiles.active>jdk11</profiles.active>
-                <skip-javadoc>false</skip-javadoc>
+                <skip-javadoc>true</skip-javadoc>
                 <skip-source>false</skip-source>
                 <skip-tests>true</skip-tests>
                 <skip-jacoco>true</skip-jacoco>
