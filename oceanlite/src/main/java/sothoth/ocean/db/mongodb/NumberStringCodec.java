@@ -16,6 +16,7 @@ import static org.bson.BsonType.STRING;
  */
 public class NumberStringCodec extends StringCodec
 {
+    @Override
     public String decode(BsonReader reader, DecoderContext decoderContext)
     {
         final BsonType bsonType = reader.getCurrentBsonType();

@@ -54,7 +54,7 @@ public final class Table
         }
         this.lockName = element.hasAttribute("lock") ? element.getAttribute("lock") : this.name.toLowerCase();
         this.increment = element.hasAttribute("increment") && Boolean.parseBoolean(element.getAttribute("increment"));
-        if (this.increment && !this.keyType.equals("long"))
+        if (this.increment && !"long".equals(this.keyType))
         {
             throw new RuntimeException("only long key can increment");
         }
@@ -78,7 +78,7 @@ public final class Table
         }
 
         valueVariableType = Type.get(valueType, null, null);
-        if (!persist.equalsIgnoreCase("local"))
+        if (!"local".equalsIgnoreCase(persist))
         {
             if (valueVariableType.isBean() && ((Bean)valueVariableType).isAny())
             {
@@ -96,11 +96,11 @@ public final class Table
             Map.Entry<String, Variable> entry = first.get();
             firstMapVariableName = entry.getKey();
             firstMapKeyType = entry.getValue().getKeyType();
-            if (firstMapKeyType.equals("int"))
+            if ("int".equals(firstMapKeyType))
             {
                 firstMapKeyType = "Integer";
             }
-            else if (firstMapKeyType.equals("long"))
+            else if ("long".equals(firstMapKeyType))
             {
                 firstMapKeyType = "Long";
             }
@@ -155,7 +155,7 @@ public final class Table
 
     public boolean isCacheable()
     {
-        return persist.equals("file") || persist.equals("mongodb");
+        return "file".equals(persist) || "mongodb".equals(persist);
     }
 
     public boolean isBeanValue()

@@ -1,6 +1,5 @@
 package ext.sothoth.batchoperator;
 
-
 import oceangen.Main;
 
 public class BatchGen

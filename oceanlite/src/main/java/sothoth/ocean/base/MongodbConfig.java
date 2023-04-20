@@ -4,6 +4,8 @@ public class MongodbConfig
 {
     private String uri;
     private String database;
+    private int maxWriteBatchSize;
+    private boolean softRemove;
 
     public String getUri()
     {
@@ -23,5 +25,25 @@ public class MongodbConfig
     public void setDatabase(String database)
     {
         this.database = database;
+    }
+
+    public int getMaxWriteBatchSize()
+    {
+        return maxWriteBatchSize;
+    }
+
+    public void setMaxWriteBatchSize(int maxWriteBatchSize)
+    {
+        this.maxWriteBatchSize = maxWriteBatchSize;
+    }
+
+    public boolean isSoftRemove()
+    {
+        return softRemove;
+    }
+
+    public void setSoftRemove(boolean softRemove)
+    {
+        this.softRemove = softRemove;
     }
 }

@@ -1,5 +1,37 @@
+
 # Change Log
 
+## UNKNOWN
+- 有记录是 unknown
+
+## Features
+- _id 保留、应用和单节点与大多数节点的应用出现选主情况的调研 [zc]  
+- 复合主键  
+- 复合cache及存储选择的支持  
+- 增加锁顺序检查机制, 检查锁配置 [ww]  done
+- 表的关连性的设计 [是否要做未知]  
+- 热数据v2 由关系表改为数据表  [ww]  done
+- 支持某个集合全部数据的读取，类似select * from table
+-------------------
+## 0.0.3
+
+### Added
+- 配置增加 MaxWriteBatchSize [zc] done
+- 软删除 [zc] done 
+- ocean-gen 打包，两个module， 打单包  [ly]  done
+- RecordLock  sync 使用 lockInterruptly & MongodbOceanDb::cleanupLocks 使用 trylock [ww]  done
+- 增加 git CI 的支持 [ww]
+
+### Changed
+- 统一cache层 [ww]  done
+- 继续完善单元测试 [ww]
+- 整理规划mvn版本号 [zc]
+- 合并 movesql 分支，将分库分表的mysql合并到主干 [zc] done
+
+
+### Fixed
+- AsyncActuator 优化 [ww]  done
+-------------------
 ## 0.0.2
 
 ### Added

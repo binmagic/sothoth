@@ -39,7 +39,7 @@ public class Bean implements Variable
                 continue;
             }
 
-            if (!node.getNodeName().equalsIgnoreCase("variable"))
+            if (!"variable".equalsIgnoreCase(node.getNodeName()))
             {
                 continue;
             }

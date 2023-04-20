@@ -19,6 +19,7 @@ public abstract class MongodbBeanTable<K, V extends Bean> extends MongodbTable<K
         super(id, name, lockName, localCacheSize, expireMinutes);
     }
 
+    @Override
     protected V regulateValue(V value)
     {
         // 执行copy是为了在Bean发生嵌套的时候，给内部的Bean的field字段赋值。field字段在以反射方式序列化的时候没有赋值

@@ -17,7 +17,9 @@
     <modules>
         <module>oceanlite</module>
         <module>concurrent</module>
+        <module>sharding-mysql</module>
         <module>ocean-gen</module>
+        <module>ocean-gen-sample</module>
     </modules>
     
     <licenses>
@@ -48,7 +50,7 @@
     </distributionManagement>
     
     <properties>
-        <revision>1.0</revision>
+        <revision>0.0.2</revision>
         <app.encoding>UTF-8</app.encoding>
         <maven.build.timestamp.format>yyyy-MM-dd HH:mm:ss</maven.build.timestamp.format>
         
@@ -86,9 +88,19 @@
         <meta.version>1.0.2</meta.version>
         <concurrentlinkedhashmap-lru.version>1.4.2</concurrentlinkedhashmap-lru.version>
         <concurrent.version>0.0.1-SNAPSHOT</concurrent.version>
+        <ocean-gen.version>1.0-SNAPSHOT</ocean-gen.version>
         <mongodb-driver-sync.version>4.6.0</mongodb-driver-sync.version>
         <caffeine.version>3.1.2</caffeine.version>
-    
+        
+        <!--sharding sql version management-->
+        <slf4j-api.version>1.7.30</slf4j-api.version>
+        <druid.version>1.1.18</druid.version>
+        <mysql-connector.version>8.0.30</mysql-connector.version>
+        <sharding-jdbc.version>4.1.0</sharding-jdbc.version>
+        <snakeyml.version>1.24</snakeyml.version>
+        <checkerframework.version>2.6.0</checkerframework.version>
+        <errorprone.version>2.3.3</errorprone.version>
+        <guava.verson>30.1.1-jre</guava.verson>
     </properties>
     
     <!-- Default dependencies in all subprojects -->
@@ -127,6 +139,11 @@
                 <version>${concurrent.version}</version>
             </dependency>
             <dependency>
+                <groupId>ext.sothoth</groupId>
+                <artifactId>ocean-gen</artifactId>
+                <version>${ocean-gen.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>org.mongodb</groupId>
                 <artifactId>mongodb-driver-sync</artifactId>
                 <version>${mongodb-driver-sync.version}</version>
@@ -136,8 +153,89 @@
                 <artifactId>caffeine</artifactId>
                 <version>${caffeine.version}</version>
             </dependency>
+            
+            <!-- =================================sharding-mysql dependency start=================================== -->
+            <dependency>
+                <artifactId>meta-idgen</artifactId>
+                <groupId>ext.meta</groupId>
+                <version>${meta.version}</version>
+            </dependency>
+            <!-- https://mvnrepository.com/artifact/org.slf4j/slf4j-api -->
+            <dependency>
+                <artifactId>slf4j-api</artifactId>
+                <groupId>org.slf4j</groupId>
+                <version>${slf4j-api.version}</version>
+            </dependency>
+            <dependency>
+                <artifactId>druid</artifactId>
+                <groupId>com.alibaba</groupId>
+                <version>${druid.version}</version>
+            </dependency>
+            <!-- https://mvnrepository.com/artifact/mysql/mysql-connector-java -->
+            <dependency>
+                <artifactId>mysql-connector-java</artifactId>
+                <groupId>mysql</groupId>
+                <version>${mysql-connector.version}</version>
+            </dependency>
+            <!-- https://mvnrepository.com/artifact/org.apache.shardingsphere/shardingsphere-infra-common -->
+            <dependency>
+                <groupId>org.apache.shardingsphere</groupId>
+                <artifactId>sharding-jdbc-core</artifactId>
+                <exclusions>
+                    <exclusion>
+                        <artifactId>slf4j-api</artifactId>
+                        <groupId>org.slf4j</groupId>
+                    </exclusion>
+                    <exclusion>
+                        <artifactId>jcl-over-slf4j</artifactId>
+                        <groupId>org.slf4j</groupId>
+                    </exclusion>
+                    <exclusion>
+                        <artifactId>snakeyaml</artifactId>
+                        <groupId>org.yaml</groupId>
+                    </exclusion>
+                </exclusions>
+                <version>${sharding-jdbc.version}</version>
+            </dependency>
+            <dependency>
+                <artifactId>snakeyaml</artifactId>
+                <groupId>org.yaml</groupId>
+                <version>${snakeyml.version}</version>
+            </dependency>
+            <!-- https://mvnrepository.com/artifact/com.google.guava/guava -->
+            <!--只使用com.google.common中的内容 -->
+            <dependency>
+                <artifactId>guava</artifactId>
+                <exclusions>
+                    <exclusion>
+                        <artifactId>slf4j-api</artifactId>
+                        <groupId>org.slf4j</groupId>
+                    </exclusion>
+                    <exclusion>
+                        <artifactId>error_prone_annotations</artifactId>
+                        <groupId>com.google.errorprone</groupId>
+                    </exclusion>
+                    <exclusion>
+                        <artifactId>checker-qual</artifactId>
+                        <groupId>org.checkerframework</groupId>
+                    </exclusion>
+                </exclusions>
+                <groupId>com.google.guava</groupId>
+                <version>${guava.verson}</version>
+            </dependency>
+            <dependency>
+                <artifactId>checker-qual</artifactId>
+                <groupId>org.checkerframework</groupId>
+                <version>${checkerframework.version}</version>
+            </dependency>
+            <dependency>
+                <artifactId>error_prone_annotations</artifactId>
+                <groupId>com.google.errorprone</groupId>
+                <version>${errorprone.version}</version>
+            </dependency>
+            <!-- =================================sharding-mysql dependency end=================================== -->
+
         </dependencies>
-    
     </dependencyManagement>
     
     

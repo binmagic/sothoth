@@ -8,9 +8,10 @@ import oceangen.visitor.ChangeClassName;
 import oceangen.visitor.Define;
 import oceangen.visitor.Getter;
 import oceangen.visitor.IdSetter;
-import oceangen.visitor.SetterWithoutTransaction;
+import oceangen.visitor.InitSetter;
 import oceangen.visitor.Marshal;
 import oceangen.visitor.Setter;
+import oceangen.visitor.SetterWithoutTransaction;
 import oceangen.visitor.Unmarshal;
 
 import java.io.PrintStream;
@@ -162,7 +163,16 @@ public class BeanGen extends Generator
             Type type = v.getType();
             if (type.isBasicType())
             {
-                type.accept(v.isId() ? new IdSetter(k, this) : new Setter(k, this));
+                if (v.isId())
+                {
+                    type.accept(new IdSetter(k, this));
+                }
+                else
+                {
+                    type.accept(new Setter(k, this));
+                    println();
+                    type.accept(new InitSetter(k, this));
+                }
                 println();
             }
             else

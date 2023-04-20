@@ -27,6 +27,7 @@ public class BoxingDefine extends Define
         super(prefix, varName, initValue, ps);
     }
 
+    @Override
     protected String getTypeName(Type type)
     {
         return BoxingName.get(type);

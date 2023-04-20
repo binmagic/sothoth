@@ -19,7 +19,7 @@ public enum PersistChange
         @Override
         String change(String persist)
         {
-            if (persist.equals("file"))
+            if ("file".equals(persist))
             {
                 persist = "mongodb";
             }
@@ -32,7 +32,7 @@ public enum PersistChange
         @Override
         String change(String persist)
         {
-            if (persist.equals("file") || persist.equals("mongodb"))
+            if ("file".equals(persist) || "mongodb".equals(persist))
             {
                 persist = "memory";
             }

@@ -17,7 +17,7 @@ public class EnumGen extends oceangen.Generator
     public void gen(String packageParent)
     {
         String packageName = this.e.getPackageName();
-        if (packageParent != null && !packageParent.equals(""))
+        if (packageParent != null && !"".equals(packageParent))
         {
             packageName = packageParent + "." + packageName;
         }

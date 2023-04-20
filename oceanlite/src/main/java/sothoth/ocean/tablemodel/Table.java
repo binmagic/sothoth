@@ -534,6 +534,7 @@ public abstract class Table<K, V> implements ITable
 
     protected abstract V unmarshalValue(Octets oc);
 
+    @Override
     public void commit() throws Exception
     {
         TableLocalCache<K, V> cache = localCache.get();
@@ -556,12 +557,14 @@ public abstract class Table<K, V> implements ITable
         }
     }
 
+    @Override
     public void rollback()
     {
         localCache.remove();
         haveListener.remove();
     }
 
+    @Override
     public final void notifyListeners()
     {
         if (!haveListener())

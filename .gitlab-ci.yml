@@ -1,0 +1,30 @@
+stages:
+  - build
+  - notify
+
+
+
+build-job:
+  stage: build
+  only:
+    - dev
+  script:
+    - java -version
+    - mvn -version
+    - mvn clean compile package
+
+notify_on_success:
+  stage: notify
+  only:
+    - dev
+  script:
+    - sh  ./tools/scripts/notification.sh "on_success" ${CI_COMMIT_REF_SLUG} ${CI_COMMIT_SHA:0:8} ${GITLAB_USER_EMAIL} ${CI_COMMIT_MESSAGE}
+  when: on_success
+
+notify_on_failure:
+  stage: notify
+  only:
+    - dev
+  script:
+    - sh  ./tools/scripts/notification.sh "on_failure" ${CI_COMMIT_REF_SLUG} ${CI_COMMIT_SHA:0:8} ${GITLAB_USER_EMAIL} ${CI_COMMIT_MESSAGE}
+  when: on_failure

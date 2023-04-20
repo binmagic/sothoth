@@ -27,16 +27,19 @@ public class ConcurrentLRU<K, V> implements ConcurrentMap<K, V>
         return cache.capacity();
     }
 
+    @Override
     public V get(Object key)
     {
         return cache.get(key);
     }
 
+    @Override
     public V put(K key, V value)
     {
         return cache.put(key, value);
     }
 
+    @Override
     public boolean isEmpty()
     {
         return cache.isEmpty();

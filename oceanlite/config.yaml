@@ -20,5 +20,5 @@ pageFile:
 mongodb:
   uri: "mongodb://localhost/?socketTimeoutMS=8000&minPoolSize=1&maxPoolSize=1&w=1&wtimeoutMS=7000&journal=false"
   database: sample
-  bulkWrite: true
-  customCodec: false
+  maxWriteBatchSize: 1000
+  softRemove: false

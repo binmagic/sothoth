@@ -84,6 +84,7 @@ public final class LogMap<K, V> implements Map<K, V>
     {
         return new WrapEntryIt<Entry<K, V>>()
         {
+            @Override
             public Entry<K, V> next()
             {
                 return nextEntry();
@@ -221,6 +222,7 @@ public final class LogMap<K, V> implements Map<K, V>
     {
         return new WrapEntryIt<K>()
         {
+            @Override
             public K next()
             {
                 return nextEntry().getKey();
@@ -317,6 +319,7 @@ public final class LogMap<K, V> implements Map<K, V>
     {
         return new WrapEntryIt<V>()
         {
+            @Override
             public V next()
             {
                 return nextEntry().getValue();

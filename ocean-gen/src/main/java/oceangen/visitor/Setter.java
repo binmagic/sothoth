@@ -11,6 +11,7 @@ public final class Setter extends AbstractSetter
         super(varName, gen);
     }
 
+    @Override
     protected void visitBasic(Type type)
     {
         String funName = "set" + Character.toUpperCase(varName.charAt(0)) + varName.substring(1);

@@ -38,6 +38,6 @@ public final class Utils
 
     public static boolean checkName(String name)
     {
-        return !(name.equalsIgnoreCase("null") || name.startsWith("_") && name.endsWith("_"));
+        return !("null".equalsIgnoreCase(name) || name.startsWith("_") && name.endsWith("_"));
     }
 }

@@ -20,11 +20,13 @@ public abstract class BasicLog<T> implements Log
         return old;
     }
 
+    @Override
     public final void commit()
     {
         field.notifyLog(this);
     }
 
+    @Override
     public final BasicChange<T> getChange()
     {
         return new BasicChange<T>(old);

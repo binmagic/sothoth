@@ -70,6 +70,7 @@ final class SetVariable extends AbstractVariable<Set<Object>>
         return valueType.compatible(other.valueType);
     }
 
+    @Override
     @SuppressWarnings("unchecked")
     public void setValue(Object obj)
     {
@@ -78,6 +79,7 @@ final class SetVariable extends AbstractVariable<Set<Object>>
         value.addAll(set);
     }
 
+    @Override
     public void assignTo(Variable other)
     {
         if (other.getClass() != getClass())

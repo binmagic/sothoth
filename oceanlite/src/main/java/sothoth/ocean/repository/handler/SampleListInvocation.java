@@ -35,6 +35,7 @@ public class SampleListInvocation implements ListInvocation
         this.offset = offset;
     }
 
+    @Override
     public int getRows()
     {
         return rows;

@@ -77,6 +77,7 @@ class MapVariable extends AbstractVariable<Map<Object, Object>>
         return keyType.compatible(other.keyType) && valueType.compatible(other.valueType);
     }
 
+    @Override
     @SuppressWarnings("unchecked")
     public void setValue(Object obj)
     {
@@ -85,6 +86,7 @@ class MapVariable extends AbstractVariable<Map<Object, Object>>
         value.putAll(map);
     }
 
+    @Override
     public void assignTo(Variable other)
     {
         if (other.getClass() != getClass())

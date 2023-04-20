@@ -110,6 +110,7 @@ public final class AccountFileTable
             oc.pop(value);
             return value;
         }
+
         @Override
         public Class<sothoth.test.ocean.bean.AccountData> getValueClass()
         {
