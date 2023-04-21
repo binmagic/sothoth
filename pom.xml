@@ -87,8 +87,6 @@
         <junit.version>4.13-beta-3</junit.version>
         <meta.version>1.0.2</meta.version>
         <concurrentlinkedhashmap-lru.version>1.4.2</concurrentlinkedhashmap-lru.version>
-        <concurrent.version>0.0.1-SNAPSHOT</concurrent.version>
-        <ocean-gen.version>1.0-SNAPSHOT</ocean-gen.version>
         <mongodb-driver-sync.version>4.6.0</mongodb-driver-sync.version>
         <caffeine.version>3.1.2</caffeine.version>
         
@@ -136,12 +134,12 @@
             <dependency>
                 <groupId>ext.sothoth</groupId>
                 <artifactId>concurrent</artifactId>
-                <version>${concurrent.version}</version>
+                <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>ext.sothoth</groupId>
                 <artifactId>ocean-gen</artifactId>
-                <version>${ocean-gen.version}</version>
+                <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.mongodb</groupId>
