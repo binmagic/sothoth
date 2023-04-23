@@ -152,11 +152,9 @@ public class LockTest extends AbstractOceanTest
         Assert.assertTrue(data.costTime2 > 110);
     }
 
-
     /**
      * 1.测试 {@link sothoth.ocean.transaction.RecordLocks#ASCENDING}对锁异常影响 2.测试 {@link Procedure#id}生成时机对锁异常影响
      *
-     * @throws InterruptedException
      */
     @Test
     public void testLockException() throws InterruptedException
@@ -323,7 +321,6 @@ public class LockTest extends AbstractOceanTest
         }.submit();
 
     }
-
 
     @Test
     public void testLockOrderCfg()
