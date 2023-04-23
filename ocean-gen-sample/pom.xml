@@ -15,6 +15,7 @@
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <exec.plugin.version>3.1.0</exec.plugin.version>
     </properties>
     <dependencies>
         <dependency>
@@ -22,5 +23,89 @@
             <artifactId>ocean-gen</artifactId>
         </dependency>
     </dependencies>
-
+    
+    <!-- 以下两个profile演示如何调用ocean-gen模块，配合ocean.xml文件自动生成ocean的bean和table，以及ocean.meta.xml -->
+    <!-- 使用的插件是exec-maven-plugin，它可以执行java程序，首先指定classpath，然后指定main方法所在的类，后面的参数是调用main函数时的args -->
+    <!-- 使用两个profile是因为不同操作系统上，调用ocean-gen的参数不同，比如windows和linux的文件分隔符就不一样 -->
+    <profiles>
+        <profile>
+            <id>windows</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                </os>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>${exec.plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>自动生成OCEAN的Bean和Table</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>java</executable>
+                                    <arguments>
+                                        <argument>-classpath</argument>
+                                        <classpath/> <!-- <classpath>标签的值被设置为空，表示使用Maven输出的classpath -->
+                                        <argument>oceangen.Main</argument>
+                                        <argument>.\ocean.xml</argument>        <!-- 第一个参数指出ocean.xml文件的位置 -->
+                                        <argument>.\sothoth\oceangen</argument> <!-- 第二个参数说明把生成的bean和table等java代码保存到哪里 -->
+                                        <argument>.\sothoth\oceangen</argument> <!-- 第三个参数说明ocean.meta.xml文件保存到哪里 -->
+                                        <argument>-lite</argument>
+                                    </arguments>
+                                </configuration>
+                                <inherited>false</inherited>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        
+        <profile>
+            <id>unix</id>
+            <activation>
+                <os>
+                    <family>unix</family>
+                </os>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>${exec.plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>自动生成OCEAN的Bean和Table</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>java</executable>
+                                    <arguments>
+                                        <argument>-classpath</argument>
+                                        <classpath/>
+                                        <argument>oceangen.Main</argument>
+                                        <argument>./ocean.xml</argument>
+                                        <argument>./sothoth/oceangen</argument>
+                                        <argument>./sothoth/oceangen</argument>
+                                        <argument>-lite</argument>
+                                    </arguments>
+                                </configuration>
+                                <inherited>false</inherited>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
