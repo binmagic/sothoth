@@ -1,7 +1,5 @@
 package sothoth.ocean.tablemodel;
 
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import meta.common.io.Octets;
 import meta.common.util.concurrent.ConcurrentHashSet;
@@ -245,7 +243,8 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
             {
                 CacheStats stats = cached.stats();
                 LOGGER.info("[Cache],table={},size={},total={},hit={},hitRate={},miss={},missRate={},loadAvg={},eviction={}", this.name, cached.estimatedSize(),
-                    stats.requestCount(), stats.hitCount(), stats.hitRate(), stats.missCount(), stats.missRate(), stats.averageLoadPenalty(), stats.evictionCount());
+                        stats.requestCount(), stats.hitCount(), stats.hitRate(), stats.missCount(), stats.missRate(), stats.averageLoadPenalty(),
+                        stats.evictionCount());
             }
             catch (Exception e)
             {

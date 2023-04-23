@@ -157,7 +157,7 @@ public final class BufferedFileChannelReader
 
     public long readLong() throws IOException
     {
-        return ((long)(readInt()) << 32) + (readInt() & 0xFFFFFFFFL);
+        return ((long)readInt() << 32) + (readInt() & 0xFFFFFFFFL);
     }
 
     public float readFloat() throws IOException
