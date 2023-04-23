@@ -2,7 +2,6 @@ package sothoth.ocean.tablemodel;
 
 import meta.common.io.Octets;
 import meta.common.util.TimeUtils;
-import sothoth.ocean.Ocean;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;

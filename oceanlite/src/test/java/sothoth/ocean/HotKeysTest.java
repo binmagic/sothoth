@@ -47,7 +47,6 @@ public class HotKeysTest extends AbstractOceanTest
 
     }
 
-
     @Test
     public void testMongodbTableFlushAndLoadHotKeys() throws Exception
     {
@@ -64,7 +63,7 @@ public class HotKeysTest extends AbstractOceanTest
     }
 
     @Test
-    public void hotKeyBenchmarkTest_putData() throws InterruptedException
+    public void hotKeyBenchmarkTestPutData() throws InterruptedException
     {
         int maxCount = 1_000;
         List<Integer> keys = new ArrayList<>(maxCount);
@@ -94,9 +93,8 @@ public class HotKeysTest extends AbstractOceanTest
 
     }
 
-
     @Test
-    public void hotKeyBenchmarkTest_putGetData()
+    public void hotKeyBenchmarkTestPutGetData()
     {
         int maxCount = 10_000_000;
         List<Integer> keys = new ArrayList<>(maxCount);

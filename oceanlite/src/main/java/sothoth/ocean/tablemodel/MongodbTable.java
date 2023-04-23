@@ -291,12 +291,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 
     public void flushHotKeysV1()
     {
-        Set<K> cachedKeys = cached.asMap().keySet();
-        Set<K> cacheNullKeys = nullCached.asMap().keySet();
-
-        ArrayList<Object> hotKeys = new ArrayList<>(cachedKeys);
-        hotKeys.addAll(cacheNullKeys);
-
+        ArrayList<Object> hotKeys = new ArrayList<>(cached.asMap().keySet());
         if (!hotKeys.isEmpty())
         {
             oceanDb.flushHotKeysV1(name, hotKeys);
