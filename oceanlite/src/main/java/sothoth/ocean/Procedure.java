@@ -28,7 +28,8 @@ public abstract class Procedure extends Task
     // listeners
     private static final List<Result> LISTENERS = new CopyOnWriteArrayList<>();
 
-    protected long id;
+    private static final boolean ID_GEN_OPT = true;
+    protected long id = ID_GEN_OPT ? 0 : NEXT_ID.getAndIncrement();
     private int redoNum = 0;
     private int maxRedoNum = 8;
 
@@ -173,7 +174,10 @@ public abstract class Procedure extends Task
 
     private void beforeProcess()
     {
-        this.id = NEXT_ID.incrementAndGet();
+        if (ID_GEN_OPT)
+        {
+            id = NEXT_ID.getAndIncrement();
+        }
     }
 
     private void afterProcess(Transaction trans, boolean result)
@@ -256,7 +260,8 @@ public abstract class Procedure extends Task
         long delay = calcRedoDelay();
         schedule(delay);
         long total = REDO_TOTAL.incrementAndGet();
-        LOGGER.warn("procedure {} redo:id={},redoNum={},delay={},redoTotal={},procedureTotal={}", getClass().getName(), id, redoNum, delay, total, NEXT_ID.get());
+        LOGGER.warn("procedure {} redo:id={},redoNum={},delay={},redoTotal={},procedureTotal={}", getClass().getName(), id, redoNum, delay, total,
+                NEXT_ID.get());
     }
 
     /**
