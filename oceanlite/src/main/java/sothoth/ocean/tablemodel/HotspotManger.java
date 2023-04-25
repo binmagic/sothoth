@@ -32,6 +32,10 @@ public class HotspotManger
     {
         String path = "hotspot.xml";
         File xmlFile = new File(path);
+        if (!xmlFile.exists())
+        {
+            return;
+        }
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setIgnoringComments(true);
         Document doc = factory.newDocumentBuilder().parse(xmlFile);
