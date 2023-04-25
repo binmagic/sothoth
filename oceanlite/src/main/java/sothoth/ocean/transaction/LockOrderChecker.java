@@ -1,5 +1,7 @@
 package sothoth.ocean.transaction;
 
+import meta.common.source.Source;
+import meta.common.source.Sources;
 import org.jgrapht.alg.cycle.CycleDetector;
 import org.jgrapht.graph.DefaultEdge;
 import org.jgrapht.graph.DirectedMultigraph;
@@ -17,11 +19,13 @@ import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathExpression;
 import javax.xml.xpath.XPathFactory;
-import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.Lock;
@@ -72,13 +76,22 @@ public class LockOrderChecker
     public void initializeLockIdMap()
     {
         Set<String> allLockname = new HashSet<>(tableId2LockName.values());
+        InputStream is = null;
+        try
+        {
+            List<Source> sources = Sources.loadSource("ocean.locks.xml", null, null, null);
+            is = sources.get(0).openStream();
+        }
+        catch (Exception e)
+        {
+            LOGGER.warn("加载ocean.locks.xml失败", e);
+        }
 
-        final File locksTopDescFile = new File("ocean.locks.xml");
-        if (locksTopDescFile.exists())
+        if (is != null)
         {
             try
             {
-                Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(locksTopDescFile);
+                Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(is);
                 DirectedMultigraph<String, DefaultEdge> lockDag = new DirectedMultigraph<>(DefaultEdge.class);
                 XPath xpath = XPathFactory.newInstance().newXPath();
                 XPathExpression expr = xpath.compile("/locks/module");
@@ -138,6 +151,17 @@ public class LockOrderChecker
             {
                 throw new RuntimeException(e);
             }
+            finally
+            {
+                try
+                {
+                    is.close();
+                }
+                catch (IOException e)
+                {
+                    LOGGER.warn("close ocean.locks.xml失败", e);
+                }
+            }
         }
         else
         {
@@ -160,7 +184,7 @@ public class LockOrderChecker
     private void checkLockCycle(final DirectedMultigraph<String, DefaultEdge> lockDag)
     {
         // 检测锁环
-        CycleDetector<String, DefaultEdge> cycleDetector = new CycleDetector(lockDag);
+        CycleDetector<String, DefaultEdge> cycleDetector = new CycleDetector<>(lockDag);
         Set<String> cycle = cycleDetector.findCycles();
         if (!cycle.isEmpty())
         {
