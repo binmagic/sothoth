@@ -152,7 +152,7 @@ public class LockOrderChecker
 
         for (Map.Entry<Integer, String> entry : tableId2LockName.entrySet())
         {
-            TableManager.getInstance().getTable(entry.getKey()).setLockOrder(lockIdMap.get(entry.getValue()));
+            TableManager.getInstance().getTable(entry.getKey()).setLockOrder(lockIdMap.getOrDefault(entry.getValue(), Integer.MAX_VALUE));
         }
 
     }
