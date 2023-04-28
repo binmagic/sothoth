@@ -87,10 +87,9 @@
         <junit.version>4.13-beta-3</junit.version>
         <meta.version>1.0.2</meta.version>
         <concurrentlinkedhashmap-lru.version>1.4.2</concurrentlinkedhashmap-lru.version>
-        <concurrent.version>0.0.1-SNAPSHOT</concurrent.version>
-        <ocean-gen.version>1.0-SNAPSHOT</ocean-gen.version>
         <mongodb-driver-sync.version>4.6.0</mongodb-driver-sync.version>
         <caffeine.version>3.1.2</caffeine.version>
+        <jgrapht-core.version>1.5.1</jgrapht-core.version>
         
         <!--sharding sql version management-->
         <slf4j-api.version>1.7.30</slf4j-api.version>
@@ -136,12 +135,12 @@
             <dependency>
                 <groupId>ext.sothoth</groupId>
                 <artifactId>concurrent</artifactId>
-                <version>${concurrent.version}</version>
+                <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>ext.sothoth</groupId>
                 <artifactId>ocean-gen</artifactId>
-                <version>${ocean-gen.version}</version>
+                <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.mongodb</groupId>
@@ -152,6 +151,12 @@
                 <groupId>com.github.ben-manes.caffeine</groupId>
                 <artifactId>caffeine</artifactId>
                 <version>${caffeine.version}</version>
+            </dependency>
+            
+            <dependency>
+                <groupId>org.jgrapht</groupId>
+                <artifactId>jgrapht-core</artifactId>
+                <version>${jgrapht-core.version}</version>
             </dependency>
             
             <!-- =================================sharding-mysql dependency start=================================== -->
@@ -333,7 +338,7 @@
                         
                         <configuration>
                             <excludes>
-                                <exclude>${artifactId}-${version}-sources.jar</exclude>
+                                <exclude>${project.artifactId}-${project.version}-sources.jar</exclude>
                             </excludes>
                         </configuration>
                     </execution>
@@ -483,7 +488,7 @@
                 <skipOsgiTestsuite>true</skipOsgiTestsuite>
                 <!--profiles.active是自定义的字段（名字随便起），自定义字段可以有多个-->
                 <profiles.active>jdk11</profiles.active>
-                <skip-javadoc>false</skip-javadoc>
+                <skip-javadoc>true</skip-javadoc>
                 <skip-source>false</skip-source>
                 <skip-tests>true</skip-tests>
                 <skip-jacoco>true</skip-jacoco>

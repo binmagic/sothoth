@@ -1,0 +1,12 @@
+<ocean>
+    <package parent="sothoth.test"/>
+    
+    <bean name="AccountData">
+        <variable name="roleId" type="long"/>
+        <variable name="createTime" type="int"/>
+        <variable name="friendList" type="list" value="string"/>
+    </bean>
+    
+    <table cache="10000" key="string" lock="accountlock" name="AccountFileTable" persist="file" value="AccountData"/>
+    <table cache="10000" key="string" lock="accountlock" name="AccountMongodbTable" persist="mongodb" value="AccountData"/>
+</ocean>

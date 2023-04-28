@@ -68,13 +68,13 @@ public final class RecordLocks
     public void checkAndLock(RecordKey lockKey, long arg)
     {
         RecordLock lock = segmentFor(lockKey.hashCode()).get(lockKey);
-        lock.checkAndLock(arg);
+        lock.checkAndLock(arg, lockKey);
     }
 
     public boolean lockAndCheck(RecordKey lockKey, long arg)
     {
         RecordLock lock = segmentFor(lockKey.hashCode()).get(lockKey);
-        return lock.lockAndCheck(arg);
+        return lock.lockAndCheck(arg, lockKey);
     }
 
     public void unlock(RecordKey lockKey, long arg)
@@ -148,6 +148,8 @@ public final class RecordLocks
         }
     }
 
+    public static final boolean ASCENDING = true;
+
     private static final class RecordLock
     {
         private final ReentrantLock sync = new ReentrantLock(true);
@@ -167,7 +169,29 @@ public final class RecordLocks
             return LockStatus.UNLOCK;
         }
 
-        public void checkAndLock(long arg)
+        private void checkLockSeq(RecordKey lockKey)
+        {
+            if (sync.isHeldByCurrentThread())
+            {
+                return;
+            }
+            Transaction t = Transaction.current();
+            if (t == null)
+            {
+                return;
+            }
+            RecordKey last = t.getLastLock();
+            if (last == null)
+            {
+                return;
+            }
+            if (lockKey.compareTo(last) < 0)
+            {
+                new RuntimeException(String.format("锁顺序错误 %s -> %s\r\n", lockKey.toString(), last.toString())).printStackTrace();
+            }
+        }
+
+        public void checkAndLock(long arg, RecordKey lockKey)
         {
             // 这个arg不能比waitingList最后一个元素大，只能更小，然后arg放到列表的尾部，
             // 那就是说，waitingList从大到小排序了
@@ -177,7 +201,7 @@ public final class RecordLocks
             {
                 if (!waitingList.isEmpty())
                 {
-                    if (arg > waitingList.peekLast())
+                    if (ASCENDING ? arg < waitingList.peekLast() : arg > waitingList.peekLast())
                     {
                         throw new LockOrderException();
                     }
@@ -185,9 +209,23 @@ public final class RecordLocks
                 waitingList.addLast(arg);
             }
 
+            checkLockSeq(lockKey);
+            Transaction current = Transaction.current();
+            if (current != null)
+            {
+                current.setLastLock(lockKey);
+            }
+
             while (true)
             {
-                sync.lock();
+                try
+                {
+                    sync.lockInterruptibly();
+                }
+                catch (InterruptedException e)
+                {
+                    throw new OceanLockInterrupted(e);
+                }
                 synchronized (this)
                 {
                     if (waitingList.peekFirst() == arg)
@@ -206,12 +244,24 @@ public final class RecordLocks
          * @param arg 锁的拥有者
          * @return waitingList的顺序是不是降序，true-是降序
          */
-        public boolean lockAndCheck(long arg)
+        public boolean lockAndCheck(long arg, RecordKey lockKey)
         {
-            sync.lock();
+            try
+            {
+                Transaction current = Transaction.current();
+                if (current != null)
+                {
+                    current.setLastLock(lockKey);
+                }
+                sync.lockInterruptibly();
+            }
+            catch (InterruptedException e)
+            {
+                throw new OceanLockInterrupted(e);
+            }
             synchronized (this)
             {
-                boolean result = waitingList.isEmpty() || arg > waitingList.peekFirst();
+                boolean result = waitingList.isEmpty() || (ASCENDING ? arg < waitingList.peekFirst() : arg > waitingList.peekFirst());
                 waitingList.addFirst(arg);
                 return result;
             }

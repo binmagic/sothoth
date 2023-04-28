@@ -1,11 +1,12 @@
 package sothoth.ocean.tablemodel;
 
 import meta.common.io.Octets;
-import sothoth.ocean.Ocean;
+import meta.common.util.TimeUtils;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.transaction.ITable;
+import sothoth.ocean.transaction.LockOrderChecker;
 import sothoth.ocean.transaction.RecordKey;
 import sothoth.ocean.transaction.Transaction;
 
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class Table<K, V> implements ITable
 {
@@ -25,10 +27,18 @@ public abstract class Table<K, V> implements ITable
      * 此外，lockOrder会变成RecordKey的id。这样，RecordKey实际表达的是lockName+表记录的主键
      * FIXME 试想，如果把RecordKey里的id换成lockName，那么这个lockOrder是不是不需要了？
      */
-    protected final int lockOrder;
+    protected int lockOrder;
     Map<String, Change> initialChanges = null;
     final ListenerMap<K, V> listeners = new ListenerMap<>();
     final ThreadLocal<Boolean> haveListener = new ThreadLocal<>();
+
+    public ConcurrentHashMap<K, Long> getKey2changeTime()
+    {
+        return key2changeTime;
+    }
+
+    final ConcurrentHashMap<K, Long> key2changeTime = new ConcurrentHashMap<>();
+    final boolean needCacheChangedKey;
     /**
      * 仅仅为了事务处理而存在的线程级缓存
      */
@@ -39,8 +49,15 @@ public abstract class Table<K, V> implements ITable
         this.id = id;
         this.name = name;
         this.lockName = lockName.toLowerCase();
-        lockOrder = Ocean.INSTANCE.getLockOrder(this.lockName);
+        //        lockOrder = Ocean.INSTANCE.getLockOrder(this.lockName);
         TableManager.getInstance().addTable(this);
+        LockOrderChecker.INSTANCE.addLockNameAndTableId(lockName, id);
+        needCacheChangedKey = HotspotManger.getInstance().needCacheChangedKey(name);
+    }
+
+    public final void setLockOrder(final int lockOrder)
+    {
+        this.lockOrder = lockOrder;
     }
 
     public final int getId()
@@ -548,6 +565,10 @@ public abstract class Table<K, V> implements ITable
             if (state == Record.State.ADD || state == Record.State.REPLACE || state == Record.State.CHANGE)
             {
                 putRecord(record);
+                if (needCacheChangedKey)
+                {
+                    key2changeTime.put(record.key, TimeUtils.timeMills());
+                }
                 record.setStateNoLog(Record.State.NO_CHANGE);
             }
             else if (state == Record.State.REMOVE)

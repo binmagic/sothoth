@@ -198,7 +198,7 @@ class PageFile
 
     public final long readLong(long pos) throws IOException
     {
-        return ((long)(readInt(pos)) << 32) + (readInt(pos + 4) & 0xFFFFFFFFL);
+        return ((long)readInt(pos) << 32) + (readInt(pos + 4) & 0xFFFFFFFFL);
     }
 
     public final Page readPage(long pageIndex) throws IOException

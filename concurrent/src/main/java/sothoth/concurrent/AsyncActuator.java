@@ -1,11 +1,13 @@
 package sothoth.concurrent;
 
+import meta.common.util.concurrent.NameThreadFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.IntSummaryStatistics;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
@@ -29,6 +31,11 @@ public class AsyncActuator implements SerializedRunnableExecutor
         this.taskExecutor = executor;
         taskQueues = Stream.generate(this::createTaskQueue).limit(taskQueueNum).toArray(TaskQueue[]::new);
         slowTaskQueues = Stream.generate(this::createTaskQueue).limit(slowTaskQueueNum).toArray(TaskQueue[]::new);
+    }
+
+    public void init(int taskQueueNum, int slowTaskQueueNum)
+    {
+        init(taskQueueNum, slowTaskQueueNum, Executors.newFixedThreadPool(100, new NameThreadFactory("ocean-unnamed-thread")));
     }
 
     private TaskQueue createTaskQueue()

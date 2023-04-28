@@ -1,7 +1,5 @@
 package sothoth.ocean.tablemodel;
 
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import meta.common.util.concurrent.ConcurrentHashSet;
 import org.slf4j.Logger;
@@ -11,20 +9,19 @@ import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.db.mongodb.MongodbOceanDb;
+import sothoth.ocean.util.UnitaryCache;
+import sothoth.ocean.util.UnitaryCacheBuilder;
 
+import java.util.ArrayList;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 {
-    private static final Object NULL = new Object();
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
-    private final Cache<K, Record<K, V>> cached;
-    /**
-     * 保存不存在的记录的缓存，减少查询数据库的次数
-     */
-    private final Cache<K, Object> nullCached;
+    private final UnitaryCache<K, Record<K, V>> cached;
     private final AtomicLong nextKey = new AtomicLong();
 
     private ConcurrentHashMap<K, Record<K, V>> changed = Utils.newConcurrentHashMap();
@@ -61,9 +58,11 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     {
         super(id, name, lockName);
         oceanDb = (MongodbOceanDb)OceanDb.getIns(OceanDbEnum.MONGODB);
-        Caffeine<Object, Object> caffeine = Caffeine.newBuilder().maximumSize(localCacheSize).expireAfterAccess(expireMinutes, TimeUnit.MINUTES);
-        cached = oceanDb.getRecordStatus() ? caffeine.recordStats().build() : caffeine.build();
-        nullCached = Caffeine.newBuilder().maximumSize(localCacheSize).expireAfterAccess(expireMinutes, TimeUnit.MINUTES).build();
+        UnitaryCacheBuilder<K, Record<K, V>> unitaryCacheBuilder = new UnitaryCacheBuilder<>();
+        unitaryCacheBuilder.setMainCacheMaximumSize(localCacheSize).setMainCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES)
+                .setMainCacheRecordStats(oceanDb.getRecordStatus());
+        unitaryCacheBuilder.setNullCacheMaximumSize(localCacheSize).setNullCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES);
+        cached = unitaryCacheBuilder.build();
 
         nextKey.set(oceanDb.getNextKey(id));
         flushingNextKey = nextKey.get();
@@ -84,7 +83,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     @Override
     protected Record<K, V> findRecord(K key, boolean withLock, RecordDbState recordDbState)
     {
-        if (nullCached.getIfPresent(key) == NULL)
+        if (cached.isCachedNull(key))
         {
             return null;
         }
@@ -124,7 +123,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         V value = oceanDb.find(name, getKeyName(), key, getValueClass());
         if (value == null)
         {
-            nullCached.put(key, NULL);
+            cached.put(key, null);
             if (recordDbState != null)
             {
                 recordDbState.setDbState(DbState.NOT_EXIST);
@@ -140,7 +139,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     @Override
     protected Record<K, V> findRecordInCache(K key)
     {
-        if (nullCached.getIfPresent(key) == NULL)
+        if (cached.isCachedNull(key))
         {
             // LOGGER.info("[快速失败生效][findRecordInCache]");
             return null;
@@ -180,9 +179,8 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     @Override
     protected void removeRecord(K key)
     {
-        cached.invalidate(key);
         // 把被删除的记录放入空记录缓存
-        nullCached.put(key, NULL);
+        cached.put(key, null);
         // LOGGER.info("[把被删除的记录放入空记录缓存]");
         changed.remove(key);
         removed.add(key);
@@ -192,8 +190,6 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     protected void putRecord(Record<K, V> record)
     {
         K key = record.getKey();
-        // 从空记录缓存里移除加入的记录
-        nullCached.invalidate(key);
         // LOGGER.info("[从空记录缓存里移除加入的记录]");
         cached.put(key, record);
         changed.put(key, record);
@@ -241,7 +237,8 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
             {
                 CacheStats stats = cached.stats();
                 LOGGER.info("[Cache],table={},size={},total={},hit={},hitRate={},miss={},missRate={},loadAvg={},eviction={}", this.name, cached.estimatedSize(),
-                    stats.requestCount(), stats.hitCount(), stats.hitRate(), stats.missCount(), stats.missRate(), stats.averageLoadPenalty(), stats.evictionCount());
+                        stats.requestCount(), stats.hitCount(), stats.hitRate(), stats.missCount(), stats.missRate(), stats.averageLoadPenalty(),
+                        stats.evictionCount());
             }
             catch (Exception e)
             {
@@ -276,7 +273,6 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     {
         super.invalidateCache(key);
         cached.invalidate(key);
-        nullCached.invalidate(key);
     }
 
     /**
@@ -285,5 +281,42 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     protected V regulateValue(V value)
     {
         return value;
+    }
+
+    @Override
+    public void flushHotKeys()
+    {
+        oceanDb.flushHotKeysV2(name, getKey2changeTime(), this.getClass());
+    }
+
+    public void flushHotKeysV1()
+    {
+        ArrayList<Object> hotKeys = new ArrayList<>(cached.asMap().keySet());
+        if (!hotKeys.isEmpty())
+        {
+            oceanDb.flushHotKeysV1(name, hotKeys);
+            LOGGER.debug("table {} flush {} hot keys:{}...", name, hotKeys.size(), hotKeys.subList(0, Math.min(hotKeys.size(), 10)));
+        }
+    }
+
+    @Override
+    public void loadHotKeys()
+    {
+
+        if (!HotspotManger.getInstance().needCacheChangedKey(name))
+        {
+            return;
+        }
+        @SuppressWarnings("unchecked") Set<Object> hotKeys = (Set<Object>)oceanDb.loadHotKeysV2(name, this.getClass());
+
+        String tableGroup = HotspotManger.getInstance().getTableGroup(name);
+
+        HotspotManger.getInstance().collectGroupHotKeys(tableGroup, hotKeys);
+
+        //        if (!hotKeys.isEmpty())
+        //        {
+        //            hotKeys.parallelStream().forEach(this::getNoLock);
+        //            LOGGER.debug("table {} load {} hot keys", name, hotKeys.size());
+        //        }
     }
 }

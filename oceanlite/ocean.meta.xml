@@ -18,6 +18,7 @@
     <table id="1025" key="long" lock_name="rolelock" name="TestFileTable" persist="mongodb" value="TestBean"/>
     <table id="1024" key="long" lock_name="rolelock" name="TestMemoryTable" persist="memory" value="TestBean"/>
     <table id="1026" key="long" lock_name="rolelock" name="TestMongodbTable" persist="mongodb" value="TestBean"/>
+    <table id="9999" key="int" lock_name="rolelock" name="IntIntFileTable" persist="file" value="int"/>
     <bean name="OctetsBean">
         <variable name="recordId" type="int"/>
         <variable name="value" type="octets"/>

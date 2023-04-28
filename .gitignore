@@ -52,3 +52,6 @@ mainframer
 /oceanlite/db/
 /oceanlite/log/
 /log/ocean.log
+/ocean-gen-sample/sothoth/
+/oceanlite/_keyAndUpdateTime_/
+/oceanlite/_hotKeys_/

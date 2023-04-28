@@ -1,5 +1,6 @@
 package sothoth.ocean.tablemodel;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,8 @@ public final class TableManager
 
     private final Map<Integer, Table<?, ?>> tables = new HashMap<>();
 
+    private final Map<String, Table<?, ?>> tableName2Table = new HashMap<>();
+
     public int getDatabaseId()
     {
         return databaseId;
@@ -37,11 +40,25 @@ public final class TableManager
         return tables.get(id);
     }
 
+    public Table<?, ?> getTable(String name)
+    {
+        return tableName2Table.get(name);
+    }
+
+    public Collection<Table<?, ?>> getAllTable()
+    {
+        return tables.values();
+    }
+
     public void addTable(Table<?, ?> table)
     {
         if (tables.put(table.getId(), table) != null)
         {
             throw new RuntimeException("duplicated table id " + table.getId());
+        }
+        if (tableName2Table.put(table.name, table) != null)
+        {
+            throw new RuntimeException("duplicated table name " + table.getName());
         }
     }
 

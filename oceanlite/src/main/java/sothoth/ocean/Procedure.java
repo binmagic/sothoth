@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sothoth.concurrent.Task;
 import sothoth.ocean.transaction.LockOrderException;
+import sothoth.ocean.transaction.OceanLockInterrupted;
 import sothoth.ocean.transaction.Transaction;
 
 import java.util.List;
@@ -27,7 +28,8 @@ public abstract class Procedure extends Task
     // listeners
     private static final List<Result> LISTENERS = new CopyOnWriteArrayList<>();
 
-    protected final long id = NEXT_ID.incrementAndGet();
+    private static final boolean ID_GEN_OPT = true;
+    protected long id = ID_GEN_OPT ? 0 : NEXT_ID.getAndIncrement();
     private int redoNum = 0;
     private int maxRedoNum = 8;
 
@@ -80,6 +82,7 @@ public abstract class Procedure extends Task
         final Transaction trans = Transaction.begin();
         final boolean isTopTransaction = trans.isTop();
 
+        beforeProcess();
         if (!isTopTransaction)
         {
             // 创建一个新的保存点，i是保存点的序号，用于回滚。
@@ -115,7 +118,14 @@ public abstract class Procedure extends Task
             trans.setProcedureId(id);
             // 这里获得的是一个Ocean框架全局读锁，也就是当系统flush或者清理锁的时候不能执行Procedure
             final Lock lock = Ocean.getInstance().getFlushReadLock();
-            lock.lock();
+            try
+            {
+                lock.lockInterruptibly();
+            }
+            catch (InterruptedException e)
+            {
+                throw new OceanLockInterrupted(e);
+            }
 
             long procedureBeginTime = System.currentTimeMillis();
             try
@@ -160,6 +170,14 @@ public abstract class Procedure extends Task
             }
         }
         return false;
+    }
+
+    private void beforeProcess()
+    {
+        if (ID_GEN_OPT)
+        {
+            id = NEXT_ID.getAndIncrement();
+        }
     }
 
     private void afterProcess(Transaction trans, boolean result)
@@ -242,7 +260,8 @@ public abstract class Procedure extends Task
         long delay = calcRedoDelay();
         schedule(delay);
         long total = REDO_TOTAL.incrementAndGet();
-        LOGGER.warn("procedure {} redo:id={},redoNum={},delay={},redoTotal={},procedureTotal={}", getClass().getName(), id, redoNum, delay, total, NEXT_ID.get());
+        LOGGER.warn("procedure {} redo:id={},redoNum={},delay={},redoTotal={},procedureTotal={}", getClass().getName(), id, redoNum, delay, total,
+                NEXT_ID.get());
     }
 
     /**

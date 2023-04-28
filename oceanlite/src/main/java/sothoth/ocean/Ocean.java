@@ -9,7 +9,10 @@ import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.tablemodel.Flushable;
 import sothoth.ocean.tablemodel.FlushableTable;
+import sothoth.ocean.tablemodel.HotspotManger;
 import sothoth.ocean.tablemodel.TableManager;
+import sothoth.ocean.transaction.LockOrderChecker;
+import sothoth.ocean.transaction.OceanLockInterrupted;
 import sothoth.ocean.transaction.RecordLocks;
 
 import java.util.HashMap;
@@ -94,6 +97,7 @@ public final class Ocean
         {
             return;
         }
+        HotspotManger.getInstance().init();
         this.id = conf.getId();
         if (id < 0 || id >= 4096)
         {
@@ -117,6 +121,10 @@ public final class Ocean
         }
         // 这里是为了执行一下Tables类的构建器
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
+        LockOrderChecker.INSTANCE.initializeLockIdMap();
+
+        TableManager.getInstance().getAllTable().stream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t).forEach(Flushable::loadHotKeys);
+        HotspotManger.getInstance().doLoadHotData();
 
         flushPeriod = conf.getFlushPeriod();
         flushExecutor = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("ocean-flush-thread"));
@@ -157,6 +165,7 @@ public final class Ocean
 
         LOGGER.info("start to shutdown flush executor");
         flushExecutor.execute(() -> flush(true));
+        flushExecutor.execute(this::flushHotKeys);
 
         flushExecutor.shutdown();
         while (!flushExecutor.awaitTermination(1, TimeUnit.SECONDS))
@@ -301,13 +310,19 @@ public final class Ocean
         }
     }
 
+    private void flushHotKeys()
+    {
+        TableManager.getInstance().getAllTable().parallelStream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t)
+                .forEach(Flushable::flushHotKeys);
+    }
+
     /**
      * 数据落盘时，获取写锁失败的操作
      */
     private void onWriteLockFetchFailure()
     {
-        String head =
-            String.format("ocean flush try lock timeout, next procedure id is %d, %d running procedure are ", Procedure.NEXT_ID.get(), runningProcedureCount.get());
+        String head = String.format("ocean flush try lock timeout, next procedure id is %d, %d running procedure are ", Procedure.NEXT_ID.get(),
+                runningProcedureCount.get());
         String content = head + '{' + dumpRunningProcedureInfo() + '}';
         LOGGER.warn(content);
     }
@@ -326,7 +341,14 @@ public final class Ocean
         LOGGER.info("ocean cleanup locks begin");
         Lock lock = getFlushWriteLock();
         // Stop the world
-        lock.lock();
+        try
+        {
+            lock.lockInterruptibly();
+        }
+        catch (InterruptedException e)
+        {
+            throw new OceanLockInterrupted(e);
+        }
         try
         {
             RecordLocks.getInstance().cleanup();

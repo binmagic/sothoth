@@ -1,11 +1,13 @@
 package sothoth.ocean.db.mongodb;
 
+import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.BulkWriteOptions;
 import com.mongodb.client.model.DeleteOneModel;
+import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.InsertManyOptions;
 import com.mongodb.client.model.ReplaceOneModel;
@@ -13,6 +15,7 @@ import com.mongodb.client.model.ReplaceOptions;
 import com.mongodb.client.model.UpdateOneModel;
 import com.mongodb.client.model.Updates;
 import com.mongodb.client.model.WriteModel;
+import meta.common.util.TimeUtils;
 import org.bson.BsonValue;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
@@ -28,19 +31,27 @@ import sothoth.ocean.base.MongodbConfig;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
+import sothoth.ocean.tablemodel.HotspotManger;
 
 import java.util.ArrayList;
+import java.lang.reflect.Field;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static com.mongodb.MongoClientSettings.getDefaultCodecRegistry;
 import static com.mongodb.client.model.Filters.eq;
+import static com.mongodb.client.model.Filters.gte;
 import static org.bson.codecs.configuration.CodecRegistries.fromCodecs;
 import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
 import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
@@ -76,7 +87,11 @@ public class MongodbOceanDb implements OceanDb
         CodecRegistry pojoCodecRegistry = fromRegistries(fromCodecs(new NumberStringCodec()), getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
         mongoClient = MongoClients.create(mongodb.getUri());
         database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
-        maxWriteBatchSize = mongodb.getMaxWriteBatchSize();
+        int tmpSize = mongodb.getMaxWriteBatchSize();
+        if (tmpSize > 0)
+        {
+            maxWriteBatchSize = tmpSize;
+        }
         softRemove = mongodb.isSoftRemove();
     }
 
@@ -291,8 +306,8 @@ public class MongodbOceanDb implements OceanDb
             Collection<Bson> values = entry.getValue();
             try
             {
-                List operations = values.parallelStream().map(bson -> new UpdateOneModel<Document>(
-                    bson, Updates.set(SOFT_REMOVE_KEY, true))).collect(Collectors.toList());
+                List operations =
+                    values.parallelStream().map(bson -> new UpdateOneModel<Document>(bson, Updates.set(SOFT_REMOVE_KEY, true))).collect(Collectors.toList());
                 if (operations.size() <= maxWriteBatchSize)
                 {
                     database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
@@ -475,5 +490,104 @@ public class MongodbOceanDb implements OceanDb
             default:
                 return null;
         }
+    }
+
+    public void flushHotKeysV1(String tableName, List<Object> hotKeys)
+    {
+        Document value = new Document().append("id", tableName).append("hotKeys", hotKeys);
+        database.getCollection("_TableName2HotKeys").replaceOne(eq("id", tableName), value, new ReplaceOptions().upsert(true));
+    }
+
+    public <K, V> void flushHotKeysV2(String tableName, ConcurrentHashMap<K, Long> key2changeTime, Class<V> valueClass)
+    {
+        if (key2changeTime.isEmpty())
+        {
+            return;
+        }
+        Class keyType;
+        try
+        {
+            var method =
+                Arrays.stream(valueClass.getDeclaredMethods()).filter(m -> m.getName().equals("unmarshalKey")).filter(m -> !m.getGenericReturnType().equals(Object.class))
+                    .findFirst().get();
+            keyType = (Class)method.getGenericReturnType();
+        }
+        catch (Exception e)
+        { //can not happen
+            LOGGER.error("[Mongodb][flushHotKeys]value not contains id field [table_name={}]", tableName);
+            return;
+        }
+
+        List operations = key2changeTime.entrySet().stream().map(entry -> {
+            Object kv = ValueTranslator.translateValue(entry.getKey(), entry.getValue());
+            return new ReplaceOneModel<>(eq("_id", entry.getKey()), kv, new ReplaceOptions().upsert(true));
+        }).collect(Collectors.toList());
+
+        Class<?> keyValueType = ValueTranslator.translateClass(keyType, Long.class);
+        if (keyValueType == Long.class)
+        {
+            LOGGER.error("[Mongodb][flushHotKeys]unexpected key type [table_name={}][key_type={}]", tableName, keyType);
+            return;
+        }
+        MongoCollection<?> collection = database.getCollection("__" + tableName + "_" + "changeTime__", keyValueType);
+        collection.createIndex(Indexes.ascending("value"));
+        BulkWriteResult bulkWriteResult = collection.bulkWrite(operations, new BulkWriteOptions().ordered(false));
+        LOGGER.debug(bulkWriteResult.toString());
+    }
+
+    public Set<?> loadHotKeysV1(String tableName)
+    {
+        Document next = database.getCollection("_TableName2HotKeys").find(eq("_id", tableName)).cursor().next();
+        @SuppressWarnings("unchecked") Set<?> hotKeys = new HashSet<>((List<?>)next.get("hotKeys"));
+        return hotKeys;
+    }
+
+    public <V> Set<Object> loadHotKeysV2(String tableName, Class<V> valueClass)
+    {
+        try
+        {
+            Class keyType;
+            Field field;
+
+            var method =
+                Arrays.stream(valueClass.getDeclaredMethods()).filter(m -> m.getName().equals("unmarshalKey")).filter(m -> !m.getGenericReturnType().equals(Object.class))
+                    .findFirst().get();
+            keyType = (Class)method.getGenericReturnType();
+            Class<?> keyValueType = ValueTranslator.translateClass(keyType, Long.class);
+            field = keyValueType.getSuperclass().getDeclaredField("id");
+            field.setAccessible(true);
+
+            if (keyValueType == null)
+            { //can not happen
+                LOGGER.error("[Mongodb][flushHotKeys]unexpected key type [table_name={}][key_type={}]", tableName, keyType);
+                return Collections.emptySet();
+            }
+            long timeLimit = TimeUtils.timeMills() - HotspotManger.getInstance().getUpdateTime(tableName);
+            Set<Object> hotKeys = new HashSet<>();
+            var cursor = database.getCollection("__" + tableName + "_" + "changeTime__", keyValueType).find(gte("value", timeLimit)).cursor();
+            while (cursor.hasNext())
+            {
+                try
+                {
+                    hotKeys.add(field.get(cursor.next()));
+                }
+                catch (IllegalAccessException e)
+                { //can not happen
+                    return Collections.emptySet();
+                }
+            }
+
+            {
+                Document next = database.getCollection("_TableName2HotKeys").find(eq("id", tableName)).cursor().next();
+                hotKeys.addAll((List<?>)next.get("hotKeys"));
+            }
+            return hotKeys;
+        }
+        catch (Exception e)
+        {
+            LOGGER.error("[Mongodb][flushHotKeys]unexpected key type [table_name={}][err={}]", tableName, e.getMessage());
+            return Collections.emptySet();
+        }
+
     }
 }
