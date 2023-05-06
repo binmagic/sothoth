@@ -5,6 +5,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import sothoth.ocean.tablemodel.Table;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.File;
@@ -129,4 +130,16 @@ public final class Utils
 
         return name2order;
     }
+
+    /**
+     * 只针对FileTable mongodbTable id
+     * @see  Table#nextKey()
+     * @param id table key id
+     * @return database id
+     */
+    public int getDatabaseId(final long id)
+    {
+        return (int)(id & 0xFFF);
+    }
+
 }
