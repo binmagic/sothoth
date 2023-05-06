@@ -50,7 +50,7 @@
     </distributionManagement>
     
     <properties>
-        <revision>0.0.2</revision>
+        <revision>0.0.3-SNAPSHOT</revision>
         <app.encoding>UTF-8</app.encoding>
         <maven.build.timestamp.format>yyyy-MM-dd HH:mm:ss</maven.build.timestamp.format>
         
@@ -65,7 +65,7 @@
         <versions-maven-plugin.version>2.2</versions-maven-plugin.version>
         <dependency-mediator-maven-plugin.version>1.0.2</dependency-mediator-maven-plugin.version>
         <clirr-maven-plugin.version>2.7</clirr-maven-plugin.version>
-        <maven-enforcer-plugin.version>1.4.1</maven-enforcer-plugin.version>
+        <maven-enforcer-plugin.version>3.3.0</maven-enforcer-plugin.version>
         <maven-compiler-plugin.version>3.5.1</maven-compiler-plugin.version>
         <maven-javadoc-plugin.version>3.2.0</maven-javadoc-plugin.version>
         <maven-source-plugin.version>3.2.1</maven-source-plugin.version>
@@ -76,7 +76,7 @@
         <sonar-maven-plugin.version>3.0.2</sonar-maven-plugin.version>
         <maven-failsafe-plugin.version>2.19.1</maven-failsafe-plugin.version>
         <maven-assembly-plugin.version>3.0.0</maven-assembly-plugin.version>
-        <maven-checkstyle-plugin.version>3.2.0</maven-checkstyle-plugin.version>
+        <maven-checkstyle-plugin.version>3.1.2</maven-checkstyle-plugin.version>
         <maven-flatten-version>1.1.0</maven-flatten-version>
         
         <!-- dependency version related to plugin -->
@@ -85,7 +85,7 @@
         
         <!-- dependency version -->
         <junit.version>4.13-beta-3</junit.version>
-        <meta.version>1.0.2</meta.version>
+        <meta.version>1.0.3-SNAPSHOT</meta.version>
         <concurrentlinkedhashmap-lru.version>1.4.2</concurrentlinkedhashmap-lru.version>
         <mongodb-driver-sync.version>4.6.0</mongodb-driver-sync.version>
         <caffeine.version>3.1.2</caffeine.version>

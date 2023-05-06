@@ -11,6 +11,8 @@
     </parent>
     
     <artifactId>ocean-gen</artifactId>
+    <packaging>jar</packaging>
+    <name>ocean-gen ${project.version}</name>
     
     <properties>
         <maven.compiler.source>11</maven.compiler.source>

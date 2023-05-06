@@ -10,12 +10,13 @@
     <modelVersion>4.0.0</modelVersion>
     
     <artifactId>concurrent</artifactId>
+    <packaging>jar</packaging>
+    <name>concurrent ${project.version}</name>
     
     <dependencies>
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
-            <version>2.0.6</version>
         </dependency>
         <dependency>
             <groupId>junit</groupId>

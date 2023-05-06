@@ -5,28 +5,63 @@
 - 有记录是 unknown
 
 ## Features
-- _id 保留、应用和单节点与大多数节点的应用出现选主情况的调研 [zc]  
-- 复合主键  
-- 复合cache及存储选择的支持  
-- 增加锁顺序检查机制, 检查锁配置 [ww]  done
-- 表的关连性的设计 [是否要做未知]  
-- 热数据v2 由关系表改为数据表  [ww]  done
+- _id 保留、应用和单节点与大多数节点的应用出现选主情况的调研 [zc]
+- 复合主键
+- 复合cache及存储选择的支持
+- 表的关连性的设计 [是否要做未知]
+- 复合cache及存储选择的支持
+- 表的关连性的设计 [是否要做未知]
 - 支持某个集合全部数据的读取，类似select * from table
+
+
 -------------------
-## 0.0.3
+## 0.0.4-SNAPSHOT
 
 ### Added
-- 配置增加 MaxWriteBatchSize [zc] done
-- 软删除 [zc] done 
-- ocean-gen 打包，两个module， 打单包  [ly]  done
-- RecordLock  sync 使用 lockInterruptly & MongodbOceanDb::cleanupLocks 使用 trylock [ww]  done
+1. ocean
+- 增加 ocean.xml 的xsd描述文件， 其它新加的xml也没有加xsd描述文件
+- 细化异常处理，比如没有使用procedure 调用等
+- 减少单例的依赖
+- executor逻辑线程可以外部传入
+- gen采用 freemaker
+2. project
+- 增加 dependencies-bom 模块
+- 适量增加个module的单元测试
+- 完善ocean的文档
+
+### Other
+1. 探讨 persist 中 "memory", "file", "session", "local", "mongodb"的分类
+
+<table>
+	<tr >
+		<td colspan="3">cache</td>
+	</tr>
+	<tr >
+		<td>file</td>
+		<td>memory</td>
+        <td>mongodb</td>
+	</tr>
+</table>
+是否可以增加两种配置或是两套存储流程， 一种是支持独立表， 一种是支持落地流程  
+
+-------------------
+## 0.0.3-SNAPSHOT
+
+### Added
+- 配置增加 MaxWriteBatchSize [zc] [OK]
+- 软删除 [zc] [OK] 
+- ocean-gen 打包，两个module， 打单包  [ly]  [OK]
+- RecordLock  sync 使用 lockInterruptly & MongodbOceanDb::cleanupLocks 使用 trylock [ww]  [OK]
 - 增加 git CI 的支持 [ww]
+- 增加锁顺序检查机制, 检查锁配置 [ww]  [OK]
+- 热数据v2 由关系表改为数据表  [ww]  [OK]
 
 ### Changed
-- 统一cache层 [ww]  done
+- 统一cache层 [ww]  [OK]
 - 继续完善单元测试 [ww]
 - 整理规划mvn版本号 [zc]
-- 合并 movesql 分支，将分库分表的mysql合并到主干 [zc] done
+- 合并 movesql 分支，将分库分表的mysql合并到主干 [zc] [OK]
+- 完善 ocean-gen-sample 模块 [OK]
 
 
 ### Fixed

@@ -1,6 +1,7 @@
 package sothoth.ocean.tablemodel;
 
-import meta.common.source.resolver.URLSourceLoader;
+import meta.common.source.Source;
+import meta.common.source.Sources;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
@@ -15,6 +16,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -40,7 +42,12 @@ public class HotspotManger
         InputStream is = null;
         try
         {
-            is = new URLSourceLoader().findSource(conf.getHotspotUrl(), null, null, null).get(0).openStream();
+            List<Source> sourceList = Sources.loadSource(conf.getLockOrderUrl(), null);
+            if (sourceList.isEmpty())
+            {
+                throw new IllegalArgumentException(String.format("url %s can not be loaded! ", conf.getLockOrderUrl()));
+            }
+            is = sourceList.get(0).openStream();
         }
         catch (Exception e)
         {

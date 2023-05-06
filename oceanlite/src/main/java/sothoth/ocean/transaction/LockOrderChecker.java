@@ -1,6 +1,7 @@
 package sothoth.ocean.transaction;
 
-import meta.common.source.resolver.URLSourceLoader;
+import meta.common.source.Source;
+import meta.common.source.Sources;
 import org.jgrapht.alg.cycle.CycleDetector;
 import org.jgrapht.graph.DefaultEdge;
 import org.jgrapht.graph.DirectedMultigraph;
@@ -25,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.Lock;
@@ -78,7 +80,12 @@ public class LockOrderChecker
         InputStream is = null;
         try
         {
-            is = new URLSourceLoader().findSource(conf.getLockOrderUrl(), null, null, null).get(0).openStream();
+            List<Source> sourceList = Sources.loadSource(conf.getLockOrderUrl(), null);
+            if (sourceList.isEmpty())
+            {
+                throw new IllegalArgumentException(String.format("url %s can not be loaded! ", conf.getLockOrderUrl()));
+            }
+            is = sourceList.get(0).openStream();
         }
         catch (Exception e)
         {
