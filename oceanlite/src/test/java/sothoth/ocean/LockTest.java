@@ -2,6 +2,9 @@ package sothoth.ocean;
 
 import org.junit.Assert;
 import org.junit.Test;
+import org.yaml.snakeyaml.Yaml;
+import sothoth.ocean.base.Conf;
+import sothoth.ocean.transaction.LockOrderChecker;
 import sothoth.ocean.transaction.LockOrderException;
 import sothoth.ocean.transaction.LockStatus;
 import sothoth.ocean.transaction.RecordKey;
@@ -11,6 +14,9 @@ import sothoth.test.ocean.table.CellMongodbTable;
 import sothoth.test.ocean.table.IntIntTable;
 import sothoth.test.ocean.table.TestMemoryTable;
 
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Random;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -323,6 +329,17 @@ public class LockTest extends AbstractOceanTest
     @Test
     public void testLockOrderCfg()
     {
-        //        LockOrderChecker.INSTANCE.initializeLockIdMap(conf);
+        Conf config = null;
+        try (InputStream is = new FileInputStream("config.yaml"))
+        {
+            Yaml yaml = new Yaml();
+            config = yaml.loadAs(is, Conf.class);
+        }
+        catch (IOException e)
+        {
+            e.printStackTrace();
+            Assert.fail(e.getMessage());
+        }
+        LockOrderChecker.INSTANCE.initializeLockIdMap(config);
     }
 }

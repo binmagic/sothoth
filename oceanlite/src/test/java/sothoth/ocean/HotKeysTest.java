@@ -2,6 +2,8 @@ package sothoth.ocean;
 
 import org.junit.Assert;
 import org.junit.Test;
+import org.yaml.snakeyaml.Yaml;
+import sothoth.ocean.base.Conf;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.db.mongodb.MongodbOceanDb;
@@ -12,6 +14,9 @@ import sothoth.test.ocean.table.AccountMongodbTable;
 import sothoth.test.ocean.table.IntIntFileTable;
 import sothoth.test.ocean.table.IntIntTable;
 
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -204,7 +209,18 @@ public class HotKeysTest extends AbstractOceanTest
     @Test
     public void testHotspotCfg() throws Exception
     {
-//        HotspotManger.getInstance().init();
+        Conf config = null;
+        try (InputStream is = new FileInputStream("config.yaml"))
+        {
+            Yaml yaml = new Yaml();
+            config = yaml.loadAs(is, Conf.class);
+        }
+        catch (IOException e)
+        {
+            e.printStackTrace();
+            Assert.fail(e.getMessage());
+        }
+        HotspotManger.getInstance().init(config);
     }
 
 }
