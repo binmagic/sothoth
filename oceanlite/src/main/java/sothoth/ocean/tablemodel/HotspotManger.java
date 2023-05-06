@@ -1,12 +1,16 @@
 package sothoth.ocean.tablemodel;
 
+import meta.common.source.resolver.URLSourceLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import sothoth.ocean.base.Conf;
 
 import javax.xml.parsers.DocumentBuilderFactory;
-import java.io.File;
+import java.io.InputStream;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -18,6 +22,8 @@ public class HotspotManger
 {
     private static final HotspotManger INSTANCE = new HotspotManger();
 
+    private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
+
     public static HotspotManger getInstance()
     {
         return INSTANCE;
@@ -28,17 +34,22 @@ public class HotspotManger
     private Map<String, Set<String>> group2MinorTables = new HashMap<>();
     private Map<String, String> table2Group = new HashMap<>();
 
-    public void init() throws Exception
+    public void init(Conf conf) throws Exception
     {
-        String path = "hotspot.xml";
-        File xmlFile = new File(path);
-        if (!xmlFile.exists())
+
+        InputStream is = null;
+        try
         {
+            is = new URLSourceLoader().findSource(conf.getHotspotUrl(), null, null, null).get(0).openStream();
+        }
+        catch (Exception e)
+        {
+            LOGGER.warn(String.format("加载热数据配置 %s失败", conf.getHotspotUrl()));
             return;
         }
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setIgnoringComments(true);
-        Document doc = factory.newDocumentBuilder().parse(xmlFile);
+        Document doc = factory.newDocumentBuilder().parse(is);
         NodeList groups = doc.getElementsByTagName("group");
         for (int i = 0; i < groups.getLength(); i++)
         {

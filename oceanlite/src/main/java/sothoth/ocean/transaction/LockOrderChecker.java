@@ -1,7 +1,6 @@
 package sothoth.ocean.transaction;
 
-import meta.common.source.Source;
-import meta.common.source.Sources;
+import meta.common.source.resolver.URLSourceLoader;
 import org.jgrapht.alg.cycle.CycleDetector;
 import org.jgrapht.graph.DefaultEdge;
 import org.jgrapht.graph.DirectedMultigraph;
@@ -12,6 +11,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import sothoth.ocean.base.Conf;
 import sothoth.ocean.tablemodel.TableManager;
 
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -25,7 +25,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.Lock;
@@ -42,24 +41,24 @@ public class LockOrderChecker
         tableId2LockName.put(tableId, lockName);
     }
 
-    private final Map<String, Integer> lockIdMap = new HashMap<String, Integer>();
+    private final Map<String, Integer> lockIdMap = new HashMap<>();
     private final Map<Integer, String> lockId2LockName = new HashMap<>();
     private int autoId = 0;
     private final Lock syncIdMap = new ReentrantLock();
 
-    final int getLockId(String lockname)
+    final int getLockId(String lockName)
     {
         syncIdMap.lock();
         try
         {
-            Integer i = lockIdMap.get(lockname);
+            Integer i = lockIdMap.get(lockName);
             if (null != i)
             {
                 return i;
             }
             ++autoId;
-            lockIdMap.put(lockname, autoId);
-            lockId2LockName.put(autoId, lockname);
+            lockIdMap.put(lockName, autoId);
+            lockId2LockName.put(autoId, lockName);
             return autoId;
         }
         finally
@@ -73,18 +72,17 @@ public class LockOrderChecker
         return lockId2LockName.getOrDefault(lockId, "null");
     }
 
-    public void initializeLockIdMap()
+    public void initializeLockIdMap(Conf conf)
     {
-        Set<String> allLockname = new HashSet<>(tableId2LockName.values());
+        Set<String> allLockName = new HashSet<>(tableId2LockName.values());
         InputStream is = null;
         try
         {
-            List<Source> sources = Sources.loadSource("ocean.locks.xml", null, null, null);
-            is = sources.get(0).openStream();
+            is = new URLSourceLoader().findSource(conf.getLockOrderUrl(), null, null, null).get(0).openStream();
         }
         catch (Exception e)
         {
-            LOGGER.warn("加载ocean.locks.xml失败", e);
+            LOGGER.warn(String.format("加载所顺序配置 %s失败", conf.getLockOrderUrl()));
         }
 
         if (is != null)
@@ -100,7 +98,7 @@ public class LockOrderChecker
                 {
                     Element module = (Element)modules.item(m);
                     NodeList nlist = module.getChildNodes();
-                    ArrayList<String> locks = new ArrayList<String>(nlist.getLength());
+                    ArrayList<String> locks = new ArrayList<>(nlist.getLength());
                     for (int i = 0; i < nlist.getLength(); ++i)
                     {
                         Node node = nlist.item(i);
@@ -113,18 +111,18 @@ public class LockOrderChecker
                         {
                             continue;
                         }
-                        String lockname = e.getAttribute("name");
-                        if (!allLockname.contains(lockname))
+                        String lockName = e.getAttribute("name");
+                        if (!allLockName.contains(lockName))
                         {
-                            throw new RuntimeException(String.format("%s不是合法的lockname", lockname));
+                            throw new RuntimeException(String.format("%s不是合法的lock name", lockName));
                         }
-                        lockDag.addVertex(lockname);
+                        lockDag.addVertex(lockName);
                         if (!locks.isEmpty())
                         {
-                            String lastlock = locks.get(locks.size() - 1);
-                            lockDag.addEdge(lastlock, lockname);
+                            String lastLock = locks.get(locks.size() - 1);
+                            lockDag.addEdge(lastLock, lockName);
                         }
-                        locks.add(lockname);
+                        locks.add(lockName);
 
                     }
                 }
@@ -133,7 +131,7 @@ public class LockOrderChecker
                 checkLockCycle(lockDag);
 
                 // 生成锁顺序
-                TopologicalOrderIterator<String, DefaultEdge> it = new TopologicalOrderIterator<String, DefaultEdge>(lockDag);
+                TopologicalOrderIterator<String, DefaultEdge> it = new TopologicalOrderIterator<>(lockDag);
                 while (it.hasNext())
                 {
                     getLockId(it.next());
@@ -165,7 +163,7 @@ public class LockOrderChecker
         }
         else
         {
-            final String[] lockNames = allLockname.toArray(new String[allLockname.size()]);
+            final String[] lockNames = allLockName.toArray(new String[allLockName.size()]);
             // 排序以后，锁的顺序就不会由于逻辑执行顺序而变。有利于...(我也说不上)。
             Arrays.sort(lockNames);
             for (String lockName : lockNames)

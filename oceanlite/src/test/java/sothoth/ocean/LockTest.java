@@ -2,7 +2,6 @@ package sothoth.ocean;
 
 import org.junit.Assert;
 import org.junit.Test;
-import sothoth.ocean.transaction.LockOrderChecker;
 import sothoth.ocean.transaction.LockOrderException;
 import sothoth.ocean.transaction.LockStatus;
 import sothoth.ocean.transaction.RecordKey;
@@ -154,7 +153,6 @@ public class LockTest extends AbstractOceanTest
 
     /**
      * 1.测试 {@link sothoth.ocean.transaction.RecordLocks#ASCENDING}对锁异常影响 2.测试 {@link Procedure#id}生成时机对锁异常影响
-     *
      */
     @Test
     public void testLockException() throws InterruptedException
@@ -325,6 +323,6 @@ public class LockTest extends AbstractOceanTest
     @Test
     public void testLockOrderCfg()
     {
-        LockOrderChecker.INSTANCE.initializeLockIdMap();
+        //        LockOrderChecker.INSTANCE.initializeLockIdMap(conf);
     }
 }

@@ -11,6 +11,8 @@ public class Conf
     private String tablesClassName;
     private PageFileConfig pageFile;
     private MongodbConfig mongodb;
+    private String lockOrderUrl;
+    private String hotspotUrl;
 
     public int getId()
     {
@@ -80,5 +82,25 @@ public class Conf
     public void setMongodb(MongodbConfig mongodb)
     {
         this.mongodb = mongodb;
+    }
+
+    public String getLockOrderUrl()
+    {
+        return lockOrderUrl;
+    }
+
+    public void setLockOrderUrl(String lockOrderUrl)
+    {
+        this.lockOrderUrl = lockOrderUrl;
+    }
+
+    public String getHotspotUrl()
+    {
+        return hotspotUrl;
+    }
+
+    public void setHotspotUrl(String hotspotUrl)
+    {
+        this.hotspotUrl = hotspotUrl;
     }
 }

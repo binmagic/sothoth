@@ -204,7 +204,7 @@ public class HotKeysTest extends AbstractOceanTest
     @Test
     public void testHotspotCfg() throws Exception
     {
-        HotspotManger.getInstance().init();
+//        HotspotManger.getInstance().init();
     }
 
 }

@@ -97,7 +97,7 @@ public final class Ocean
         {
             return;
         }
-        HotspotManger.getInstance().init();
+        HotspotManger.getInstance().init(conf);
         this.id = conf.getId();
         if (id < 0 || id >= 4096)
         {
@@ -121,7 +121,7 @@ public final class Ocean
         }
         // 这里是为了执行一下Tables类的构建器
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
-        LockOrderChecker.INSTANCE.initializeLockIdMap();
+        LockOrderChecker.INSTANCE.initializeLockIdMap(conf);
 
         TableManager.getInstance().getAllTable().stream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t).forEach(Flushable::loadHotKeys);
         HotspotManger.getInstance().doLoadHotData();

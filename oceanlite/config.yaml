@@ -1,6 +1,8 @@
 id: 1001
 threadNum: 200
 flushPeriod: 6
+lockOrderUrl: file:///D:/project/projectX/sothoth/oceanlite/ocean.locks.xml #example config
+hotspotUrl: file:///D:/project/projectX/sothoth/oceanlite/hotspot.xml  #example config
 oceanDbs:
   - MONGODB
   - FILE
