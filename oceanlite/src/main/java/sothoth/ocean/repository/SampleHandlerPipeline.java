@@ -154,7 +154,8 @@ public class SampleHandlerPipeline implements HandlerPipeline
             {
                 return next;
             }
-        } while ((next = next.getNext()) != null);
+            next = next.getNext();
+        } while (next != null);
         return null;
     }
 
