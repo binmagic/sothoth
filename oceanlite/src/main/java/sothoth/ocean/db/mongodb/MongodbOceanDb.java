@@ -138,9 +138,7 @@ public class MongodbOceanDb implements OceanDb
 
     /**
      * 从Mongodb集合里读取所有的文档。获取的内容没有加锁，也不在缓存里，所以数据只能读不能改。如果要对数据进行修改需要使用主键重新获取数据，
-     * <p>
      * 比如TestMongodbTable里的数据是TestBean。如果要修改TestBean里的内容，不可以直接调用bean.setUserId(100);
-     * <p>
      * 必须使用这样的写法：TestMongodbTable.get(bean.getId()).setUserId(100);
      *
      * @param name 集合名称

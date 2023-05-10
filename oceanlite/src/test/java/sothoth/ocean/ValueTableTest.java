@@ -215,7 +215,7 @@ public class ValueTableTest extends AbstractOceanTest
         int key;
         String value;
 
-        public AddIntStrTableProcedure(int key, String value)
+        AddIntStrTableProcedure(int key, String value)
         {
             this.key = key;
             this.value = value;
@@ -232,7 +232,7 @@ public class ValueTableTest extends AbstractOceanTest
     {
         int key;
 
-        public DeleteIntStrTableProcedure(int key)
+        DeleteIntStrTableProcedure(int key)
         {
             this.key = key;
         }
