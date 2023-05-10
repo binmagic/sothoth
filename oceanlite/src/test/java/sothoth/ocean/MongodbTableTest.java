@@ -3,6 +3,8 @@ package sothoth.ocean;
 import meta.common.io.Octets;
 import org.junit.Assert;
 import org.junit.Test;
+import sothoth.ocean.db.OceanDbEnum;
+import sothoth.ocean.db.mongodb.MongodbOceanDb;
 import sothoth.test.ocean.bean.ComplexTestBean;
 import sothoth.test.ocean.bean.Int2StringTestBean;
 import sothoth.test.ocean.bean.ItemBean;
@@ -13,6 +15,7 @@ import sothoth.test.ocean.table.Int2StringMongodbTable;
 import sothoth.test.ocean.table.OctetsTestTable;
 import sothoth.test.ocean.table.TestMongodbTable;
 
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -198,6 +201,40 @@ public class MongodbTableTest extends AbstractOceanTest
         OctetsBean octetsBean = OctetsTestTable.getNoLock(tableKey);
         Assert.assertEquals(200, octetsBean.getValue().popInt());
         Assert.assertEquals("world", octetsBean.getSubRecords().get(1).popString());
+    }
+
+    /**
+     * 查询Mongodb里某个集合所有文档的演示，
+     */
+    @Test
+    public void testFindAllBean()
+    {
+        // 删除所有的TestBean
+        MongodbOceanDb mongodbOceanDb = (MongodbOceanDb)OceanDbEnum.MONGODB.getOceanDb();
+        String tableName = TestMongodbTable.getTable().getName();
+        List<TestBean> testBeanList = mongodbOceanDb.findAllBeanNoLock(tableName, TestBean.class);
+        testBeanList.forEach(bean -> delBean(bean.getId()));
+
+        // 添加两个新的TestBean
+        long tableKey1 = ThreadLocalRandom.current().nextLong();
+        int userId1 = 100;
+        TestBean bean1 = new TestBean();
+        bean1.setUserId(userId1);
+        addBean(tableKey1, bean1);
+
+        long tableKey2 = ThreadLocalRandom.current().nextLong();
+        int userId2 = 200;
+        TestBean bean2 = new TestBean();
+        bean2.setUserId(userId2);
+        addBean(tableKey2, bean2);
+
+        Ocean.getInstance().flush();
+
+        // 验证数据库里只有新添加的两个TestBean
+        testBeanList = mongodbOceanDb.findAllBeanNoLock(tableName, TestBean.class);
+        Assert.assertEquals(2, testBeanList.size());
+        Assert.assertTrue(testBeanList.stream().anyMatch(bean -> bean.getId() == tableKey1 && bean.getUserId() == userId1));
+        Assert.assertTrue(testBeanList.stream().anyMatch(bean -> bean.getId() == tableKey2 && bean.getUserId() == userId2));
     }
 
     private static void addBean(long beanKey, TestBean bean)

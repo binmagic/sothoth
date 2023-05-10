@@ -2,6 +2,8 @@ package sothoth.ocean;
 
 import org.junit.Assert;
 import org.junit.Test;
+import sothoth.ocean.db.OceanDbEnum;
+import sothoth.ocean.db.mongodb.MongodbOceanDb;
 import sothoth.test.ocean.table.IntIntTable;
 import sothoth.test.ocean.table.IntLongTable;
 import sothoth.test.ocean.table.IntStrTable;
@@ -11,6 +13,8 @@ import sothoth.test.ocean.table.LongStrTable;
 import sothoth.test.ocean.table.StrIntTable;
 import sothoth.test.ocean.table.StrLongTable;
 import sothoth.test.ocean.table.StrStrTable;
+
+import java.util.Map;
 
 /**
  * 测试Table的内容不是Bean的表
@@ -60,14 +64,7 @@ public class ValueTableTest extends AbstractOceanTest
     {
         int recordId = 1;
         String expectValue = "value";
-        new Procedure()
-        {
-            @Override
-            protected boolean process()
-            {
-                return IntStrTable.add(recordId, expectValue);
-            }
-        }.call();
+        new AddIntStrTableProcedure(recordId, expectValue).call();
         Ocean.getInstance().flush();
         IntStrTable.getTable().invalidateCache(recordId);
         String value = IntStrTable.getNoLock(recordId);
@@ -186,5 +183,65 @@ public class ValueTableTest extends AbstractOceanTest
         StrStrTable.getTable().invalidateCache(recordId);
         String value = StrStrTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
+    }
+
+    /**
+     * 从Mongodb里查询全部String类型文档的演示。
+     */
+    @Test
+    public void testFindAllString()
+    {
+        MongodbOceanDb mongodbOceanDb = (MongodbOceanDb)OceanDbEnum.MONGODB.getOceanDb();
+        String tableName = IntStrTable.getTable().getName();
+        Map<Integer, String> valueMap = mongodbOceanDb.findAllPrimitiveNoLock(tableName, Integer.class, String.class);
+        valueMap.keySet().forEach(key -> new DeleteIntStrTableProcedure(key).call());
+
+        int recordId1 = 1;
+        String expectValue1 = "value_1";
+        new AddIntStrTableProcedure(recordId1, expectValue1).call();
+        int recordId2 = 2;
+        String expectValue2 = "value_2";
+        new AddIntStrTableProcedure(recordId2, expectValue2).call();
+        Ocean.getInstance().flush();
+
+        valueMap = mongodbOceanDb.findAllPrimitiveNoLock(tableName, Integer.class, String.class);
+        Assert.assertEquals(2, valueMap.size());
+        Assert.assertEquals(valueMap.get(recordId1), expectValue1);
+        Assert.assertEquals(valueMap.get(recordId2), expectValue2);
+    }
+
+    private static class AddIntStrTableProcedure extends Procedure
+    {
+        int key;
+        String value;
+
+        public AddIntStrTableProcedure(int key, String value)
+        {
+            this.key = key;
+            this.value = value;
+        }
+
+        @Override
+        protected boolean process() throws Exception
+        {
+            return IntStrTable.add(key, value);
+        }
+    }
+
+    private static class DeleteIntStrTableProcedure extends Procedure
+    {
+        int key;
+
+        public DeleteIntStrTableProcedure(int key)
+        {
+            this.key = key;
+        }
+
+        @Override
+        protected boolean process() throws Exception
+        {
+            IntStrTable.del(key);
+            return true;
+        }
     }
 }

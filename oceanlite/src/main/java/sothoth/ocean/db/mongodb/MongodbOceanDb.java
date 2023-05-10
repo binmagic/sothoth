@@ -4,6 +4,7 @@ import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoCursor;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.BulkWriteOptions;
 import com.mongodb.client.model.DeleteOneModel;
@@ -22,7 +23,6 @@ import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
 import org.bson.conversions.Bson;
-import org.checkerframework.checker.units.qual.K;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sothoth.ocean.base.Conf;
@@ -137,6 +137,74 @@ public class MongodbOceanDb implements OceanDb
     }
 
     /**
+     * 从Mongodb集合里读取所有的文档。获取的内容没有加锁，也不在缓存里，所以数据只能读不能改。如果要对数据进行修改需要使用主键重新获取数据，
+     * <p>
+     * 比如TestMongodbTable里的数据是TestBean。如果要修改TestBean里的内容，不可以直接调用bean.setUserId(100);
+     * <p>
+     * 必须使用这样的写法：TestMongodbTable.get(bean.getId()).setUserId(100);
+     *
+     * @param name 集合名称
+     * @param clazz 文档数据对应的类
+     * @param <V> 文档的数据类型
+     * @return 保存者全部文档的列表
+     */
+    public <V> List<V> findAllBeanNoLock(String name, Class<V> clazz)
+    {
+        final long size = database.getCollection(name).countDocuments();
+        final List<V> values = new ArrayList<>((int)size);
+        if (ValueTranslator.isNeedTranslate(clazz))
+        {
+            throw new UnsupportedOperationException("应换用findAllPrimitiveNoLock()");
+        }
+        else
+        {
+            try (MongoCursor<V> cursor = database.getCollection(name, clazz).find().iterator())
+            {
+                while (cursor.hasNext())
+                {
+                    values.add(cursor.next());
+                }
+            }
+        }
+        return Collections.unmodifiableList(values);
+    }
+
+    /**
+     * 从Mongodb集合里读取所有的文档。针对数据是基本类型的情况，比如字符串或整数。因为基本类型不能直接存入，必须进行内部转换
+     *
+     * @param name 集合名称
+     * @param key 文档的主键对应的类
+     * @param clazz 文档数据对应的类
+     * @param <K> 文档主键的数据类型
+     * @param <V> 文档内容的数据类型
+     * @return 保存者全部文档和对应主键的Map
+     * @see ValueTranslator
+     */
+    public <K, V> Map<K, V> findAllPrimitiveNoLock(String name, Class<K> key, Class<V> clazz)
+    {
+
+        final Map<K, V> values = new HashMap<>();
+        if (ValueTranslator.isNeedTranslate(clazz))
+        {
+            Class<? extends Value<?, ?>> valueClass = ValueTranslator.translateClass(key, clazz);
+            assert valueClass != null;
+            try (MongoCursor<? extends Value<?, ?>> cursor = database.getCollection(name, valueClass).find().iterator())
+            {
+                while (cursor.hasNext())
+                {
+                    Value<?, ?> value = cursor.next();
+                    values.put((K)value.getId(), (V)value.getValue());
+                }
+            }
+        }
+        else
+        {
+            throw new UnsupportedOperationException("应换用findAllBeanNoLock()");
+        }
+        return Collections.unmodifiableMap(values);
+    }
+
+    /**
      * 以（keyName == key）为依据，到集合里查询记录
      * <br>
      * FIXME 这里会读到脏数据吗？防止脏读是这个类自身的责任，还是应用层的责任？
@@ -173,14 +241,14 @@ public class MongodbOceanDb implements OceanDb
                 return (V)value.getValue();
             }
 
-            if (!softRemove)
-            {
-                return database.getCollection(name, clazz).find(eq(keyName, key)).first();
-            }
-            else
+            if (softRemove)
             {
                 Bson orQuery = softRemoveQuery(keyName, key);
                 return database.getCollection(name, clazz).find(orQuery).first();
+            }
+            else
+            {
+                return database.getCollection(name, clazz).find(eq(keyName, key)).first();
             }
         }
         catch (Exception e)
