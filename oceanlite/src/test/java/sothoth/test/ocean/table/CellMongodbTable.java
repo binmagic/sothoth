@@ -84,19 +84,19 @@ public final class CellMongodbTable
         }
 
         @Override
-        protected Octets marshalKey(Long key)
+        public Octets marshalKey(Long key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(sothoth.test.ocean.bean.CellBox value)
+        public Octets marshalValue(sothoth.test.ocean.bean.CellBox value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected Long unmarshalKey(Octets oc)
+        public Long unmarshalKey(Octets oc)
         {
             long key;
             key = oc.popLong();
@@ -104,7 +104,7 @@ public final class CellMongodbTable
         }
 
         @Override
-        protected sothoth.test.ocean.bean.CellBox unmarshalValue(Octets oc)
+        public sothoth.test.ocean.bean.CellBox unmarshalValue(Octets oc)
         {
             sothoth.test.ocean.bean.CellBox value = new sothoth.test.ocean.bean.CellBox();
             oc.pop(value);

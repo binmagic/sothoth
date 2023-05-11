@@ -49,20 +49,32 @@ public abstract class MemoryTable<K, V> extends Table<K, V>
     }
 
     @Override
-    protected Octets marshalValue(V value)
+    public Octets marshalValue(V value)
     {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    protected K unmarshalKey(Octets oc)
+    public K unmarshalKey(Octets oc)
     {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    protected V unmarshalValue(Octets oc)
+    public V unmarshalValue(Octets oc)
     {
         throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void flush() throws Exception
+    {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Octets marshalKey(K key)
+    {
+        return null;
     }
 }

@@ -1,6 +1,5 @@
 package sothoth.ocean.tablemodel;
 
-import meta.common.io.Octets;
 import meta.common.util.TimeUtils;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.DbState;
@@ -16,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public abstract class Table<K, V> implements ITable
+public abstract class Table<K, V> implements ITable, Storage<K, V>
 {
     protected final int id;
     protected final String name;
@@ -548,14 +547,6 @@ public abstract class Table<K, V> implements ITable
     protected abstract void putRecord(Record<K, V> record);
 
     protected abstract void removeRecord(K key);
-
-    protected abstract Octets marshalKey(K key);
-
-    protected abstract Octets marshalValue(V value);
-
-    protected abstract K unmarshalKey(Octets oc);
-
-    protected abstract V unmarshalValue(Octets oc);
 
     @Override
     public void commit() throws Exception

@@ -84,19 +84,19 @@ public final class OctetsTestTable
         }
 
         @Override
-        protected Octets marshalKey(Long key)
+        public Octets marshalKey(Long key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(sothoth.test.ocean.bean.OctetsBean value)
+        public Octets marshalValue(sothoth.test.ocean.bean.OctetsBean value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected Long unmarshalKey(Octets oc)
+        public Long unmarshalKey(Octets oc)
         {
             long key;
             key = oc.popLong();
@@ -104,7 +104,7 @@ public final class OctetsTestTable
         }
 
         @Override
-        protected sothoth.test.ocean.bean.OctetsBean unmarshalValue(Octets oc)
+        public sothoth.test.ocean.bean.OctetsBean unmarshalValue(Octets oc)
         {
             sothoth.test.ocean.bean.OctetsBean value = new sothoth.test.ocean.bean.OctetsBean();
             oc.pop(value);

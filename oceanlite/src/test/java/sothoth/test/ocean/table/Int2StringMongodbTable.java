@@ -89,19 +89,19 @@ public final class Int2StringMongodbTable
         }
 
         @Override
-        protected Octets marshalKey(Long key)
+        public Octets marshalKey(Long key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(sothoth.test.ocean.bean.Int2StringTestBean value)
+        public Octets marshalValue(sothoth.test.ocean.bean.Int2StringTestBean value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected Long unmarshalKey(Octets oc)
+        public Long unmarshalKey(Octets oc)
         {
             long key;
             key = oc.popLong();
@@ -109,7 +109,7 @@ public final class Int2StringMongodbTable
         }
 
         @Override
-        protected sothoth.test.ocean.bean.Int2StringTestBean unmarshalValue(Octets oc)
+        public sothoth.test.ocean.bean.Int2StringTestBean unmarshalValue(Octets oc)
         {
             sothoth.test.ocean.bean.Int2StringTestBean value = new sothoth.test.ocean.bean.Int2StringTestBean();
             oc.pop(value);

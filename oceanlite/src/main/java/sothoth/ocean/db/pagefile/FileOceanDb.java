@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import sothoth.ocean.Ocean;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.PageFileConfig;
 import sothoth.ocean.base.Utils;
@@ -503,7 +504,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
             }
 
             TableConf tableConf = new TableConf((Element)node);
-            if ("file".equals(tableConf.persist))
+            if (Ocean.getInstance().getStorageEngine().equals("file") && !"memory".equalsIgnoreCase(tableConf.persist))
             {
                 if (tableConfs.put(tableConf.id, tableConf) != null)
                 {
@@ -515,34 +516,31 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         for (Map.Entry<Integer, TableConf> entry : tableConfs.entrySet())
         {
             TableConf tableConf = entry.getValue();
-            HashFile table = new HashFile(dataDir + tableConf.name + ".odata", tableConf.pageCacheSize, !"file".equalsIgnoreCase(tableConf.persist));
+            HashFile table = new HashFile(dataDir + tableConf.name + ".odata", tableConf.pageCacheSize, false);
             if (id2tables.put(entry.getKey(), table) != null)
             {
                 throw new RuntimeException("duplicated tableid " + entry.getKey());
             }
 
-            if ("file".equalsIgnoreCase(tableConf.persist))
+            name2FileTables.put(tableConf.name, table);
+
+            if (fullDataDir != null && new File(fullDataDir + tableConf.name + ".odata").exists())
             {
-                name2FileTables.put(tableConf.name, table);
-
-                if (fullDataDir != null && new File(fullDataDir + tableConf.name + ".odata").exists())
+                HashFile fullTable = new HashFile(fullDataDir + tableConf.name + ".odata", tableConf.pageCacheSize, false);
+                id2fullTables.put(entry.getKey(), fullTable);
+                if (table.getNextKey() < fullTable.getNextKey())
                 {
-                    HashFile fullTable = new HashFile(fullDataDir + tableConf.name + ".odata", tableConf.pageCacheSize, false);
-                    id2fullTables.put(entry.getKey(), fullTable);
-                    if (table.getNextKey() < fullTable.getNextKey())
-                    {
-                        table.setNextKey(fullTable.getNextKey());
-                    }
+                    table.setNextKey(fullTable.getNextKey());
                 }
+            }
 
-                if (fullDataDir2 != null && new File(fullDataDir2 + tableConf.name + ".odata").exists())
+            if (fullDataDir2 != null && new File(fullDataDir2 + tableConf.name + ".odata").exists())
+            {
+                HashFile fullTable = new HashFile(fullDataDir2 + tableConf.name + ".odata", tableConf.pageCacheSize, false);
+                id2fullTables2.put(entry.getKey(), fullTable);
+                if (table.getNextKey() < fullTable.getNextKey())
                 {
-                    HashFile fullTable = new HashFile(fullDataDir2 + tableConf.name + ".odata", tableConf.pageCacheSize, false);
-                    id2fullTables2.put(entry.getKey(), fullTable);
-                    if (table.getNextKey() < fullTable.getNextKey())
-                    {
-                        table.setNextKey(fullTable.getNextKey());
-                    }
+                    table.setNextKey(fullTable.getNextKey());
                 }
             }
         }
@@ -634,7 +632,8 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
         {
             LOGGER.info("full bak begin...");
 
-            File dataDirFile = new File(bakDataDir, String.format("data_%d_%s", this.dbLogger.getLastLogId(), new SimpleDateFormat("yyyyMMddHHmmss").format(new Date())));
+            File dataDirFile = new File(bakDataDir,
+                    String.format("data_%d_%s", this.dbLogger.getLastLogId(), new SimpleDateFormat("yyyyMMddHHmmss").format(new Date())));
             if (dataDirFile.exists())
             {
                 throw new RuntimeException("data dir: " + dataDirFile.getCanonicalPath() + " exist already");

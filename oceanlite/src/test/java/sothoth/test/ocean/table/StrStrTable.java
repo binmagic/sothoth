@@ -80,19 +80,19 @@ public final class StrStrTable
         }
 
         @Override
-        protected Octets marshalKey(String key)
+        public Octets marshalKey(String key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(String value)
+        public Octets marshalValue(String value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected String unmarshalKey(Octets oc)
+        public String unmarshalKey(Octets oc)
         {
             String key = "";
             key = oc.popString();
@@ -100,7 +100,7 @@ public final class StrStrTable
         }
 
         @Override
-        protected String unmarshalValue(Octets oc)
+        public String unmarshalValue(Octets oc)
         {
             String value = "";
             value = oc.popString();

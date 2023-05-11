@@ -13,6 +13,7 @@ public class Conf
     private MongodbConfig mongodb;
     private String lockOrderUrl;
     private String hotspotUrl;
+    private String storageEngine;
 
     public int getId()
     {
@@ -102,5 +103,15 @@ public class Conf
     public void setHotspotUrl(String hotspotUrl)
     {
         this.hotspotUrl = hotspotUrl;
+    }
+
+    public String getStorageEngine()
+    {
+        return storageEngine;
+    }
+
+    public void setStorageEngine(String storageEngine)
+    {
+        this.storageEngine = storageEngine;
     }
 }

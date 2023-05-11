@@ -3,11 +3,12 @@
 package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
+import sothoth.ocean.tablemodel.OceanTable;
 import sothoth.ocean.tablemodel.Table;
 
 public final class IntIntFileTable
 {
-    private static Table<Integer, Integer> INS;
+    private static OceanTable<Integer, Integer> INS;
 
     private IntIntFileTable()
     {
@@ -60,7 +61,7 @@ public final class IntIntFileTable
 
     public static Table<Integer, Integer> getTable()
     {
-        return INS;
+        return INS.getTable();
     }
 
     public static void newInstance()
@@ -72,27 +73,27 @@ public final class IntIntFileTable
         INS = new InnerIntIntTable();
     }
 
-    private static final class InnerIntIntTable extends sothoth.ocean.tablemodel.FileTable<Integer, Integer>
+    private static final class InnerIntIntTable extends sothoth.ocean.tablemodel.OceanTable<Integer, Integer>
     {
         private InnerIntIntTable()
         {
-            super(9999, "intintfiletable", "rolelock", 10000);
+            super(9999, "intintfiletable", "rolelock", 10000, false);
         }
 
         @Override
-        protected Octets marshalKey(Integer key)
+        public Octets marshalKey(Integer key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(Integer value)
+        public Octets marshalValue(Integer value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected Integer unmarshalKey(Octets oc)
+        public Integer unmarshalKey(Octets oc)
         {
             int key;
             key = oc.popInt();
@@ -100,11 +101,17 @@ public final class IntIntFileTable
         }
 
         @Override
-        protected Integer unmarshalValue(Octets oc)
+        public Integer unmarshalValue(Octets oc)
         {
             int value;
             value = oc.popInt();
             return value;
+        }
+
+        @Override
+        public Class<Integer> getValueClass()
+        {
+            return Integer.class;
         }
     }
 }

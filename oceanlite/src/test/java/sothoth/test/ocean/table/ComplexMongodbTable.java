@@ -84,19 +84,19 @@ public final class ComplexMongodbTable
         }
 
         @Override
-        protected Octets marshalKey(Long key)
+        public Octets marshalKey(Long key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(sothoth.test.ocean.bean.ComplexTestBean value)
+        public Octets marshalValue(sothoth.test.ocean.bean.ComplexTestBean value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected Long unmarshalKey(Octets oc)
+        public Long unmarshalKey(Octets oc)
         {
             long key;
             key = oc.popLong();
@@ -104,7 +104,7 @@ public final class ComplexMongodbTable
         }
 
         @Override
-        protected sothoth.test.ocean.bean.ComplexTestBean unmarshalValue(Octets oc)
+        public sothoth.test.ocean.bean.ComplexTestBean unmarshalValue(Octets oc)
         {
             sothoth.test.ocean.bean.ComplexTestBean value = new sothoth.test.ocean.bean.ComplexTestBean();
             oc.pop(value);

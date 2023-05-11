@@ -80,19 +80,19 @@ public final class LongLongTable
         }
 
         @Override
-        protected Octets marshalKey(Long key)
+        public Octets marshalKey(Long key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(Long value)
+        public Octets marshalValue(Long value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected Long unmarshalKey(Octets oc)
+        public Long unmarshalKey(Octets oc)
         {
             long key;
             key = oc.popLong();
@@ -100,7 +100,7 @@ public final class LongLongTable
         }
 
         @Override
-        protected Long unmarshalValue(Octets oc)
+        public Long unmarshalValue(Octets oc)
         {
             long value;
             value = oc.popLong();

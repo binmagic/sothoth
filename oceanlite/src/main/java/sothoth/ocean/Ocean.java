@@ -37,6 +37,8 @@ public final class Ocean
     private boolean initFinish;
     private int id;
     private OceanDb[] oceanDbs;
+
+    private String storageEngine;
     /**
      * 保存lockName和lockOrder的映射关系，包含Table用到的所有的锁
      * <br>
@@ -125,6 +127,12 @@ public final class Ocean
         setHotspotManger(HotspotManger.getInstance());
         this.hotspotManger.init(conf);
         setRecordLocks(RecordLocks.getInstance());
+
+        storageEngine = conf.getStorageEngine();
+        if (!storageEngine.equals("mongodb") && !storageEngine.equals("file"))
+        {
+            throw new RuntimeException("wrong storage engine: " + storageEngine);
+        }
 
         this.id = conf.getId();
         if (id < 0 || id >= 4096)
@@ -405,5 +413,10 @@ public final class Ocean
     public String dumpFileTableCacheSize()
     {
         return this.tableManager.dumpFileTableCacheSize();
+    }
+
+    public String getStorageEngine()
+    {
+        return storageEngine;
     }
 }
