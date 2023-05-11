@@ -37,7 +37,7 @@
     </bean>
     <table cache="10000" key="long" lock="rolelock" name="CellMongodbTable" persist="mongodb" value="CellBox"/>
     
-    <table cache="10000" key="int" lock="rolelock" name="IntIntTable" persist="memory" value="int"/>
+    <table cache="10000" key="int" lock="rolelock" name="IntIntTable" persist="mongodb" value="int"/>
     <table cache="10000" key="int" lock="rolelock" name="IntLongTable" persist="mongodb" value="long"/>
     <table cache="10000" key="int" lock="rolelock" name="IntStrTable" persist="mongodb" value="string"/>
     <table cache="10000" key="long" lock="rolelock" name="LongIntTable" persist="mongodb" value="int"/>
