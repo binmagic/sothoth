@@ -244,6 +244,16 @@ public class Transaction
     public static Transaction current()
     {
         Transaction transaction = THREAD_LOCAL_TRANSACTION.get();
+        if (transaction.isTop())
+        {
+            throw new TransactionNotAvailableException("transaction not available, please use Procedure");
+        }
+        return transaction;
+    }
+
+    public static Transaction getCurrentTransaction()
+    {
+        Transaction transaction = THREAD_LOCAL_TRANSACTION.get();
         return transaction.isTop() ? null : transaction;
     }
 

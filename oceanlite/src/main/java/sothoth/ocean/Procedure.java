@@ -332,7 +332,7 @@ public abstract class Procedure extends Task
 
     public static boolean isInProcedure()
     {
-        Transaction transaction = Transaction.current();
+        Transaction transaction = Transaction.getCurrentTransaction();
         return transaction != null && transaction.getSavePointSize() > 0;
     }
 

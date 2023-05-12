@@ -175,7 +175,7 @@ public final class RecordLocks
             {
                 return;
             }
-            Transaction t = Transaction.current();
+            Transaction t = Transaction.getCurrentTransaction();
             if (t == null)
             {
                 return;
@@ -210,7 +210,7 @@ public final class RecordLocks
             }
 
             checkLockSeq(lockKey);
-            Transaction current = Transaction.current();
+            Transaction current = Transaction.getCurrentTransaction();
             if (current != null)
             {
                 current.setLastLock(lockKey);
@@ -248,7 +248,7 @@ public final class RecordLocks
         {
             try
             {
-                Transaction current = Transaction.current();
+                Transaction current = Transaction.getCurrentTransaction();
                 if (current != null)
                 {
                     current.setLastLock(lockKey);
