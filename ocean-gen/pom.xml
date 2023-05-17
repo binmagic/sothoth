@@ -21,6 +21,15 @@
         <maven-assembly-plugin.version>3.0.0</maven-assembly-plugin.version>
     </properties>
     
+    <dependencies>
+        <dependency>
+            <groupId>org.freemarker</groupId>
+            <artifactId>freemarker</artifactId>
+            <version>2.3.30</version>
+        </dependency>
+    </dependencies>
+    
+    
     <build>
         <plugins>
             <plugin>

@@ -1,26 +1,9 @@
 package oceangen;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.PrintStream;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.transform.OutputKeys;
-import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
-
+import freemarker.cache.ClassTemplateLoader;
+import freemarker.template.Configuration;
+import freemarker.template.Template;
+import freemarker.template.TemplateException;
 import oceangen.datasync.AdapterBase;
 import oceangen.datasync.BatchOperate;
 import oceangen.datasync.BatchOperator;
@@ -33,11 +16,45 @@ import oceangen.types.TypeCollection;
 import oceangen.types.TypeList;
 import oceangen.types.TypeMap;
 import oceangen.types.Variable;
-
+import oceangen.visitor.Assign;
+import oceangen.visitor.BoxingName;
+import oceangen.visitor.ChangeClassName;
+import oceangen.visitor.Define;
+import oceangen.visitor.Getter;
+import oceangen.visitor.IdSetter;
+import oceangen.visitor.InitSetter;
+import oceangen.visitor.Marshal;
+import oceangen.visitor.Setter;
+import oceangen.visitor.SetterWithoutTransaction;
+import oceangen.visitor.Unmarshal;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public final class OceanGenManager
 {
@@ -278,29 +295,25 @@ public final class OceanGenManager
         this.isOceanLite = isOceanLite;
         this.isOnlyMemory = isOnlyMemory;
 
+        Configuration cfg = null;
+
+        cfg = new Configuration(Configuration.VERSION_2_3_30);
+        cfg.setTemplateLoader(new ClassTemplateLoader(OceanGenManager.class, "/templates"));
+        cfg.setDefaultEncoding("UTF-8");
+
+        Template tableModelTemplate = cfg.getTemplate("table.ftl");
+        Template beanModelTemplate = cfg.getTemplate("bean.ftl");
+
         for (Map.Entry<String, Table> entry : this.tables.entrySet())
         {
             Table table = entry.getValue();
-
-            String path = dir + "table/" + table.getName() + ".java";
-            File file = new File(path);
-            file.getParentFile().mkdirs();
-            PrintStream ps = new PrintStream(file);
-            new oceangen.TableGen(ps, table).gen(packageParent);
-            ps.flush();
-            ps.close();
+            genTable(dir, tableModelTemplate, table);
         }
 
         for (Map.Entry<String, Bean> entry : this.beans.entrySet())
         {
             Bean bean = entry.getValue();
-            String path = dir + "bean/" + bean.getName() + ".java";
-            File file = new File(path);
-            file.getParentFile().mkdirs();
-            PrintStream ps = new PrintStream(file);
-            new oceangen.BeanGen(ps, bean).gen(packageParent);
-            ps.flush();
-            ps.close();
+            genBean(dir, beanModelTemplate, bean);
         }
 
         String path = dir + "table/Tables.java";
@@ -311,6 +324,179 @@ public final class OceanGenManager
         ps.flush();
         ps.close();
 
+    }
+
+    private void genBean(String dir, Template beanModelTemplate, Bean bean) throws TemplateException, IOException
+    {
+        Map<String, Object> beanMetaData = new HashMap<>();
+        beanMetaData.put("beanName", bean.getName());
+        beanMetaData.put("packageName", packageParent);
+        beanMetaData.put("isId", bean.getVariables().values().stream().anyMatch(Variable::isId));
+        beanMetaData.put("enums", bean.getEnums());
+
+        List<String> variablesDefinitions = new ArrayList<>();
+        {
+            for (Map.Entry<String, Variable> e : bean.getVariables().entrySet())
+            {
+                Variable variable = e.getValue();
+                Type type = variable.getType();
+                String varName = variable.getName();
+                List<String> args = Arrays.asList("this", "\"" + varName + "\"", "null");
+                SimpleGenerator gen = new SimpleGenerator();
+                type.accept(new Define("private ", varName, args, true, gen.ps));
+                variablesDefinitions.addAll(splitGenCode(gen.genCode()));
+            }
+        }
+        beanMetaData.put("variablesDefinitions", variablesDefinitions);
+
+        List<String> getters = new ArrayList<>();
+        for (Map.Entry<String, Variable> e : bean.getVariables().entrySet())
+        {
+            SimpleGenerator gen = new SimpleGenerator();
+            e.getValue().getType().accept(new Getter(e.getKey(), gen));
+            getters.addAll(splitGenCode(gen.genCode()));
+        }
+        beanMetaData.put("getters", getters);
+
+        List<String> setters = new ArrayList<>();
+        bean.getVariables().forEach((k, v) -> {
+            Type type = v.getType();
+            if (type.isBasicType())
+            {
+                if (v.isId())
+                {
+                    SimpleGenerator gen = new SimpleGenerator();
+                    type.accept(new IdSetter(k, gen));
+                    setters.addAll(splitGenCode(gen.genCode()));
+                }
+                else
+                {
+                    {
+                        SimpleGenerator gen = new SimpleGenerator();
+                        type.accept(new Setter(k, gen));
+                        setters.addAll(splitGenCode(gen.genCode()));
+                    }
+                    {
+                        SimpleGenerator gen = new SimpleGenerator();
+                        type.accept(new InitSetter(k, gen));
+                        setters.addAll(splitGenCode(gen.genCode()));
+                    }
+                }
+            }
+            else
+            {
+                SimpleGenerator gen = new SimpleGenerator();
+                type.accept(new SetterWithoutTransaction(k, gen));
+                setters.addAll(splitGenCode(gen.genCode()));
+            }
+        });
+        beanMetaData.put("setters", setters);
+
+        List<String> marshals = new ArrayList<>();
+        if (!bean.isAny())
+        {
+            bean.getVariables().forEach((key, value) -> {
+                if (!value.isId())
+                {
+                    SimpleGenerator generator = new SimpleGenerator();
+                    value.getType().accept(new Marshal(key, generator));
+                    marshals.addAll(splitGenCode(generator.genCode()));
+                }
+            });
+        }
+        beanMetaData.put("marshals", marshals);
+
+        List<String> unmarshalList = new ArrayList<>();
+        bean.getVariables().forEach((key, value) -> {
+            if (!value.isId())
+            {
+                SimpleGenerator simpleGenerator = new SimpleGenerator();
+                value.getType().accept(new Unmarshal(key, simpleGenerator));
+                unmarshalList.addAll(splitGenCode(simpleGenerator.genCode()));
+            }
+        });
+        beanMetaData.put("unmarshalList", unmarshalList);
+
+        List<String> valueMap = new ArrayList<>();
+        bean.getVariables().forEach((key, value) -> {
+            valueMap.add("map.put(\"" + key + "\", " + value.getName() + ");");
+        });
+        beanMetaData.put("valueMap", valueMap);
+
+        List<String> changes = new ArrayList<>();
+        bean.getVariables().forEach((key, value) -> {
+            if (!value.isId())
+            {
+                changes.add(String.format("changesMap.put(\"%s\", new %s());", key, ChangeClassName.get(value.getType())));
+            }
+        });
+        beanMetaData.put("changes", changes);
+
+        List<String> assigns = new ArrayList<>();
+        bean.getVariables().forEach((key, value) -> {
+            SimpleGenerator gen = new SimpleGenerator();
+            value.getType().accept(new Assign("data." + key, key, key, "null", gen));
+            assigns.addAll(splitGenCode(gen.genCode()));
+        });
+        beanMetaData.put("assigns", assigns);
+
+        String path = dir + "bean/" + bean.getName() + ".java";
+        File file = new File(path);
+        file.getParentFile().mkdirs();
+        FileOutputStream fos = new FileOutputStream(file);
+        OutputStreamWriter out = new OutputStreamWriter(fos);
+
+        beanModelTemplate.process(beanMetaData, out);
+        fos.close();
+        out.close();
+    }
+
+    private void genTable(String dir, Template tableModelTemplate, Table table) throws TemplateException, IOException
+    {
+        Map<String, Object> tableMetaData = new HashMap<>();
+        tableMetaData.put("tableName", table.getName());
+        tableMetaData.put("packageName", packageParent);
+        tableMetaData.put("innerTableName", table.getName().toLowerCase());
+        tableMetaData.put("tableId", String.valueOf(table.getId()));
+        tableMetaData.put("lockName", table.getLockName());
+        tableMetaData.put("isMemory", String.valueOf(table.getPersist().equals("memory")));
+        tableMetaData.put("valueType", BoxingName.get(table.getValueType()));
+        tableMetaData.put("keyType", BoxingName.get(table.getKeyType()));
+        tableMetaData.put("isValueBeanType", String.valueOf(table.getValueType().isBean()));
+        {
+            SimpleGenerator gen = new SimpleGenerator();
+            table.getKeyType().accept(new Unmarshal("key", gen));
+            tableMetaData.put("unmarshalKey", splitGenCode(gen.genCode()));
+        }
+        {
+            SimpleGenerator gen = new SimpleGenerator();
+            table.getValueType().accept(new Unmarshal("value", gen));
+            tableMetaData.put("unmarshalValue", splitGenCode(gen.genCode()));
+        }
+        {
+            SimpleGenerator gen = new SimpleGenerator();
+            table.getKeyType().accept(new Define("", "key", gen.ps));
+            tableMetaData.put("defineKey", splitGenCode(gen.genCode()));
+        }
+        {
+            SimpleGenerator gen = new SimpleGenerator();
+            table.getValueType().accept(new Define("", "value", gen.ps));
+            tableMetaData.put("defineValue", splitGenCode(gen.genCode()));
+        }
+
+        String path = dir + "table/" + table.getName() + ".java";
+        File file = new File(path);
+        file.getParentFile().mkdirs();
+        FileOutputStream fos = new FileOutputStream(file);
+        OutputStreamWriter out = new OutputStreamWriter(fos);
+        tableModelTemplate.process(tableMetaData, out);
+        fos.close();
+        out.close();
+    }
+
+    private static List<String> splitGenCode(String code)
+    {
+        return List.of(code.split(System.lineSeparator()));
     }
 
     public void genDataSync(String dir) throws FileNotFoundException

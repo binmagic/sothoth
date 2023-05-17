@@ -116,7 +116,7 @@ public class Assign implements Visitor
         keyType.accept(new Assign("entry.getKey()", null, dstVarName, "null", gen));
         gen.print(", ");
         valueType.accept(new Assign("entry.getValue()", null, dstVarName, "entry.getKey()", gen));
-        gen.print(");\n");
+        gen.print(");" + System.lineSeparator());
         gen.reduceIndent();
         gen.println("}");
     }
@@ -171,7 +171,7 @@ public class Assign implements Visitor
         gen.addIndent();
         gen.print(gen.indent() + dstVarName + ".add(");
         type.getValueType().accept(new Assign("v", null, dstVarName, "null", gen));
-        gen.print(");\n");
+        gen.print(");" + System.lineSeparator());
         gen.reduceIndent();
         gen.println("}");
     }

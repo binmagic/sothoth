@@ -14,7 +14,6 @@ public class IdSetter extends SetterWithoutTransaction
     protected void visitBasic(Type type)
     {
         super.visitBasic(type);
-        gen.println();
         gen.println("@Deprecated");
         gen.println("// This method does not support transactions, can not be rolled back, use with caution!");
         gen.printfln("public void initId(Object v)");
