@@ -137,7 +137,7 @@ public final class Utils
      * @param id table key id
      * @return database id
      */
-    public int getDatabaseId(final long id)
+    public static int getDatabaseId(final long id)
     {
         return (int)(id & 0xFFF);
     }
