@@ -42,7 +42,7 @@ public class HotspotManger
         InputStream is = null;
         try
         {
-            List<Source> sourceList = Sources.loadSource(conf.getLockOrderUrl(), null);
+            List<Source> sourceList = Sources.loadSource(conf.getHotspotUrl(), null);
             if (sourceList.isEmpty())
             {
                 throw new IllegalArgumentException(String.format("url %s can not be loaded! ", conf.getLockOrderUrl()));
