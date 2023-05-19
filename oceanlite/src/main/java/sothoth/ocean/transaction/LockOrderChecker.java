@@ -89,7 +89,7 @@ public class LockOrderChecker
         }
         catch (Exception e)
         {
-            LOGGER.warn(String.format("加载所顺序配置 %s失败", conf.getLockOrderUrl()));
+            LOGGER.warn(String.format("加载锁顺序配置 %s失败", conf.getLockOrderUrl()));
         }
 
         if (is != null)
