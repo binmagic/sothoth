@@ -156,7 +156,7 @@ public final class RecordLocks
         // FIXME waitingList里元素的大小是什么含义？
         private final Deque<Long> waitingList = new LinkedList<>();
 
-        private LockStatus getLockStatus(long arg)
+        private synchronized LockStatus getLockStatus(long arg)
         {
             if (waitingList.contains(arg))
             {
