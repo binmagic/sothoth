@@ -214,7 +214,6 @@ public class LockTest extends AbstractOceanTest
 
     }
 
-
     @Test
     public void testDeadLock()
     {
