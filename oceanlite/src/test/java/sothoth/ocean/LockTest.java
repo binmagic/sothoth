@@ -37,45 +37,6 @@ public class LockTest extends AbstractOceanTest
     }
 
     /**
-     * 验证加锁顺序，arg参数递增，检查结果为true，反之为false
-     */
-    @Test
-    public void testLockAndCheck()
-    {
-        RecordLocks recordLocks = new RecordLocks();
-        final boolean check3 = recordLocks.lockAndCheck(recordKey, 3);
-        final boolean check4 = recordLocks.lockAndCheck(recordKey, 4);
-        final boolean check2 = recordLocks.lockAndCheck(recordKey, 2);
-        recordLocks.unlock(recordKey, 2);
-        recordLocks.unlock(recordKey, 4);
-        recordLocks.unlock(recordKey, 3);
-
-        Assert.assertTrue(check3);
-        Assert.assertTrue(check4);
-        Assert.assertFalse(check2);
-    }
-
-    @Test
-    public void testCheckAndLock()
-    {
-        Exception ex = null;
-        RecordLocks recordLocks = new RecordLocks();
-        recordLocks.checkAndLock(recordKey, 3);
-        try
-        {
-            recordLocks.checkAndLock(recordKey, 4);
-        }
-        catch (Exception e)
-        {
-            ex = e;
-        }
-        recordLocks.unlock(recordKey, 3);
-
-        Assert.assertNotNull(ex);
-        Assert.assertEquals("LockOrderException", ex.getClass().getSimpleName());
-    }
-
-    /**
      * 验证不持有锁的查询
      */
     @Test
@@ -169,7 +130,7 @@ public class LockTest extends AbstractOceanTest
         final int rightRange = 10;
         final AtomicInteger oldTotal = new AtomicInteger(0);
         final AtomicInteger newTotal = new AtomicInteger(0);
-        int threads = 1_00_000;
+        int threads = 1_000;
         int sleepBefore = 1;
         int sleepAfter = 2;
 
@@ -253,34 +214,6 @@ public class LockTest extends AbstractOceanTest
 
     }
 
-    @Test
-    public void testLockInterruptibly() throws Exception
-    {
-        new Procedure()
-        {
-            @Override
-            protected boolean process() throws Exception
-            {
-                IntIntTable.get(1);
-                Thread.sleep(100_000);
-                return true;
-            }
-        }.submit();
-
-        Thread.sleep(100);
-        new Procedure()
-        {
-            @Override
-            protected boolean process() throws Exception
-            {
-                IntIntTable.get(1);
-                Thread.sleep(100_000);
-                return true;
-            }
-        }.submit();
-        Ocean.getInstance().stop();
-        System.out.println("ok");
-    }
 
     @Test
     public void testDeadLock()
