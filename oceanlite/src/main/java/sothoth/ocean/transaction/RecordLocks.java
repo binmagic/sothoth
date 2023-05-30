@@ -60,27 +60,27 @@ public final class RecordLocks
         this.segments = Stream.generate(Segment::new).limit(j).toArray(Segment[]::new);
     }
 
-    public LockStatus getLockStatus(RecordKey lockKey, long arg)
+    public LockStatus getLockStatus(RecordKey lockKey, long procedureId)
     {
-        return segmentFor(lockKey.hashCode()).get(lockKey).getLockStatus(arg);
+        return segmentFor(lockKey.hashCode()).get(lockKey).getLockStatus(procedureId);
     }
 
-    public void checkAndLock(RecordKey lockKey, long arg)
+    public void checkAndLock(RecordKey lockKey, long procedureId)
     {
         RecordLock lock = segmentFor(lockKey.hashCode()).get(lockKey);
-        lock.checkAndLock(arg, lockKey);
+        lock.checkAndLock(procedureId, lockKey);
     }
 
-    public boolean lockAndCheck(RecordKey lockKey, long arg)
+    public boolean lockAndCheck(RecordKey lockKey, long procedureId)
     {
         RecordLock lock = segmentFor(lockKey.hashCode()).get(lockKey);
-        return lock.lockAndCheck(arg, lockKey);
+        return lock.lockAndCheck(procedureId, lockKey);
     }
 
-    public void unlock(RecordKey lockKey, long arg)
+    public void unlock(RecordKey lockKey, long procedureId)
     {
         RecordLock lock = segmentFor(lockKey.hashCode()).get(lockKey);
-        lock.unlock(arg);
+        lock.unlock(procedureId);
     }
 
     /**
@@ -154,17 +154,22 @@ public final class RecordLocks
     {
         private final ReentrantLock sync = new ReentrantLock(true);
         // FIXME waitingList里元素的大小是什么含义？
+        // waitingList字段中的元素表示锁的拥有者的编号，这个编号是一个自增的id
+        // 1.这意味着，在`checkAndLock`方法中，如果`waitingList`不为空，那么会检查传入的锁拥有者编号是否小于（或大于）`waitingList`中的最后一个元素。
+        // 如果是，则会抛出一个异常，表示获取锁的顺序错误，有死锁风险。如果不是，则将传入的锁拥有者编号添加到`waitingList`的末尾。
+        // 2.在`lockAndCheck`方法中，如果`waitingList`为空，或者传入的锁拥有者编号小于（或大于）`waitingList`中的第一个元素，则返回true。
+        // 然后，将传入的锁拥有者编号添加到`waitingList`的开头。
         private final Deque<Long> waitingList = new LinkedList<>();
 
-        private synchronized LockStatus getLockStatus(long arg)
+        private synchronized LockStatus getLockStatus(long procedureId)
         {
-            if (waitingList.contains(arg))
+            if (waitingList.contains(procedureId))
             {
                 if (!sync.isLocked())
                 {
                     return LockStatus.ERROR;
                 }
-                return waitingList.peekFirst() == arg ? LockStatus.LOCK : LockStatus.WAITING;
+                return waitingList.peekFirst() == procedureId ? LockStatus.LOCK : LockStatus.WAITING;
             }
             return LockStatus.UNLOCK;
         }
@@ -191,22 +196,23 @@ public final class RecordLocks
             }
         }
 
-        public void checkAndLock(long arg, RecordKey lockKey)
+        public void checkAndLock(long procedureId, RecordKey lockKey)
         {
-            // 这个arg不能比waitingList最后一个元素大，只能更小，然后arg放到列表的尾部，
-            // 那就是说，waitingList从大到小排序了
-            // 从应用层可以看出，arg是Procedure的编号，从零开始递增
-            // arg是当前锁的拥有者，也就是哪个Procedure拥有锁
             synchronized (this)
             {
                 if (!waitingList.isEmpty())
                 {
-                    if (ASCENDING ? arg < waitingList.peekLast() : arg > waitingList.peekLast())
+                    // procedureId是Procedure的编号，从零开始递增。传入的procedureId是当前锁的拥有者，也就是哪个Procedure拥有锁
+                    // 检查传入的锁拥有者编号是否小于（或大于）waitingList中的最后一个元素。
+                    // 如果是，则会抛出一个异常。这意味着，在这段代码中，所有线程都必须按照相同的顺序请求锁，以此避免死锁。
+                    // 例如：如果`waitingList`是升序排列，那么当一个新的Procedure请求获取锁时，它只需要检查它的标识是否小于`waitingList`中的最后一个元素。
+                    // 如果小于，则表示存在循环等待的可能性，可以触发死锁检测和处理机制。
+                    if (ASCENDING ? procedureId < waitingList.peekLast() : procedureId > waitingList.peekLast())
                     {
                         throw new LockOrderException();
                     }
                 }
-                waitingList.addLast(arg);
+                waitingList.addLast(procedureId);
             }
 
             checkLockSeq(lockKey);
@@ -228,7 +234,7 @@ public final class RecordLocks
                 }
                 synchronized (this)
                 {
-                    if (waitingList.peekFirst() == arg)
+                    if (waitingList.peekFirst() == procedureId)
                     {
                         // 这里退出循环，sync锁没有释放，也就表示被调用者拥有了
                         break;
@@ -241,10 +247,9 @@ public final class RecordLocks
         /**
          * 先强制获取锁，然后返回获取锁的顺序是不是正确的。
          *
-         * @param arg 锁的拥有者
-         * @return waitingList的顺序是不是降序，true-是降序
+         * @param procedureId 锁的拥有者
          */
-        public boolean lockAndCheck(long arg, RecordKey lockKey)
+        public boolean lockAndCheck(long procedureId, RecordKey lockKey)
         {
             try
             {
@@ -261,22 +266,22 @@ public final class RecordLocks
             }
             synchronized (this)
             {
-                boolean result = waitingList.isEmpty() || (ASCENDING ? arg < waitingList.peekFirst() : arg > waitingList.peekFirst());
-                waitingList.addFirst(arg);
+                boolean result = waitingList.isEmpty() || (ASCENDING ? procedureId < waitingList.peekFirst() : procedureId > waitingList.peekFirst());
+                waitingList.addFirst(procedureId);
                 return result;
             }
         }
 
         /**
-         * 释放锁。按正常逻辑，此时waitingList的第一个元素应该就是arg
+         * 释放锁。按正常逻辑，此时waitingList的第一个元素应该就是参数传入的procedureId
          *
-         * @param arg 锁的拥有者
+         * @param procedureId 锁的拥有者
          */
-        public void unlock(long arg)
+        public void unlock(long procedureId)
         {
             synchronized (this)
             {
-                if (waitingList.removeFirst() != arg)
+                if (waitingList.removeFirst() != procedureId)
                 {
                     LOGGER.error("unlock error");
                     return;

@@ -17,14 +17,34 @@ public interface OceanDb
 
     void shutdown() throws Exception;
 
+    /**
+     * 是否打印记录的相关缓存信息
+     */
     boolean getRecordStatus();
 
+    /**
+     * 获取下一个主键值
+     * @param tableId 哪一张表
+     * @return 新的主键值
+     */
     long getNextKey(int tableId);
 
+    /**
+     * 设置下一个主键值
+     * @param tableId 哪一张表
+     * @param flushingNextKey 新的主键值
+     */
     void setNextKey(int tableId, long flushingNextKey) throws Exception;
 
+    /**
+     * 数据库是否可用
+     */
     boolean isUnAvailable();
 
+    /**
+     * 数据存盘持久化
+     * @param stop true为表示停机时调用存盘
+     */
     void flush(boolean stop);
 }
 
