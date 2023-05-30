@@ -4,12 +4,8 @@ import freemarker.cache.ClassTemplateLoader;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
-import oceangen.datasync.AdapterBase;
-import oceangen.datasync.BatchOperate;
 import oceangen.datasync.BatchOperator;
-import oceangen.datasync.SingleOperate;
 import oceangen.datasync.SingleOperator;
-import oceangen.datasync.TableTypeEnum;
 import oceangen.types.Bean;
 import oceangen.types.Type;
 import oceangen.types.TypeCollection;
@@ -40,7 +36,6 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
@@ -66,6 +61,14 @@ public final class OceanGenManager
     private Map<String, Bean> beans = new HashMap<>();
     private boolean isOceanLite = false;
     private boolean isOnlyMemory = false;
+    private Configuration cfg = null;
+
+    OceanGenManager()
+    {
+        cfg = new Configuration(Configuration.VERSION_2_3_30);
+        cfg.setTemplateLoader(new ClassTemplateLoader(OceanGenManager.class, "/templates"));
+        cfg.setDefaultEncoding("UTF-8");
+    }
 
     public static OceanGenManager getInstance()
     {
@@ -295,14 +298,9 @@ public final class OceanGenManager
         this.isOceanLite = isOceanLite;
         this.isOnlyMemory = isOnlyMemory;
 
-        Configuration cfg = null;
-
-        cfg = new Configuration(Configuration.VERSION_2_3_30);
-        cfg.setTemplateLoader(new ClassTemplateLoader(OceanGenManager.class, "/templates"));
-        cfg.setDefaultEncoding("UTF-8");
-
         Template tableModelTemplate = cfg.getTemplate("table.ftl");
         Template beanModelTemplate = cfg.getTemplate("bean.ftl");
+        Template allTablesBeanModelTemplate = cfg.getTemplate("allTables.ftl");
 
         for (Map.Entry<String, Table> entry : this.tables.entrySet())
         {
@@ -316,13 +314,26 @@ public final class OceanGenManager
             genBean(dir, beanModelTemplate, bean);
         }
 
+        genAllTables(dir, allTablesBeanModelTemplate);
+
+    }
+
+    private void genAllTables(String dir, Template allTablesBeanModelTemplate) throws Exception
+    {
+        Map<String, Object> beanMetaData = new HashMap<>();
+        List<String> tableNames = new ArrayList<>(tables.keySet());
+        beanMetaData.put("tableNames", tableNames);
         String path = dir + "table/Tables.java";
         File file = new File(path);
         file.getParentFile().mkdirs();
-        PrintStream ps = new PrintStream(file);
-        new AllTablesGen(ps).gen(packageParent);
-        ps.flush();
-        ps.close();
+        FileOutputStream fos = new FileOutputStream(file);
+        OutputStreamWriter out = new OutputStreamWriter(fos);
+
+        allTablesBeanModelTemplate.process(beanMetaData, out);
+        fos.close();
+        out.close();
+
+        file.getParentFile().mkdirs();
 
     }
 
@@ -499,7 +510,7 @@ public final class OceanGenManager
         return List.of(code.split(System.lineSeparator()));
     }
 
-    public void genDataSync(String dir) throws FileNotFoundException
+    public void genDataSync(String dir) throws Exception
     {
         dir = Utils.normalizeDirName(dir) + "ocean/datasync/";
         final String packageName = packageParent + ".ocean.datasync";
@@ -530,37 +541,75 @@ public final class OceanGenManager
             ps.close();
         }
 
-        String path = dir + "TableTypeEnum.java";
+        genTableTypeEnum(dir + "TableTypeEnum.java");
+        genAdapterBase(dir + "AdapterBase.java");
+        genBatchOperate(dir + "batchoperator/BatchOperate.java");
+        genSingleOperate(dir + "singleoperator/SingleOperate.java");
+    }
+
+    private void genSingleOperate(String path) throws Exception
+    {
         File file = new File(path);
         file.getParentFile().mkdirs();
-        PrintStream ps = new PrintStream(file);
-        new TableTypeEnum(ps).gen(packageParent);
-        ps.flush();
-        ps.close();
+        FileOutputStream fos = new FileOutputStream(file);
+        OutputStreamWriter out = new OutputStreamWriter(fos);
 
-        path = dir + "AdapterBase.java";
-        file = new File(path);
-        file.getParentFile().mkdirs();
-        ps = new PrintStream(file);
-        new AdapterBase(ps).gen(packageName);
-        ps.flush();
-        ps.close();
+        Map<String, Object> beanMetaData = new HashMap<>();
+        beanMetaData.put("packageName", packageParent);
 
-        path = dir + "batchoperator/BatchOperate.java";
-        file = new File(path);
-        file.getParentFile().mkdirs();
-        ps = new PrintStream(file);
-        new BatchOperate(ps).gen(packageName);
-        ps.flush();
-        ps.close();
+        Template genTableTypeEnumModelTemplate = cfg.getTemplate("singleOperate.ftl");
+        genTableTypeEnumModelTemplate.process(beanMetaData, out);
+        fos.close();
+        out.close();
+    }
 
-        path = dir + "singleoperator/SingleOperate.java";
-        file = new File(path);
+    private void genBatchOperate(String path) throws Exception
+    {
+        File file = new File(path);
         file.getParentFile().mkdirs();
-        ps = new PrintStream(file);
-        new SingleOperate(ps).gen(packageName);
-        ps.flush();
-        ps.close();
+        FileOutputStream fos = new FileOutputStream(file);
+        OutputStreamWriter out = new OutputStreamWriter(fos);
+
+        Map<String, Object> beanMetaData = new HashMap<>();
+        beanMetaData.put("packageName", packageParent);
+
+        Template genTableTypeEnumModelTemplate = cfg.getTemplate("batchOperate.ftl");
+        genTableTypeEnumModelTemplate.process(beanMetaData, out);
+        fos.close();
+        out.close();
+    }
+
+    private void genAdapterBase(String path) throws Exception
+    {
+        File file = new File(path);
+        file.getParentFile().mkdirs();
+        FileOutputStream fos = new FileOutputStream(file);
+        OutputStreamWriter out = new OutputStreamWriter(fos);
+
+        Map<String, Object> beanMetaData = new HashMap<>();
+        beanMetaData.put("packageName", packageParent);
+
+        Template genTableTypeEnumModelTemplate = cfg.getTemplate("adapterBase.ftl");
+        genTableTypeEnumModelTemplate.process(beanMetaData, out);
+        fos.close();
+        out.close();
+    }
+
+    private void genTableTypeEnum(String path) throws Exception
+    {
+        File file = new File(path);
+        file.getParentFile().mkdirs();
+        FileOutputStream fos = new FileOutputStream(file);
+        OutputStreamWriter out = new OutputStreamWriter(fos);
+
+        Map<String, Object> beanMetaData = new HashMap<>();
+        beanMetaData.put("packageName", packageParent);
+
+        Template genTableTypeEnumModelTemplate = cfg.getTemplate("tableTypeEnum.ftl");
+        genTableTypeEnumModelTemplate.process(beanMetaData, out);
+        fos.close();
+        out.close();
+
     }
 
     public void genDbMetaXml(String dir) throws Exception
