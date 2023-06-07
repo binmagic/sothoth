@@ -29,7 +29,7 @@ public class LockTest extends AbstractOceanTest
     @Test
     public void testLockAndUnlock()
     {
-        RecordLocks recordLocks = new RecordLocks();
+        RecordLocks recordLocks = RecordLocks.getInstance();
         recordLocks.lockAndCheck(recordKey, 1);
         Assert.assertEquals(LockStatus.LOCK, recordLocks.getLockStatus(recordKey, 1));
         recordLocks.unlock(recordKey, 1);

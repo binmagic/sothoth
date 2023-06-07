@@ -32,12 +32,12 @@ public final class RecordLocks
         return INSTANCE;
     }
 
-    public RecordLocks()
+    private RecordLocks()
     {
         this(1024);
     }
 
-    public RecordLocks(int segments)
+    private RecordLocks(int segments)
     {
         if (segments <= 0)
         {

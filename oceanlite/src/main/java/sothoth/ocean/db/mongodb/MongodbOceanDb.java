@@ -78,6 +78,12 @@ public class MongodbOceanDb implements OceanDb
     private final Map<String, Class<?>> tableClassMap = new HashMap<>();
     private int maxWriteBatchSize = 1000;
     private boolean softRemove;
+    private HotspotManger hotspotManger;
+
+    public void setHotspotManger(HotspotManger hotspotManger)
+    {
+        this.hotspotManger = hotspotManger;
+    }
 
     @Override
     public void init(Conf conf) throws Exception
@@ -93,6 +99,7 @@ public class MongodbOceanDb implements OceanDb
             maxWriteBatchSize = tmpSize;
         }
         softRemove = mongodb.isSoftRemove();
+        setHotspotManger(HotspotManger.getInstance());
     }
 
     @Override
@@ -628,7 +635,7 @@ public class MongodbOceanDb implements OceanDb
                 LOGGER.error("[Mongodb][flushHotKeys]unexpected key type [table_name={}][key_type={}]", tableName, keyType);
                 return Collections.emptySet();
             }
-            long timeLimit = TimeUtils.timeMills() - HotspotManger.getInstance().getUpdateTime(tableName);
+            long timeLimit = TimeUtils.timeMills() - this.hotspotManger.getUpdateTime(tableName);
             Set<Object> hotKeys = new HashSet<>();
             var cursor = database.getCollection("__" + tableName + "_" + "changeTime__", keyValueType).find(gte("value", timeLimit)).cursor();
             while (cursor.hasNext())
