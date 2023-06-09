@@ -21,4 +21,24 @@
 		<variable name="mainBean" type="ItemBean"/>
 	</bean>
 	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable1" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable2" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable3" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable4" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable5" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable6" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable7" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable8" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable9" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable10" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable11" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable12" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable13" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable14" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable15" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable16" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable17" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable18" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable19" persist="mongodb" value="ComplexTestBean"/>
+	<table cache="10000" key="long" lock="rolelock" name="ComplexMongodbTable20" persist="mongodb" value="ComplexTestBean"/>
 </ocean>

@@ -82,6 +82,11 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
         recordId = v;
     }
 
+    public void initRecordId(int v)
+    {
+        recordId = v;
+    }
+
     public void setValue(meta.common.io.Octets v)
     {
         if (Procedure.isInProcedure())
@@ -103,6 +108,11 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
             });
         }
 
+        value = v;
+    }
+
+    public void initValue(meta.common.io.Octets v)
+    {
         value = v;
     }
 

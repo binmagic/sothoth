@@ -70,6 +70,11 @@ public final class ItemBean extends Bean implements ValueMap
         configId = v;
     }
 
+    public void initConfigId(int v)
+    {
+        configId = v;
+    }
+
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setProperties(java.util.ArrayList<String> v)

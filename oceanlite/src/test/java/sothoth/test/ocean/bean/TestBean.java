@@ -81,6 +81,11 @@ public final class TestBean extends Bean implements ValueMap, sothoth.ocean.base
         version = v;
     }
 
+    public void initVersion(int v)
+    {
+        version = v;
+    }
+
     public void setUserId(int v)
     {
         if (Procedure.isInProcedure())
@@ -105,6 +110,11 @@ public final class TestBean extends Bean implements ValueMap, sothoth.ocean.base
         userId = v;
     }
 
+    public void initUserId(int v)
+    {
+        userId = v;
+    }
+
     public void setSessionKey(String v)
     {
         if (Procedure.isInProcedure())
@@ -126,6 +136,11 @@ public final class TestBean extends Bean implements ValueMap, sothoth.ocean.base
             });
         }
 
+        sessionKey = v;
+    }
+
+    public void initSessionKey(String v)
+    {
         sessionKey = v;
     }
 

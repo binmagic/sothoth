@@ -75,6 +75,11 @@ public final class Cell extends Bean implements ValueMap
         cellId = v;
     }
 
+    public void initCellId(int v)
+    {
+        cellId = v;
+    }
+
     public void setSchematicId(int v)
     {
         if (Procedure.isInProcedure())
@@ -99,6 +104,11 @@ public final class Cell extends Bean implements ValueMap
         schematicId = v;
     }
 
+    public void initSchematicId(int v)
+    {
+        schematicId = v;
+    }
+
     public void setNeedTime(float v)
     {
         if (Procedure.isInProcedure())
@@ -120,6 +130,11 @@ public final class Cell extends Bean implements ValueMap
             });
         }
 
+        needTime = v;
+    }
+
+    public void initNeedTime(float v)
+    {
         needTime = v;
     }
 

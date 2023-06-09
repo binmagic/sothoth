@@ -163,6 +163,11 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         intNumber = v;
     }
 
+    public void initIntNumber(int v)
+    {
+        intNumber = v;
+    }
+
     public void setFloatNumber(float v)
     {
         if (Procedure.isInProcedure())
@@ -184,6 +189,11 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
             });
         }
 
+        floatNumber = v;
+    }
+
+    public void initFloatNumber(float v)
+    {
         floatNumber = v;
     }
 
@@ -211,6 +221,11 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         longNumber = v;
     }
 
+    public void initLongNumber(long v)
+    {
+        longNumber = v;
+    }
+
     public void setStrValue(String v)
     {
         if (Procedure.isInProcedure())
@@ -232,6 +247,11 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
             });
         }
 
+        strValue = v;
+    }
+
+    public void initStrValue(String v)
+    {
         strValue = v;
     }
 

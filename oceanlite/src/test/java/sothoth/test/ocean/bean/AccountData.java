@@ -82,6 +82,11 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
         roleId = v;
     }
 
+    public void initRoleId(long v)
+    {
+        roleId = v;
+    }
+
     public void setCreateTime(int v)
     {
         if (Procedure.isInProcedure())
@@ -103,6 +108,11 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
             });
         }
 
+        createTime = v;
+    }
+
+    public void initCreateTime(int v)
+    {
         createTime = v;
     }
 

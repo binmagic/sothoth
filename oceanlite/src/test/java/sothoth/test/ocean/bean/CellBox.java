@@ -83,6 +83,11 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         version = v;
     }
 
+    public void initVersion(long v)
+    {
+        version = v;
+    }
+
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setCellInfo(java.util.HashMap<Integer, sothoth.test.ocean.bean.Cell> v)

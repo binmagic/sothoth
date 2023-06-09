@@ -81,6 +81,11 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
         version = v;
     }
 
+    public void initVersion(int v)
+    {
+        version = v;
+    }
+
     public void setUserId(String v)
     {
         if (Procedure.isInProcedure())
@@ -105,6 +110,11 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
         userId = v;
     }
 
+    public void initUserId(String v)
+    {
+        userId = v;
+    }
+
     public void setSessionKey(String v)
     {
         if (Procedure.isInProcedure())
@@ -126,6 +136,11 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
             });
         }
 
+        sessionKey = v;
+    }
+
+    public void initSessionKey(String v)
+    {
         sessionKey = v;
     }
 

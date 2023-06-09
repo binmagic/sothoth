@@ -3,6 +3,26 @@
     <table id="1029" key="string" lock_name="accountlock" name="AccountMongodbTable" persist="mongodb" value="AccountData"/>
     <table id="1030" key="long" lock_name="rolelock" name="CellMongodbTable" persist="mongodb" value="CellBox"/>
     <table id="1042" key="long" lock_name="rolelock" name="ComplexMongodbTable" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1043" key="long" lock_name="rolelock" name="ComplexMongodbTable1" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1052" key="long" lock_name="rolelock" name="ComplexMongodbTable10" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1053" key="long" lock_name="rolelock" name="ComplexMongodbTable11" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1054" key="long" lock_name="rolelock" name="ComplexMongodbTable12" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1055" key="long" lock_name="rolelock" name="ComplexMongodbTable13" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1056" key="long" lock_name="rolelock" name="ComplexMongodbTable14" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1057" key="long" lock_name="rolelock" name="ComplexMongodbTable15" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1058" key="long" lock_name="rolelock" name="ComplexMongodbTable16" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1059" key="long" lock_name="rolelock" name="ComplexMongodbTable17" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1060" key="long" lock_name="rolelock" name="ComplexMongodbTable18" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1061" key="long" lock_name="rolelock" name="ComplexMongodbTable19" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1044" key="long" lock_name="rolelock" name="ComplexMongodbTable2" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1062" key="long" lock_name="rolelock" name="ComplexMongodbTable20" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1045" key="long" lock_name="rolelock" name="ComplexMongodbTable3" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1046" key="long" lock_name="rolelock" name="ComplexMongodbTable4" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1047" key="long" lock_name="rolelock" name="ComplexMongodbTable5" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1048" key="long" lock_name="rolelock" name="ComplexMongodbTable6" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1049" key="long" lock_name="rolelock" name="ComplexMongodbTable7" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1050" key="long" lock_name="rolelock" name="ComplexMongodbTable8" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1051" key="long" lock_name="rolelock" name="ComplexMongodbTable9" persist="mongodb" value="ComplexTestBean"/>
     <table id="1027" key="long" lock_name="rolelock" name="Int2StringMongodbTable" persist="mongodb" value="Int2StringTestBean"/>
     <table id="1031" key="int" lock_name="rolelock" name="IntIntTable" persist="mongodb" value="int"/>
     <table id="1032" key="int" lock_name="rolelock" name="IntLongTable" persist="mongodb" value="long"/>
@@ -18,7 +38,6 @@
     <table id="1025" key="long" lock_name="rolelock" name="TestFileTable" persist="mongodb" value="TestBean"/>
     <table id="1024" key="long" lock_name="rolelock" name="TestMemoryTable" persist="memory" value="TestBean"/>
     <table id="1026" key="long" lock_name="rolelock" name="TestMongodbTable" persist="mongodb" value="TestBean"/>
-    <table id="9999" key="int" lock_name="rolelock" name="IntIntFileTable" persist="file" value="int"/>
     <bean name="OctetsBean">
         <variable name="recordId" type="int"/>
         <variable name="value" type="octets"/>

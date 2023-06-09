@@ -7,24 +7,43 @@ public final class Tables
     public Tables()
     {
         CellMongodbTable.newInstance();
-        IntIntTable.newInstance();
         IntLongTable.newInstance();
         TestMemoryTable.newInstance();
+        ComplexMongodbTable8.newInstance();
+        TestFileTable.newInstance();
+        ComplexMongodbTable9.newInstance();
+        ComplexMongodbTable4.newInstance();
+        ComplexMongodbTable5.newInstance();
+        ComplexMongodbTable6.newInstance();
+        NumberMongodbTable.newInstance();
+        ComplexMongodbTable7.newInstance();
+        LongLongTable.newInstance();
+        StrIntTable.newInstance();
+        ComplexMongodbTable1.newInstance();
+        ComplexMongodbTable2.newInstance();
+        ComplexMongodbTable20.newInstance();
+        ComplexMongodbTable3.newInstance();
+        OctetsTestTable.newInstance();
+        StrStrTable.newInstance();
+        ComplexMongodbTable15.newInstance();
+        ComplexMongodbTable16.newInstance();
+        ComplexMongodbTable17.newInstance();
+        ComplexMongodbTable18.newInstance();
+        IntIntTable.newInstance();
+        ComplexMongodbTable19.newInstance();
         AccountFileTable.newInstance();
         Int2StringMongodbTable.newInstance();
         ComplexMongodbTable.newInstance();
         AccountMongodbTable.newInstance();
-        TestFileTable.newInstance();
         LongStrTable.newInstance();
-        NumberMongodbTable.newInstance();
         TestMongodbTable.newInstance();
-        LongLongTable.newInstance();
-        StrIntTable.newInstance();
         LongIntTable.newInstance();
-        OctetsTestTable.newInstance();
+        ComplexMongodbTable10.newInstance();
+        ComplexMongodbTable11.newInstance();
+        ComplexMongodbTable12.newInstance();
         IntStrTable.newInstance();
         StrLongTable.newInstance();
-        StrStrTable.newInstance();
-        IntIntFileTable.newInstance();
+        ComplexMongodbTable13.newInstance();
+        ComplexMongodbTable14.newInstance();
     }
 }
