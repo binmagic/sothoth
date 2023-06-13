@@ -1,6 +1,10 @@
 package sothoth.ocean;
 
 import org.junit.Test;
+import sothoth.ocean.benchmar.BenchmarkAddProcedure;
+import sothoth.ocean.benchmar.BenchmarkGetProcedure;
+import sothoth.ocean.benchmar.BenchmarkRemoveProcedure;
+import sothoth.ocean.benchmar.BenchmarkReplaceProcedure;
 import sothoth.ocean.tablemodel.Table;
 import sothoth.test.ocean.bean.ComplexTestBean;
 import sothoth.test.ocean.bean.ItemBean;
@@ -27,10 +31,10 @@ public class OceanBenchmark02 extends AbstractOceanTest
     int insert = 500;
     int tableSize = 100_0000;
     private final int opCount = 5000;
-    private final int maxTableSize = 20;
-    private final String randomProbability = "0.9999";
-    private final int randomSleepBound = 3000;
-    private final long opInterval = 1000;
+    private static final int MAX_TABLE_SIZE = 20;
+    private static final String RANDOM_PROBABILITY = "0.9999";
+    private static final int RANDOM_SLEEP_BOUND = 3000;
+    private static final long OP_INTERVAL = 1000;
 
     @Test
     public void test()
@@ -80,7 +84,7 @@ public class OceanBenchmark02 extends AbstractOceanTest
     public void test2() throws InterruptedException, ClassNotFoundException, InvocationTargetException, NoSuchMethodException, IllegalAccessException
     {
         List<Table<Long, ComplexTestBean>> tableList = new ArrayList<>();
-        for (int i = 0; i < maxTableSize; i++)
+        for (int i = 0; i < MAX_TABLE_SIZE; i++)
         {
             Table<Long, ComplexTestBean> table = initTables(i + 1);
             tableList.add(table);
@@ -97,148 +101,23 @@ public class OceanBenchmark02 extends AbstractOceanTest
                 final int j = i;
                 if (ran < 1000)
                 {
-                    new Procedure()
-                    {
-                        @Override
-                        protected boolean process() throws Exception
-                        {
-                            final Table<Long, ComplexTestBean> table = randomTable(tables);
-                            ComplexTestBean bean = table.get((long)j);
-                            if (null != bean)
-                            {
-                                return true;
-                            }
-
-                            bean = new ComplexTestBean();
-                            ItemBean itemBean2 = new ItemBean();
-                            itemBean2.setConfigId(2);
-                            ItemBean itemBean3 = new ItemBean();
-                            itemBean3.setConfigId(3);
-                            ItemBean itemBean4 = new ItemBean();
-                            itemBean4.setConfigId(4);
-
-                            bean.setIntNumber(j);
-                            bean.setFloatNumber(j);
-                            bean.setLongNumber(j);
-                            bean.setStrValue(String.valueOf(j));
-
-                            bean.getIntList().add(j);
-                            bean.getStringList().add(String.valueOf(j));
-                            bean.getIntMap().put(j, (long)j);
-                            bean.getLongMap().put((long)j, String.valueOf(j));
-                            bean.getStrMap().put(String.valueOf(j), j);
-                            bean.getLongSet().add((long)j);
-                            bean.getStrSet().add(String.valueOf(j));
-
-                            bean.getMainBean().setConfigId(1);
-                            bean.getMainBean().getProperties().add(String.valueOf(j));
-                            bean.getBeanList().add(itemBean2);
-                            bean.getBeanSet().add(itemBean3);
-                            bean.getBeanMap().put(4, itemBean4);
-
-                            table.add((long)j, bean);
-                            randomException();
-                            randomSleep();
-                            return true;
-                        }
-                    }.submit();
+                    new BenchmarkAddProcedure(j, tables).submit();
                 }
                 else if (ran < 2000)
                 {
-                    new Procedure()
-                    {
-                        @Override
-                        protected boolean process() throws Exception
-                        {
-                            Table<Long, ComplexTestBean> table = randomTable(tables);
-                            ComplexTestBean bean = table.get((long)j);
-                            if (null == bean)
-                            {
-                                return true;
-                            }
-
-                            table.del((long)j);
-                            randomException();
-                            randomSleep();
-                            return true;
-                        }
-                    }.submit();
+                    new BenchmarkRemoveProcedure(j, tables).submit();
                 }
                 else if (ran < 3000)
                 {
-                    new Procedure()
-                    {
-                        @Override
-                        protected boolean process() throws Exception
-                        {
-                            Table<Long, ComplexTestBean> table = randomTable(tables);
-                            ComplexTestBean bean = table.get((long)j);
-                            if (null == bean)
-                            {
-                                bean = new ComplexTestBean();
-                            }
-
-                            ItemBean itemBean2 = new ItemBean();
-                            itemBean2.setConfigId(2 + j);
-                            ItemBean itemBean3 = new ItemBean();
-                            itemBean3.setConfigId(3 + j);
-                            ItemBean itemBean4 = new ItemBean();
-                            itemBean4.setConfigId(4 + j);
-
-                            bean.setIntNumber(j);
-                            bean.setFloatNumber(j);
-                            bean.setLongNumber(j);
-                            bean.setStrValue(String.valueOf(j));
-
-                            bean.getIntList().add(j);
-                            bean.getStringList().add(String.valueOf(j));
-                            bean.getIntMap().put(j, (long)j);
-                            bean.getLongMap().put((long)j, String.valueOf(j));
-                            bean.getStrMap().put(String.valueOf(j), j);
-                            bean.getLongSet().add((long)j);
-                            bean.getStrSet().add(String.valueOf(j));
-
-                            bean.getMainBean().setConfigId(1);
-                            bean.getMainBean().getProperties().add(String.valueOf(j));
-                            bean.getBeanList().add(itemBean2);
-                            bean.getBeanSet().add(itemBean3);
-                            bean.getBeanMap().put(4, itemBean4);
-                            table.replace((long)j, bean);
-                            randomException();
-                            randomSleep();
-                            return true;
-                        }
-                    }.submit();
+                    new BenchmarkReplaceProcedure(j, tables).submit();
                 }
                 else if (ran < 4000)
                 {
-                    new Procedure()
-                    {
-                        @Override
-                        protected boolean process() throws Exception
-                        {
-                            ComplexTestBean bean = randomTable(tables).get((long)j);
-                            randomException();
-                            randomSleep();
-                            return true;
-                        }
-                    }.submit();
-
-                    new Procedure()
-                    {
-                        @Override
-                        protected boolean process() throws Exception
-                        {
-                            ComplexTestBean bean = randomTable(tables).getNoLock((long)j);
-                            randomException();
-                            randomSleep();
-                            return true;
-                        }
-                    }.submit();
+                    new BenchmarkGetProcedure(j, tables).submit();
                 }
             }
 
-            Thread.sleep(opInterval);
+            Thread.sleep(OP_INTERVAL);
         }
     }
 
@@ -255,14 +134,14 @@ public class OceanBenchmark02 extends AbstractOceanTest
         return (Table<Long, ComplexTestBean>)result;
     }
     
-    private Table<Long, ComplexTestBean> randomTable(List<Table<Long, ComplexTestBean>> tables)
+    public static Table<Long, ComplexTestBean> randomTable(List<Table<Long, ComplexTestBean>> tables)
     {
         Random random = new Random();
-        int index = random.nextInt(maxTableSize);
+        int index = random.nextInt(MAX_TABLE_SIZE);
         return tables.get(index);
     }
 
-    private void randomSleep() throws InterruptedException
+    public static void randomSleep() throws InterruptedException
     {
         if (notTriggerBug())
         {
@@ -270,12 +149,12 @@ public class OceanBenchmark02 extends AbstractOceanTest
         }
 
         Random random = new Random();
-        int sleep = random.nextInt(randomSleepBound);
+        int sleep = random.nextInt(RANDOM_SLEEP_BOUND);
         sleep = Math.max(1, sleep);
         Thread.sleep(sleep);
     }
 
-    private void randomException()
+    public static void randomException()
     {
         if (notTriggerBug())
         {
@@ -285,11 +164,11 @@ public class OceanBenchmark02 extends AbstractOceanTest
         throw new RuntimeException("app error");
     }
 
-    private boolean notTriggerBug()
+    public static boolean notTriggerBug()
     {
         Random random = new Random();
         BigDecimal ranNum = BigDecimal.valueOf(random.nextDouble());
-        BigDecimal openNum = new BigDecimal(randomProbability);
+        BigDecimal openNum = new BigDecimal(RANDOM_PROBABILITY);
         return ranNum.compareTo(openNum) <= 0;
     }
 }
