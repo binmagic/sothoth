@@ -32,6 +32,7 @@ public abstract class Procedure extends Task
     protected long id = ID_GEN_OPT ? 0 : NEXT_ID.getAndIncrement();
     private int redoNum = 0;
     private int maxRedoNum = 8;
+    private Ocean ocean;
 
     public Procedure()
     {
@@ -41,6 +42,7 @@ public abstract class Procedure extends Task
     public Procedure(String key)
     {
         super(key);
+        setOcean(Ocean.getInstance());
     }
 
     public long getId()
@@ -48,9 +50,14 @@ public abstract class Procedure extends Task
         return id;
     }
 
+    public void setOcean(Ocean ocean)
+    {
+        this.ocean = ocean;
+    }
+
     public final void submit()
     {
-        Ocean.getInstance().getSerializedExecutor().addQueueTask(key, this);
+        this.ocean.getSerializedExecutor().addQueueTask(key, this);
     }
 
     public final void submit(int maxRedoNum)
@@ -61,7 +68,7 @@ public abstract class Procedure extends Task
 
     public final void schedule(long delay)
     {
-        Ocean.getInstance().getScheduleExecutor().schedule(() -> this.submit(), delay, TimeUnit.MILLISECONDS);
+        this.ocean.getScheduleExecutor().schedule(() -> this.submit(), delay, TimeUnit.MILLISECONDS);
     }
 
     @Override
@@ -117,7 +124,7 @@ public abstract class Procedure extends Task
             // 也说明这个Procedure是顶层Procedure
             trans.setProcedureId(id);
             // 这里获得的是一个Ocean框架全局读锁，也就是当系统flush或者清理锁的时候不能执行Procedure
-            final Lock lock = Ocean.getInstance().getFlushReadLock();
+            final Lock lock = this.ocean.getFlushReadLock();
             try
             {
                 lock.lockInterruptibly();
@@ -130,7 +137,7 @@ public abstract class Procedure extends Task
             long procedureBeginTime = System.currentTimeMillis();
             try
             {
-                Ocean.getInstance().onProcedureRunBegin(this);
+                this.ocean.onProcedureRunBegin(this);
                 trans.beginSavePoint();
                 boolean result;
                 boolean needRedo = false;
@@ -166,7 +173,7 @@ public abstract class Procedure extends Task
             {
                 // 释放读锁
                 lock.unlock();
-                Ocean.getInstance().onProcedureRunEnd(this, System.currentTimeMillis() - procedureBeginTime);
+                this.ocean.onProcedureRunEnd(this, System.currentTimeMillis() - procedureBeginTime);
             }
         }
         return false;

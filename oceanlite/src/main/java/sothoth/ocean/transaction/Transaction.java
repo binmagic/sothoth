@@ -36,6 +36,12 @@ public class Transaction
     private boolean lockOrderIsRight = true;
 
     private RecordKey lastLock;
+    private RecordLocks recordLocks;
+
+    public Transaction()
+    {
+        setRecordLocks(RecordLocks.getInstance());
+    }
 
     public RecordKey getLastLock()
     {
@@ -45,6 +51,11 @@ public class Transaction
     public void setLastLock(RecordKey lastLock)
     {
         this.lastLock = lastLock;
+    }
+
+    public void setRecordLocks(RecordLocks recordLocks)
+    {
+        this.recordLocks = recordLocks;
     }
 
     public final void setProcedureId(long pId)
@@ -113,11 +124,11 @@ public class Transaction
         }
         if (locks.isEmpty())
         {
-            lockOrderIsRight = RecordLocks.getInstance().lockAndCheck(lockKey, procedureId);
+            lockOrderIsRight = this.recordLocks.lockAndCheck(lockKey, procedureId);
         }
         else if (lockOrderIsRight)
         {
-            RecordLocks.getInstance().checkAndLock(lockKey, procedureId);
+            this.recordLocks.checkAndLock(lockKey, procedureId);
         }
         else
         {
@@ -217,7 +228,7 @@ public class Transaction
         finally
         {
             // 释放全部的锁
-            locks.forEach(lockKey -> RecordLocks.getInstance().unlock(lockKey, procedureId));
+            locks.forEach(lockKey -> this.recordLocks.unlock(lockKey, procedureId));
             destroy();
         }
     }

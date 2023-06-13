@@ -35,10 +35,16 @@ public class HotspotManger
 
     private Map<String, Set<String>> group2MinorTables = new HashMap<>();
     private Map<String, String> table2Group = new HashMap<>();
+    private TableManager tableManager;
+
+    public void setTableManager(TableManager tableManager)
+    {
+        this.tableManager = tableManager;
+    }
 
     public void init(Conf conf) throws Exception
     {
-
+        setTableManager(TableManager.getInstance());
         InputStream is = null;
         try
         {
@@ -164,7 +170,7 @@ public class HotspotManger
                 group2HotKeys.get(group).parallelStream().forEach(key -> {
                     Set<String> groupTables = getGroupTables(group);
                     groupTables.parallelStream().forEach(table -> {
-                        Table<K, ?> t = (Table<K, ?>)TableManager.getInstance().getTable(table);
+                        Table<K, ?> t = (Table<K, ?>)this.tableManager.getTable(table);
                         t.getNoLock((K)key);
                     });
 

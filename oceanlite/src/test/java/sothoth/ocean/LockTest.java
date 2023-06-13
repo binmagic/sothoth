@@ -1,6 +1,7 @@
 package sothoth.ocean;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.yaml.snakeyaml.Yaml;
 import sothoth.ocean.base.Conf;
@@ -25,11 +26,21 @@ public class LockTest extends AbstractOceanTest
 {
     private final long recordId = 1L;
     private final RecordKey recordKey = new RecordKey(TestMemoryTable.getTable().getLockOrder(), recordId);
+    private Ocean ocean;
+    private RecordLocks recordLocks;
+    private LockOrderChecker lockOrderChecker;
+
+    @Before
+    public void init()
+    {
+        this.ocean = Ocean.getInstance();
+        this.recordLocks = RecordLocks.getInstance();
+        this.lockOrderChecker = LockOrderChecker.INSTANCE;
+    }
 
     @Test
     public void testLockAndUnlock()
     {
-        RecordLocks recordLocks = new RecordLocks();
         recordLocks.lockAndCheck(recordKey, 1);
         Assert.assertEquals(LockStatus.LOCK, recordLocks.getLockStatus(recordKey, 1));
         recordLocks.unlock(recordKey, 1);
@@ -48,7 +59,7 @@ public class LockTest extends AbstractOceanTest
             protected boolean process()
             {
                 TestMemoryTable.getNoLock(recordId);
-                Assert.assertEquals(LockStatus.UNLOCK, RecordLocks.getInstance().getLockStatus(recordKey, id));
+                Assert.assertEquals(LockStatus.UNLOCK, recordLocks.getLockStatus(recordKey, id));
                 return true;
             }
         }.call();
@@ -66,12 +77,12 @@ public class LockTest extends AbstractOceanTest
             protected boolean process()
             {
                 TestMemoryTable.get(recordId);
-                Assert.assertEquals(LockStatus.LOCK, RecordLocks.getInstance().getLockStatus(recordKey, id));
+                Assert.assertEquals(LockStatus.LOCK, recordLocks.getLockStatus(recordKey, id));
                 return true;
             }
         };
         procedure.call();
-        Assert.assertEquals(LockStatus.UNLOCK, RecordLocks.getInstance().getLockStatus(recordKey, procedure.getId()));
+        Assert.assertEquals(LockStatus.UNLOCK, recordLocks.getLockStatus(recordKey, procedure.getId()));
     }
 
     /**
@@ -88,7 +99,7 @@ public class LockTest extends AbstractOceanTest
         }
 
         final Data data = new Data();
-        Ocean.getInstance().getSerializedExecutor().addQueueTask(new Object(), new Procedure()
+        this.ocean.getSerializedExecutor().addQueueTask(new Object(), new Procedure()
         {
             @Override
             protected boolean process() throws InterruptedException
@@ -100,7 +111,7 @@ public class LockTest extends AbstractOceanTest
                 return true;
             }
         });
-        Ocean.getInstance().getSerializedExecutor().addQueueTask(new Object(), new Procedure()
+        this.ocean.getSerializedExecutor().addQueueTask(new Object(), new Procedure()
         {
             @Override
             protected boolean process() throws InterruptedException
@@ -272,6 +283,6 @@ public class LockTest extends AbstractOceanTest
             e.printStackTrace();
             Assert.fail(e.getMessage());
         }
-        LockOrderChecker.INSTANCE.initializeLockIdMap(config);
+        this.lockOrderChecker.initializeLockIdMap(config);
     }
 }

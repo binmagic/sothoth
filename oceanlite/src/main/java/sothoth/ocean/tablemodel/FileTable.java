@@ -90,7 +90,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     public Long nextKey()
     {
         long next = nextKey.getAndIncrement();
-        return (next << 12) + TableManager.getInstance().getDatabaseId();
+        return (next << 12) + tableManager.getDatabaseId();
     }
 
     @Override
@@ -339,7 +339,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
                 ObjectInputStream is = new ObjectInputStream(new FileInputStream(file));
                 ArrayList<Pair<K, Long>> keyAndUpdateTimesInFile = (ArrayList<Pair<K, Long>>)is.readObject();
                 index = Collections.binarySearch(keyAndUpdateTimesInFile,
-                        new Pair<>(null, TimeUtils.timeMills() - HotspotManger.getInstance().getUpdateTime(name)), comparator);
+                        new Pair<>(null, TimeUtils.timeMills() - hotspotManger.getUpdateTime(name)), comparator);
                 index = index < 0 ? -1 - index : index;
                 for (int i = 0; i < index; i++)
                 {
@@ -408,7 +408,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
             ObjectInputStream is = new ObjectInputStream(new FileInputStream(file));
             ArrayList<Pair<K, Long>> keyAndUpdateTimesInFile = (ArrayList<Pair<K, Long>>)is.readObject();
             int index = Collections.binarySearch(keyAndUpdateTimesInFile,
-                    new Pair<>(null, TimeUtils.timeMills() - HotspotManger.getInstance().getUpdateTime(name)), comparator);
+                    new Pair<>(null, TimeUtils.timeMills() - hotspotManger.getUpdateTime(name)), comparator);
             index = index < 0 ? -1 - index : index;
             keyAndUpdateTimesInFile.subList(0, index).parallelStream().forEach(kv -> getNoLock(kv.getKey()));
             LOGGER.debug("table {} load {} hot keys:{}...", name, index);

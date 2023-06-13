@@ -1,5 +1,6 @@
 package sothoth.test.junit;
 
+import org.junit.Before;
 import org.junit.Test;
 import sothoth.ocean.Ocean;
 import sothoth.ocean.Procedure;
@@ -18,6 +19,14 @@ import sothoth.test.procedure.mongodb.UpdateAccountProcedure;
  */
 public class MongodbBatchBulkTest extends OceanTest
 {
+    private Ocean ocean;
+    
+    @Before
+    public void init()
+    {
+        this.ocean = Ocean.getInstance();
+    }
+    
     @Test
     public void testBatchBulk() throws InterruptedException
     {
@@ -32,7 +41,7 @@ public class MongodbBatchBulkTest extends OceanTest
             Procedure addProcedure = new AddAccountProcedure(account, i + roleId, ResultEnum.TRUE);
             addProcedure.call();
         }
-        Ocean.getInstance().flush();
+        this.ocean.flush();
 
         for (int i = 0; i < loopNum; i++)
         {
@@ -42,7 +51,7 @@ public class MongodbBatchBulkTest extends OceanTest
             Procedure updateProcedure = new UpdateAccountProcedure(account, accountData, roleId2, ResultEnum.TRUE);
             updateProcedure.call();
         }
-        Ocean.getInstance().flush();
+        this.ocean.flush();
 
         for (int i = 0; i < loopNum; i++)
         {
@@ -50,7 +59,7 @@ public class MongodbBatchBulkTest extends OceanTest
             Procedure delProcedure = new DeleteAccountProcedure(account, ResultEnum.TRUE);
             delProcedure.call();
         }
-        Ocean.getInstance().flush();
+        this.ocean.flush();
     }
 
 }

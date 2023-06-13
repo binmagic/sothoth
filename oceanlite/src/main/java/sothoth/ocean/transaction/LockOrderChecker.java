@@ -35,7 +35,7 @@ import java.util.concurrent.locks.ReentrantLock;
 public class LockOrderChecker
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
-    public static LockOrderChecker INSTANCE = new LockOrderChecker();
+    public static final LockOrderChecker INSTANCE = new LockOrderChecker();
     private Map<Integer, String> tableId2LockName = new HashMap<>();
 
     public void addLockNameAndTableId(String lockName, int tableId)
@@ -47,6 +47,17 @@ public class LockOrderChecker
     private final Map<Integer, String> lockId2LockName = new HashMap<>();
     private int autoId = 0;
     private final Lock syncIdMap = new ReentrantLock();
+    private TableManager tableManager;
+
+    public LockOrderChecker()
+    {
+        setTableManager(TableManager.getInstance());
+    }
+
+    public void setTableManager(TableManager tableManager)
+    {
+        this.tableManager = tableManager;
+    }
 
     final int getLockId(String lockName)
     {
@@ -181,7 +192,7 @@ public class LockOrderChecker
 
         for (Map.Entry<Integer, String> entry : tableId2LockName.entrySet())
         {
-            TableManager.getInstance().getTable(entry.getKey()).setLockOrder(lockIdMap.getOrDefault(entry.getValue(), Integer.MAX_VALUE));
+            this.tableManager.getTable(entry.getKey()).setLockOrder(lockIdMap.getOrDefault(entry.getValue(), Integer.MAX_VALUE));
         }
 
     }

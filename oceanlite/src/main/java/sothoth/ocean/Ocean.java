@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 public final class Ocean
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
-    public static final Ocean INSTANCE = new Ocean();
+    private static final Ocean INSTANCE = new Ocean();
 
     private boolean initFinish;
     private int id;
@@ -65,6 +65,10 @@ public final class Ocean
      */
     private final AtomicLong runningProcedureCount = new AtomicLong(0L);
     private final ConcurrentHashMap<Class<? extends Procedure>, ProcedureStat> procedureStats = new ConcurrentHashMap<>(128);
+    private HotspotManger hotspotManger;
+    private RecordLocks recordLocks;
+    private TableManager tableManager;
+    private LockOrderChecker lockOrderChecker;
 
     private Ocean()
     {
@@ -74,6 +78,26 @@ public final class Ocean
     public static Ocean getInstance()
     {
         return INSTANCE;
+    }
+
+    public void setHotspotManger(HotspotManger hotspotManger)
+    {
+        this.hotspotManger = hotspotManger;
+    }
+
+    public void setRecordLocks(RecordLocks recordLocks)
+    {
+        this.recordLocks = recordLocks;
+    }
+
+    public void setTableManager(TableManager tableManager)
+    {
+        this.tableManager = tableManager;
+    }
+
+    public void setLockOrderChecker(LockOrderChecker lockOrderChecker)
+    {
+        this.lockOrderChecker = lockOrderChecker;
     }
 
     public boolean isInitFinish()
@@ -97,13 +121,20 @@ public final class Ocean
         {
             return;
         }
-        HotspotManger.getInstance().init(conf);
+
+        setHotspotManger(HotspotManger.getInstance());
+        this.hotspotManger.init(conf);
+        setRecordLocks(RecordLocks.getInstance());
+
         this.id = conf.getId();
         if (id < 0 || id >= 4096)
         {
             throw new RuntimeException("wrong id " + id);
         }
-        TableManager.getInstance().setDatabaseId(id);
+
+        setTableManager(TableManager.getInstance());
+        this.tableManager.setDatabaseId(id);
+
         oceanDbs = conf.getOceanDbs().stream().map(OceanDbEnum::getOceanDb).filter(Objects::nonNull).toArray(OceanDb[]::new);
         // 初始化落盘存储的子模块
         for (OceanDb oceanDb : oceanDbs)
@@ -121,10 +152,11 @@ public final class Ocean
         }
         // 这里是为了执行一下Tables类的构建器
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
-        LockOrderChecker.INSTANCE.initializeLockIdMap(conf);
+        this.lockOrderChecker = LockOrderChecker.INSTANCE;
+        this.lockOrderChecker.initializeLockIdMap(conf);
 
-        TableManager.getInstance().getAllTable().stream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t).forEach(Flushable::loadHotKeys);
-        HotspotManger.getInstance().doLoadHotData();
+        this.tableManager.getAllTable().stream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t).forEach(Flushable::loadHotKeys);
+        this.hotspotManger.doLoadHotData();
 
         flushPeriod = conf.getFlushPeriod();
         flushExecutor = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("ocean-flush-thread"));
@@ -267,7 +299,7 @@ public final class Ocean
                 onWriteLockFetchFailure();
                 Thread.sleep(1000L);
             }
-            changedTables = TableManager.getInstance().getChangedTables();
+            changedTables = this.tableManager.getChangedTables();
         }
         catch (InterruptedException e)
         {
@@ -312,7 +344,7 @@ public final class Ocean
 
     private void flushHotKeys()
     {
-        TableManager.getInstance().getAllTable().parallelStream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t)
+        this.tableManager.getAllTable().parallelStream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t)
                 .forEach(Flushable::flushHotKeys);
     }
 
@@ -351,7 +383,7 @@ public final class Ocean
         }
         try
         {
-            RecordLocks.getInstance().cleanup();
+            this.recordLocks.cleanup();
         }
         finally
         {
@@ -372,6 +404,6 @@ public final class Ocean
 
     public String dumpFileTableCacheSize()
     {
-        return TableManager.getInstance().dumpFileTableCacheSize();
+        return this.tableManager.dumpFileTableCacheSize();
     }
 }
