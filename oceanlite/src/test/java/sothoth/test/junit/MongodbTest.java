@@ -27,10 +27,12 @@ public class MongodbTest extends OceanTest
 {
     private static final String account = "Nicole";
     private static final int roleId = 10001;
+    private Ocean ocean;
 
     @Before
     public void init()
     {
+        this.ocean = Ocean.getInstance();
         Assert.assertTrue(AccountMongodbTable.getTable() instanceof MongodbTable);
         // 考虑到测试数据可能已经存在，首先要删除数据，确保数据不存在
         Procedure delProcedure = new DeleteAccountProcedure(account, ResultEnum.TRUE);
@@ -67,7 +69,7 @@ public class MongodbTest extends OceanTest
     {
         Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.TRUE);
         addProcedure.call();
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         AccountData accountData = AccountMongodbTable.getNoLock(account);
         Assert.assertNotNull(accountData);
         Assert.assertEquals(roleId, accountData.getRoleId());

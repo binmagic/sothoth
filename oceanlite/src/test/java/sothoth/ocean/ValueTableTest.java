@@ -1,6 +1,7 @@
 package sothoth.ocean;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.db.mongodb.MongodbOceanDb;
@@ -21,6 +22,14 @@ import java.util.Map;
  */
 public class ValueTableTest extends AbstractOceanTest
 {
+    private Ocean ocean;
+
+    @Before
+    public void init()
+    {
+        this.ocean = Ocean.getInstance();
+    }
+
     @Test
     public void testIntIntTable()
     {
@@ -34,7 +43,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return IntIntTable.add(recordId, expectValue);
             }
         }.call();
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         IntIntTable.getTable().invalidateCache(recordId);
         int value = IntIntTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -53,7 +62,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return IntLongTable.add(recordId, expectValue);
             }
         }.call();
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         IntLongTable.getTable().invalidateCache(recordId);
         long value = IntLongTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -65,7 +74,7 @@ public class ValueTableTest extends AbstractOceanTest
         int recordId = 1;
         String expectValue = "value";
         new AddIntStrTableProcedure(recordId, expectValue).call();
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         IntStrTable.getTable().invalidateCache(recordId);
         String value = IntStrTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -84,7 +93,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return LongIntTable.add(recordId, expectValue);
             }
         }.call();
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         LongIntTable.getTable().invalidateCache(recordId);
         int value = LongIntTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -103,7 +112,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return LongLongTable.add(recordId, expectValue);
             }
         }.call();
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         LongLongTable.getTable().invalidateCache(recordId);
         long value = LongLongTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -122,7 +131,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return LongStrTable.add(recordId, expectValue);
             }
         }.call();
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         LongStrTable.getTable().invalidateCache(recordId);
         String value = LongStrTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -141,7 +150,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return StrIntTable.add(recordId, expectValue);
             }
         }.call();
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         StrIntTable.getTable().invalidateCache(recordId);
         int value = StrIntTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -160,7 +169,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return StrLongTable.add(recordId, expectValue);
             }
         }.call();
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         StrLongTable.getTable().invalidateCache(recordId);
         long value = StrLongTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -179,7 +188,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return StrStrTable.add(recordId, expectValue);
             }
         }.call();
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         StrStrTable.getTable().invalidateCache(recordId);
         String value = StrStrTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -202,7 +211,7 @@ public class ValueTableTest extends AbstractOceanTest
         int recordId2 = 2;
         String expectValue2 = "value_2";
         new AddIntStrTableProcedure(recordId2, expectValue2).call();
-        Ocean.getInstance().flush();
+        this.ocean.flush();
 
         valueMap = mongodbOceanDb.findAllPrimitiveNoLock(tableName, Integer.class, String.class);
         Assert.assertEquals(2, valueMap.size());

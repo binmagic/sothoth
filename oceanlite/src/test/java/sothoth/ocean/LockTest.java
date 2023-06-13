@@ -1,6 +1,7 @@
 package sothoth.ocean;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.yaml.snakeyaml.Yaml;
 import sothoth.ocean.base.Conf;
@@ -25,6 +26,13 @@ public class LockTest extends AbstractOceanTest
 {
     private final long recordId = 1L;
     private final RecordKey recordKey = new RecordKey(TestMemoryTable.getTable().getLockOrder(), recordId);
+    private Ocean ocean;
+
+    @Before
+    public void init()
+    {
+        this.ocean = Ocean.getInstance();
+    }
 
     @Test
     public void testLockAndUnlock()
@@ -88,7 +96,7 @@ public class LockTest extends AbstractOceanTest
         }
 
         final Data data = new Data();
-        Ocean.getInstance().getSerializedExecutor().addQueueTask(new Object(), new Procedure()
+        this.ocean.getSerializedExecutor().addQueueTask(new Object(), new Procedure()
         {
             @Override
             protected boolean process() throws InterruptedException
@@ -100,7 +108,7 @@ public class LockTest extends AbstractOceanTest
                 return true;
             }
         });
-        Ocean.getInstance().getSerializedExecutor().addQueueTask(new Object(), new Procedure()
+        this.ocean.getSerializedExecutor().addQueueTask(new Object(), new Procedure()
         {
             @Override
             protected boolean process() throws InterruptedException

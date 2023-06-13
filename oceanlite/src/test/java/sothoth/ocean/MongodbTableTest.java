@@ -2,6 +2,7 @@ package sothoth.ocean;
 
 import meta.common.io.Octets;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.db.mongodb.MongodbOceanDb;
@@ -23,6 +24,14 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class MongodbTableTest extends AbstractOceanTest
 {
+    private Ocean ocean;
+
+    @Before
+    public void init()
+    {
+        this.ocean = Ocean.getInstance();
+    }
+
     @Test
     public void testSaveMongodb()
     {
@@ -67,7 +76,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         ComplexMongodbTable.getTable().invalidateCache(recordId);
         ComplexTestBean queryBean = ComplexMongodbTable.getNoLock(recordId);
 
@@ -98,7 +107,7 @@ public class MongodbTableTest extends AbstractOceanTest
         bean.setUserId(100);
         addBean(tableKey, bean);
 
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         TestMongodbTable.getTable().invalidateCache(tableKey);
         TestBean result = TestMongodbTable.getNoLock(tableKey);
 
@@ -117,13 +126,13 @@ public class MongodbTableTest extends AbstractOceanTest
         TestBean bean1 = new TestBean();
         bean1.setUserId(100);
         addBean(tableKey, bean1);
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         TestBean bean2 = TestMongodbTable.getNoLock(tableKey);
         bean2.setUserId(200);
         replaceBean(tableKey, bean2);
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         TestBean result = TestMongodbTable.getNoLock(tableKey);
@@ -142,9 +151,9 @@ public class MongodbTableTest extends AbstractOceanTest
         long tableKey = ThreadLocalRandom.current().nextLong();
         TestBean bean = new TestBean();
         addBean(tableKey, bean);
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         delBean(tableKey);
-        Ocean.getInstance().flush();
+        this.ocean.flush();
 
         TestMongodbTable.getTable().invalidateCache(tableKey);
         TestBean result = TestMongodbTable.getNoLock(tableKey);
@@ -171,7 +180,7 @@ public class MongodbTableTest extends AbstractOceanTest
         TestBean bean = new TestBean();
         bean.setUserId(userId);
         addBean(tableKey, bean);
-        Ocean.getInstance().flush();
+        this.ocean.flush();
 
         Int2StringTestBean queryResult = Int2StringMongodbTable.getNoLock(tableKey);
         Assert.assertEquals(Integer.toString(userId), queryResult.getUserId());
@@ -195,7 +204,7 @@ public class MongodbTableTest extends AbstractOceanTest
             }
         }.call();
 
-        Ocean.getInstance().flush();
+        this.ocean.flush();
         OctetsTestTable.getTable().invalidateCache(tableKey);
 
         OctetsBean octetsBean = OctetsTestTable.getNoLock(tableKey);
@@ -228,7 +237,7 @@ public class MongodbTableTest extends AbstractOceanTest
         bean2.setUserId(userId2);
         addBean(tableKey2, bean2);
 
-        Ocean.getInstance().flush();
+        this.ocean.flush();
 
         // 验证数据库里只有新添加的两个TestBean
         testBeanList = mongodbOceanDb.findAllBeanNoLock(tableName, TestBean.class);

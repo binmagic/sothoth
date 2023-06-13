@@ -1,6 +1,7 @@
 package sothoth.ocean;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.yaml.snakeyaml.Yaml;
 import sothoth.ocean.base.Conf;
@@ -31,6 +32,13 @@ import java.util.concurrent.TimeUnit;
  */
 public class HotKeysTest extends AbstractOceanTest
 {
+    private Ocean ocean;
+
+    @Before
+    public void init()
+    {
+        this.ocean = Ocean.getInstance();
+    }
 
     @Test
     public void testFileTableFlushAndLoadHotKeys()
@@ -150,7 +158,7 @@ public class HotKeysTest extends AbstractOceanTest
     @Test
     public void testThreadPool()
     {
-        Ocean.getInstance().getSerializedExecutor().addQueueTask(null, new Runnable()
+        this.ocean.getSerializedExecutor().addQueueTask(null, new Runnable()
         {
             @Override
             public void run()
@@ -163,7 +171,7 @@ public class HotKeysTest extends AbstractOceanTest
             }
         });
 
-        Ocean.getInstance().getSerializedExecutor().addQueueTask(null, new Runnable()
+        this.ocean.getSerializedExecutor().addQueueTask(null, new Runnable()
         {
             @Override
             public void run()
