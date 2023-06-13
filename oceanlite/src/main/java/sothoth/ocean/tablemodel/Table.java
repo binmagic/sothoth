@@ -43,6 +43,9 @@ public abstract class Table<K, V> implements ITable
      * 仅仅为了事务处理而存在的线程级缓存
      */
     final ThreadLocal<TableLocalCache<K, V>> localCache = ThreadLocal.withInitial(TableLocalCache::new);
+    protected final TableManager tableManager;
+    protected final LockOrderChecker lockOrderChecker;
+    protected final HotspotManger hotspotManger;
 
     protected Table(int id, String name, String lockName)
     {
@@ -50,9 +53,12 @@ public abstract class Table<K, V> implements ITable
         this.name = name;
         this.lockName = lockName.toLowerCase();
         //        lockOrder = Ocean.INSTANCE.getLockOrder(this.lockName);
-        TableManager.getInstance().addTable(this);
-        LockOrderChecker.INSTANCE.addLockNameAndTableId(lockName, id);
-        needCacheChangedKey = HotspotManger.getInstance().needCacheChangedKey(name);
+        this.tableManager = TableManager.getInstance();
+        this.tableManager.addTable(this);
+        this.lockOrderChecker = LockOrderChecker.INSTANCE;
+        this.lockOrderChecker.addLockNameAndTableId(lockName, id);
+        this.hotspotManger = HotspotManger.getInstance();
+        needCacheChangedKey = this.hotspotManger.needCacheChangedKey(name);
     }
 
     public final void setLockOrder(final int lockOrder)

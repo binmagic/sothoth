@@ -77,7 +77,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     public Long nextKey()
     {
         long next = nextKey.getAndIncrement();
-        return (next << 12) + TableManager.getInstance().getDatabaseId();
+        return (next << 12) + this.tableManager.getDatabaseId();
     }
 
     @Override
@@ -302,16 +302,15 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     @Override
     public void loadHotKeys()
     {
-
-        if (!HotspotManger.getInstance().needCacheChangedKey(name))
+        if (!hotspotManger.needCacheChangedKey(name))
         {
             return;
         }
         @SuppressWarnings("unchecked") Set<Object> hotKeys = (Set<Object>)oceanDb.loadHotKeysV2(name, this.getClass());
 
-        String tableGroup = HotspotManger.getInstance().getTableGroup(name);
+        String tableGroup = hotspotManger.getTableGroup(name);
 
-        HotspotManger.getInstance().collectGroupHotKeys(tableGroup, hotKeys);
+        hotspotManger.collectGroupHotKeys(tableGroup, hotKeys);
 
         //        if (!hotKeys.isEmpty())
         //        {

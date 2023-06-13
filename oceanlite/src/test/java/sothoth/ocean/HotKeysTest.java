@@ -33,11 +33,13 @@ import java.util.concurrent.TimeUnit;
 public class HotKeysTest extends AbstractOceanTest
 {
     private Ocean ocean;
+    private HotspotManger hotspotManger;
 
     @Before
     public void init()
     {
         this.ocean = Ocean.getInstance();
+        this.hotspotManger = HotspotManger.getInstance();
     }
 
     @Test
@@ -228,7 +230,7 @@ public class HotKeysTest extends AbstractOceanTest
             e.printStackTrace();
             Assert.fail(e.getMessage());
         }
-        HotspotManger.getInstance().init(config);
+        this.hotspotManger.init(config);
     }
 
 }

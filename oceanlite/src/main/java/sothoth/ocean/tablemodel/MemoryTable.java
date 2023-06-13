@@ -15,7 +15,7 @@ public abstract class MemoryTable<K, V> extends Table<K, V>
     {
         super(id, name, lockName);
         this.data = Utils.newConcurrentHashMap();
-        this.nextKey = new AtomicLong(TableManager.getInstance().getDatabaseId());
+        this.nextKey = new AtomicLong(this.tableManager.getDatabaseId());
     }
 
     @Override
