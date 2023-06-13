@@ -21,7 +21,7 @@
 1. ocean
 - 增加 ocean.xml 的xsd描述文件， 其它新加的xml也没有加xsd描述文件 [ww]
 - 细化异常处理，比如没有使用procedure 调用等 [ww]
-- 减少单例的依赖 [zc]
+- 减少单例的依赖 [zc] [done]
 - executor逻辑线程可以外部传入 [ly]
 - gen采用 freemaker [ww][ly]
 - 复合主键做设计 [zc][ww]
