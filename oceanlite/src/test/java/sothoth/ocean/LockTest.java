@@ -27,17 +27,18 @@ public class LockTest extends AbstractOceanTest
     private final long recordId = 1L;
     private final RecordKey recordKey = new RecordKey(TestMemoryTable.getTable().getLockOrder(), recordId);
     private Ocean ocean;
+    private RecordLocks recordLocks;
 
     @Before
     public void init()
     {
         this.ocean = Ocean.getInstance();
+        this.recordLocks = RecordLocks.getInstance();
     }
 
     @Test
     public void testLockAndUnlock()
     {
-        RecordLocks recordLocks = RecordLocks.getInstance();
         recordLocks.lockAndCheck(recordKey, 1);
         Assert.assertEquals(LockStatus.LOCK, recordLocks.getLockStatus(recordKey, 1));
         recordLocks.unlock(recordKey, 1);
@@ -56,7 +57,7 @@ public class LockTest extends AbstractOceanTest
             protected boolean process()
             {
                 TestMemoryTable.getNoLock(recordId);
-                Assert.assertEquals(LockStatus.UNLOCK, RecordLocks.getInstance().getLockStatus(recordKey, id));
+                Assert.assertEquals(LockStatus.UNLOCK, recordLocks.getLockStatus(recordKey, id));
                 return true;
             }
         }.call();
@@ -74,12 +75,12 @@ public class LockTest extends AbstractOceanTest
             protected boolean process()
             {
                 TestMemoryTable.get(recordId);
-                Assert.assertEquals(LockStatus.LOCK, RecordLocks.getInstance().getLockStatus(recordKey, id));
+                Assert.assertEquals(LockStatus.LOCK, recordLocks.getLockStatus(recordKey, id));
                 return true;
             }
         };
         procedure.call();
-        Assert.assertEquals(LockStatus.UNLOCK, RecordLocks.getInstance().getLockStatus(recordKey, procedure.getId()));
+        Assert.assertEquals(LockStatus.UNLOCK, recordLocks.getLockStatus(recordKey, procedure.getId()));
     }
 
     /**
