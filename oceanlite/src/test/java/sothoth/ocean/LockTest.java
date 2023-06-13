@@ -28,12 +28,14 @@ public class LockTest extends AbstractOceanTest
     private final RecordKey recordKey = new RecordKey(TestMemoryTable.getTable().getLockOrder(), recordId);
     private Ocean ocean;
     private RecordLocks recordLocks;
+    private LockOrderChecker lockOrderChecker;
 
     @Before
     public void init()
     {
         this.ocean = Ocean.getInstance();
         this.recordLocks = RecordLocks.getInstance();
+        this.lockOrderChecker = LockOrderChecker.INSTANCE;
     }
 
     @Test
@@ -281,6 +283,6 @@ public class LockTest extends AbstractOceanTest
             e.printStackTrace();
             Assert.fail(e.getMessage());
         }
-        LockOrderChecker.INSTANCE.initializeLockIdMap(config);
+        this.lockOrderChecker.initializeLockIdMap(config);
     }
 }

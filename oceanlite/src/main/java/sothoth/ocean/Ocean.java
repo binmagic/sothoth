@@ -68,6 +68,7 @@ public final class Ocean
     private HotspotManger hotspotManger;
     private RecordLocks recordLocks;
     private TableManager tableManager;
+    private LockOrderChecker lockOrderChecker;
 
     private Ocean()
     {
@@ -92,6 +93,11 @@ public final class Ocean
     public void setTableManager(TableManager tableManager)
     {
         this.tableManager = tableManager;
+    }
+
+    public void setLockOrderChecker(LockOrderChecker lockOrderChecker)
+    {
+        this.lockOrderChecker = lockOrderChecker;
     }
 
     public boolean isInitFinish()
@@ -146,7 +152,8 @@ public final class Ocean
         }
         // 这里是为了执行一下Tables类的构建器
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
-        LockOrderChecker.INSTANCE.initializeLockIdMap(conf);
+        this.lockOrderChecker = LockOrderChecker.INSTANCE;
+        this.lockOrderChecker.initializeLockIdMap(conf);
 
         this.tableManager.getAllTable().stream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t).forEach(Flushable::loadHotKeys);
         this.hotspotManger.doLoadHotData();
