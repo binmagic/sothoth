@@ -9,13 +9,17 @@
 - 复合主键
 - 复合cache及存储选择的支持
 - 表的关连性的设计 [是否要做未知]
-- 复合cache及存储选择的支持
-- 表的关连性的设计 [是否要做未知]
 - marshall, unmarshall 预研
 
 -------------------
 ## 0.0.5-SNAPSHOT
-
+1. ocean 
+- 复合主键做设计 [zc][ww]
+- 增加 ocean.xml 的xsd描述文件， 其它新加的xml也没有加xsd描述文件 [ww]
+- 细化异常处理，比如没有使用procedure 调用等 [ww]
+- 连接池的预研 [zc]
+2. 兼容性及稳健型
+- 考虑 ocean 对老项目的适配情况
 
 
 -------------------
@@ -23,36 +27,17 @@
 
 ### Added
 1. ocean
-- 增加 ocean.xml 的xsd描述文件， 其它新加的xml也没有加xsd描述文件 [ww]
 - 细化异常处理，比如没有使用procedure 调用等 [ww]
 - 减少单例的依赖 [zc] [done]
 - executor逻辑线程可以外部传入 [ly]
-- gen采用 freemaker [ww][ly]
-- 复合主键做设计 [zc][ww]
-- 连接池的预研 [zc]
+- gen采用 freemaker [ww][ly] [done]
 - 支持某个集合全部数据的读取，类似select * from table [ly]
 
 2. project
 - 增加 dependencies-bom 模块 [ly]
 - 适量增加个module的单元测试 [all]
 - 完善ocean的文档 [all]
- 
-### Other
-1. 探讨 persist 中 "memory", "file", "session", "local", "mongodb"的分类
-
-<table>
-	<tr >
-		<td colspan="3">cache</td>
-	</tr>
-	<tr >
-		<td>file</td>
-		<td>memory == ！LRU cache</td>
-        <td>mongodb</td>
-	</tr>
-</table>
-是否可以增加两种配置或是两套存储流程， 一种是支持独立表， 一种是支持落地流程    
-QA：表配置的提出一个公共的  [ww]
-3. 存储引擎配置支持 [ww]
+3. 存储引擎配置支持 [ww] [done]
 4. mongodb存储支持列更新
 5. 支持上层脏数据落盘的设计 [ww]
 
