@@ -86,6 +86,14 @@ public final class ${beanName} extends Bean implements ValueMap<#if isId>, sotho
         return oc;
     }
 
+    public Octets modify(Octets oc)
+    {
+        <#list modifyList as modify>
+        ${modify}
+        </#list>
+        return oc;
+    }
+
     @Override
     public Map<String, Object> toValueMap()
     {

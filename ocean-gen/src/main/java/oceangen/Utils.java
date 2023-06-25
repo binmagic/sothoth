@@ -1,5 +1,11 @@
 package oceangen;
 
+import freemarker.template.Template;
+
+import java.io.StringWriter;
+import java.util.List;
+import java.util.Map;
+
 public final class Utils
 {
     public static String getSimpleName(String fullName)
@@ -39,5 +45,30 @@ public final class Utils
     public static boolean checkName(String name)
     {
         return !("null".equalsIgnoreCase(name) || name.startsWith("_") && name.endsWith("_"));
+    }
+
+    public static String getStringFromFreemarker(String templateFileName, Map<String, Object> metaData)
+    {
+        StringWriter stringWriter = new StringWriter();
+        try
+        {
+            Template template = OceanGenManager.getInstance().cfg.getTemplate(templateFileName);
+            template.process(metaData, stringWriter);
+        }
+        catch (Exception e)
+        {
+            throw new RuntimeException(e);
+        }
+        return stringWriter.toString();
+    }
+
+    public static List<String> splitGenCode(String code)
+    {
+        return List.of(code.split(System.lineSeparator()));
+    }
+
+    public static String deleteLineSeparatorGenCode(String code)
+    {
+        return code.replace(System.lineSeparator(), "");
     }
 }

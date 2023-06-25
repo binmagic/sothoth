@@ -18,6 +18,12 @@ public final class Setter extends AbstractSetter
         gen.printfln("public void %s(%s v)", funName, TypeName.get(type));
         gen.println("{");
         gen.addIndent();
+        gen.printfln("if (java.util.Objects.equals(%s, v))", varName);
+        gen.println("{");
+        gen.addIndent();
+        gen.println("return;");
+        gen.reduceIndent();
+        gen.println("}");
         gen.println("if (Procedure.isInProcedure())");
         gen.println("{");
         gen.addIndent();

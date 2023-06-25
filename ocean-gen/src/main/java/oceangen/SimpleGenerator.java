@@ -5,13 +5,12 @@ import java.io.PrintStream;
 
 public class SimpleGenerator extends Generator
 {
-    private ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-    private PrintStream printStream = new PrintStream(outputStream);
+    private final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
-    SimpleGenerator()
+    public SimpleGenerator()
     {
         super(null);
-        this.ps = printStream;
+        this.ps = new PrintStream(outputStream);
     }
 
     @Override
@@ -23,6 +22,11 @@ public class SimpleGenerator extends Generator
     public String genCode()
     {
         return outputStream.toString();
+    }
+
+    public void reset()
+    {
+        outputStream.reset();
     }
 
 }

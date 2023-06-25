@@ -20,6 +20,7 @@ import oceangen.visitor.Getter;
 import oceangen.visitor.IdSetter;
 import oceangen.visitor.InitSetter;
 import oceangen.visitor.Marshal;
+import oceangen.visitor.Modify;
 import oceangen.visitor.Setter;
 import oceangen.visitor.SetterWithoutTransaction;
 import oceangen.visitor.Unmarshal;
@@ -61,7 +62,7 @@ public final class OceanGenManager
     private Map<String, Bean> beans = new HashMap<>();
     private boolean isOceanLite = false;
     private boolean isOnlyMemory = false;
-    private Configuration cfg = null;
+    Configuration cfg = null;
 
     OceanGenManager()
     {
@@ -355,7 +356,7 @@ public final class OceanGenManager
                 List<String> args = Arrays.asList("this", "\"" + varName + "\"", "null");
                 SimpleGenerator gen = new SimpleGenerator();
                 type.accept(new Define("private ", varName, args, true, gen.ps));
-                variablesDefinitions.addAll(splitGenCode(gen.genCode()));
+                variablesDefinitions.addAll(Utils.splitGenCode(gen.genCode()));
             }
         }
         beanMetaData.put("variablesDefinitions", variablesDefinitions);
@@ -365,7 +366,7 @@ public final class OceanGenManager
         {
             SimpleGenerator gen = new SimpleGenerator();
             e.getValue().getType().accept(new Getter(e.getKey(), gen));
-            getters.addAll(splitGenCode(gen.genCode()));
+            getters.addAll(Utils.splitGenCode(gen.genCode()));
         }
         beanMetaData.put("getters", getters);
 
@@ -378,19 +379,19 @@ public final class OceanGenManager
                 {
                     SimpleGenerator gen = new SimpleGenerator();
                     type.accept(new IdSetter(k, gen));
-                    setters.addAll(splitGenCode(gen.genCode()));
+                    setters.addAll(Utils.splitGenCode(gen.genCode()));
                 }
                 else
                 {
                     {
                         SimpleGenerator gen = new SimpleGenerator();
                         type.accept(new Setter(k, gen));
-                        setters.addAll(splitGenCode(gen.genCode()));
+                        setters.addAll(Utils.splitGenCode(gen.genCode()));
                     }
                     {
                         SimpleGenerator gen = new SimpleGenerator();
                         type.accept(new InitSetter(k, gen));
-                        setters.addAll(splitGenCode(gen.genCode()));
+                        setters.addAll(Utils.splitGenCode(gen.genCode()));
                     }
                 }
             }
@@ -398,7 +399,7 @@ public final class OceanGenManager
             {
                 SimpleGenerator gen = new SimpleGenerator();
                 type.accept(new SetterWithoutTransaction(k, gen));
-                setters.addAll(splitGenCode(gen.genCode()));
+                setters.addAll(Utils.splitGenCode(gen.genCode()));
             }
         });
         beanMetaData.put("setters", setters);
@@ -411,7 +412,7 @@ public final class OceanGenManager
                 {
                     SimpleGenerator generator = new SimpleGenerator();
                     value.getType().accept(new Marshal(key, generator));
-                    marshals.addAll(splitGenCode(generator.genCode()));
+                    marshals.addAll(Utils.splitGenCode(generator.genCode()));
                 }
             });
         }
@@ -423,10 +424,21 @@ public final class OceanGenManager
             {
                 SimpleGenerator simpleGenerator = new SimpleGenerator();
                 value.getType().accept(new Unmarshal(key, simpleGenerator));
-                unmarshalList.addAll(splitGenCode(simpleGenerator.genCode()));
+                unmarshalList.addAll(Utils.splitGenCode(simpleGenerator.genCode()));
             }
         });
         beanMetaData.put("unmarshalList", unmarshalList);
+
+        List<String> modifyList = new ArrayList<>();
+        bean.getVariables().forEach((key, value) -> {
+            if (!value.isId())
+            {
+                SimpleGenerator simpleGenerator = new SimpleGenerator();
+                value.getType().accept(new Modify(key, simpleGenerator));
+                modifyList.addAll(Utils.splitGenCode(simpleGenerator.genCode()));
+            }
+        });
+        beanMetaData.put("modifyList", modifyList);
 
         List<String> valueMap = new ArrayList<>();
         bean.getVariables().forEach((key, value) -> {
@@ -447,7 +459,7 @@ public final class OceanGenManager
         bean.getVariables().forEach((key, value) -> {
             SimpleGenerator gen = new SimpleGenerator();
             value.getType().accept(new Assign("data." + key, key, key, "null", gen));
-            assigns.addAll(splitGenCode(gen.genCode()));
+            assigns.addAll(Utils.splitGenCode(gen.genCode()));
         });
         beanMetaData.put("assigns", assigns);
 
@@ -477,22 +489,22 @@ public final class OceanGenManager
         {
             SimpleGenerator gen = new SimpleGenerator();
             table.getKeyType().accept(new Unmarshal("key", gen));
-            tableMetaData.put("unmarshalKey", splitGenCode(gen.genCode()));
+            tableMetaData.put("unmarshalKey", Utils.splitGenCode(gen.genCode()));
         }
         {
             SimpleGenerator gen = new SimpleGenerator();
             table.getValueType().accept(new Unmarshal("value", gen));
-            tableMetaData.put("unmarshalValue", splitGenCode(gen.genCode()));
+            tableMetaData.put("unmarshalValue", Utils.splitGenCode(gen.genCode()));
         }
         {
             SimpleGenerator gen = new SimpleGenerator();
             table.getKeyType().accept(new Define("", "key", gen.ps));
-            tableMetaData.put("defineKey", splitGenCode(gen.genCode()));
+            tableMetaData.put("defineKey", Utils.splitGenCode(gen.genCode()));
         }
         {
             SimpleGenerator gen = new SimpleGenerator();
             table.getValueType().accept(new Define("", "value", gen.ps));
-            tableMetaData.put("defineValue", splitGenCode(gen.genCode()));
+            tableMetaData.put("defineValue", Utils.splitGenCode(gen.genCode()));
         }
 
         String path = dir + "table/" + table.getName() + ".java";
@@ -503,11 +515,6 @@ public final class OceanGenManager
         tableModelTemplate.process(tableMetaData, out);
         fos.close();
         out.close();
-    }
-
-    private static List<String> splitGenCode(String code)
-    {
-        return List.of(code.split(System.lineSeparator()));
     }
 
     public void genDataSync(String dir) throws Exception
