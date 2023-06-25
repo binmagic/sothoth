@@ -6,6 +6,7 @@ import oceangen.visitor.BoxingName;
 import oceangen.visitor.Define;
 import oceangen.visitor.Unmarshal;
 
+@Deprecated
 public class TableGen extends Generator
 {
     private Table table;
