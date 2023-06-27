@@ -1,0 +1,32 @@
+public void ${funName}(int v)
+{
+    if (java.util.Objects.equals(${varName}, v))
+    {
+        return;
+    }
+    if (TableManager.isLoading())
+    {
+        ${varName} = v;
+        return;
+    }
+    if (Procedure.isInProcedure())
+    {
+        Transaction.current().addLog(new Field(this, "${varName}")
+        {
+            @Override
+            public Log createLog()
+            {
+                return new BasicLog<${boxingName}>(this, ${varName})
+                {
+                    @Override
+                    public void rollback()
+                    {
+                        ${varName} = old;
+                    }
+                };
+            }
+        });
+    }
+
+    ${varName} = v;
+}
