@@ -4,7 +4,7 @@ public void ${funName}(int v)
     {
         return;
     }
-    if (TableManager.isLoading())
+    if (sothoth.ocean.tablemodel.TableManager.isLoading())
     {
         ${varName} = v;
         return;
