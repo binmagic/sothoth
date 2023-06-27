@@ -50,6 +50,24 @@ public final class TableManager
         return tables.values();
     }
 
+    private static ThreadLocal<Boolean> LOADING = new ThreadLocal<>();
+
+    public static boolean isLoading()
+    {
+        Boolean b = LOADING.get();
+        return b != null && b;
+    }
+
+    public static void setLoading()
+    {
+        LOADING.set(true);
+    }
+
+    public static void unsetLoading()
+    {
+        LOADING.set(false);
+    }
+
     public void addTable(Table<?, ?> table)
     {
         if (tables.put(table.getId(), table) != null)

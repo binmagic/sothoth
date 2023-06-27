@@ -32,6 +32,7 @@ import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
 import sothoth.ocean.tablemodel.HotspotManger;
+import sothoth.ocean.tablemodel.TableManager;
 
 import java.util.ArrayList;
 import java.lang.reflect.Field;
@@ -253,7 +254,18 @@ public class MongodbOceanDb implements OceanDb
             }
             else
             {
-                return database.getCollection(name, clazz).find(eq(keyName, key)).first();
+                TableManager.setLoading();
+                V first;
+                try
+                {
+                    first = database.getCollection(name, clazz).find(eq(keyName, key)).first();
+                }
+                finally
+                {
+                    TableManager.unsetLoading();
+                }
+
+                return first;
             }
         }
         catch (Exception e)
@@ -379,8 +391,8 @@ public class MongodbOceanDb implements OceanDb
             Collection<Bson> values = entry.getValue();
             try
             {
-                List operations =
-                    values.parallelStream().map(bson -> new UpdateOneModel<Document>(bson, Updates.set(SOFT_REMOVE_KEY, true))).collect(Collectors.toList());
+                List operations = values.parallelStream().map(bson -> new UpdateOneModel<Document>(bson, Updates.set(SOFT_REMOVE_KEY, true)))
+                                          .collect(Collectors.toList());
                 if (operations.size() <= maxWriteBatchSize)
                 {
                     database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
@@ -580,9 +592,8 @@ public class MongodbOceanDb implements OceanDb
         Class keyType;
         try
         {
-            var method =
-                Arrays.stream(valueClass.getDeclaredMethods()).filter(m -> m.getName().equals("unmarshalKey")).filter(m -> !m.getGenericReturnType().equals(Object.class))
-                    .findFirst().get();
+            var method = Arrays.stream(valueClass.getDeclaredMethods()).filter(m -> m.getName().equals("unmarshalKey"))
+                                 .filter(m -> !m.getGenericReturnType().equals(Object.class)).findFirst().get();
             keyType = (Class)method.getGenericReturnType();
         }
         catch (Exception e)
@@ -622,9 +633,8 @@ public class MongodbOceanDb implements OceanDb
             Class keyType;
             Field field;
 
-            var method =
-                Arrays.stream(valueClass.getDeclaredMethods()).filter(m -> m.getName().equals("unmarshalKey")).filter(m -> !m.getGenericReturnType().equals(Object.class))
-                    .findFirst().get();
+            var method = Arrays.stream(valueClass.getDeclaredMethods()).filter(m -> m.getName().equals("unmarshalKey"))
+                                 .filter(m -> !m.getGenericReturnType().equals(Object.class)).findFirst().get();
             keyType = (Class)method.getGenericReturnType();
             Class<?> keyValueType = ValueTranslator.translateClass(keyType, Long.class);
             field = keyValueType.getSuperclass().getDeclaredField("id");
