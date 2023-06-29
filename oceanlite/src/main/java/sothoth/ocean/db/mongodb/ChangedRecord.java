@@ -1,6 +1,7 @@
 package sothoth.ocean.db.mongodb;
 
 import com.mongodb.client.model.ReplaceOptions;
+import org.apache.commons.collections4.trie.PatriciaTrie;
 import org.bson.conversions.Bson;
 import sothoth.ocean.base.DbState;
 
@@ -16,11 +17,14 @@ public class ChangedRecord
     public final Object value;
     public final DbState dbState;
 
-    public ChangedRecord(Bson filterBson, Object value, DbState dbState)
+    public PatriciaTrie<Object> changedFields;
+
+    public ChangedRecord(Bson filterBson, Object value, DbState dbState, PatriciaTrie<Object> changedFields)
     {
         this.filterBson = filterBson;
         this.value = value;
         this.dbState = dbState;
+        this.changedFields = changedFields;
     }
 
     public ReplaceOptions replaceOptions()

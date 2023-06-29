@@ -1,6 +1,7 @@
 package sothoth.ocean.tablemodel;
 
 import meta.common.io.Octets;
+import org.apache.commons.collections4.trie.PatriciaTrie;
 import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.DbState;
@@ -9,6 +10,10 @@ import sothoth.ocean.base.Log;
 import sothoth.ocean.base.LogNotify;
 import sothoth.ocean.base.WithID;
 import sothoth.ocean.transaction.Transaction;
+import sothoth.ocean.transaction.log.BasicLog;
+import sothoth.ocean.transaction.log.LogList;
+import sothoth.ocean.transaction.log.LogMap;
+import sothoth.ocean.transaction.log.LogSet;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,6 +33,8 @@ public final class Record<K, V> extends Bean
     private DbState dbState;
 
     private Map<String, Change> changes;
+
+    private PatriciaTrie<Object> changedFields = new PatriciaTrie<>();
 
     public Record(Table<K, V> table, K key, V value, DbState dbState)
     {
@@ -197,12 +204,69 @@ public final class Record<K, V> extends Bean
             setStateNoLog(State.CHANGE);
         }
 
+        recordChangeFields(notify);
+
         if (table.haveListener())
         {
             notify.pop();
             String fieldName = notify.last().getFieldName();
             getChange(fieldName).collect(notify);
         }
+    }
+
+    private void recordChangeFields(LogNotify notify)
+    {
+        StringBuilder builder = new StringBuilder();
+        for (int i = notify.getPath().size() - 2; i >= 0; i--)
+        {
+            Field f = notify.getPath().get(i);
+            builder.append(f.getFieldName());
+            if (f.getExtra() != null)
+            {
+                builder.append(".").append(f.getExtra());
+            }
+            if (i != 0)
+            {
+                builder.append(".");
+            }
+        }
+        String trace = builder.toString();
+
+        Log log = notify.getLog();
+        if (log instanceof BasicLog)
+        {
+            BasicLog<?> basicLog = (BasicLog<?>)log;
+
+            if (basicLog.getNewValue() != null)
+            {
+                changedFields.put(trace, basicLog.getNewValue());
+            }
+        }
+        else if (log instanceof LogMap.MapLog)
+        {
+            changedFields.put(trace, wrapMap(((LogMap<?, ?>.MapLog)log).getWrapped()));
+        }
+        else if (log instanceof LogList.ListLog)
+        {
+            changedFields.put(trace, ((LogList<?>.ListLog)log).getWrapped());
+        }
+        else if (log instanceof LogSet.SetLog)
+        {
+            changedFields.put(trace, ((LogSet<?>.SetLog)log).getWrapped());
+        }
+
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static Map wrapMap(Map map)
+    {
+        Map hashMap = new HashMap<>(map.size());
+        for (Object e : map.entrySet())
+        {
+            Map.Entry entry = (Map.Entry)e;
+            hashMap.put(entry.getKey().toString(), entry.getValue());
+        }
+        return hashMap;
     }
 
     @Override
@@ -247,7 +311,11 @@ public final class Record<K, V> extends Bean
 
     public enum State
     {
-        NO_CHANGE, ADD, REPLACE, REMOVE, CHANGE;
+        NO_CHANGE,
+        ADD,
+        REPLACE,
+        REMOVE,
+        CHANGE;
     }
 
     /**
@@ -308,5 +376,10 @@ public final class Record<K, V> extends Bean
         {
             return null;
         }
+    }
+
+    public PatriciaTrie<Object> getChangedFields()
+    {
+        return changedFields;
     }
 }

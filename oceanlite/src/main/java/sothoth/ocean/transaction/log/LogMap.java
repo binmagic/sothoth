@@ -409,7 +409,7 @@ public final class LogMap<K, V> implements Map<K, V>
         Transaction.setField(value, new Field(field.getParent(), field.getFieldName(), key));
     }
 
-    private final class MapLog implements Log
+    public final class MapLog implements Log
     {
         MapChange<K, V> change = new MapChange<K, V>();
 
@@ -439,6 +439,11 @@ public final class LogMap<K, V> implements Map<K, V>
         public Change getChange()
         {
             return change;
+        }
+
+        public Map<K, V> getWrapped()
+        {
+            return wrapped;
         }
     }
 }

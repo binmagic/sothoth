@@ -54,4 +54,9 @@ public final class LogNotify
     {
         return path.size();
     }
+
+    public List<Field> getPath()
+    {
+        return path;
+    }
 }

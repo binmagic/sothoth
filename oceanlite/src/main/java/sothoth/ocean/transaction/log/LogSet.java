@@ -210,7 +210,7 @@ public class LogSet<E> implements Set<E>
         return (SetLog)log;
     }
 
-    private final class SetLog implements Log
+    public final class SetLog implements Log
     {
         private SetChange<E> change = new SetChange<E>();
 
@@ -242,6 +242,11 @@ public class LogSet<E> implements Set<E>
         public Change getChange()
         {
             return change;
+        }
+
+        public Set<E> getWrapped()
+        {
+            return wrapped;
         }
     }
 

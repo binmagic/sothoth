@@ -8,15 +8,18 @@ import com.mongodb.client.MongoCursor;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.BulkWriteOptions;
 import com.mongodb.client.model.DeleteOneModel;
-import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.InsertManyOptions;
 import com.mongodb.client.model.ReplaceOneModel;
 import com.mongodb.client.model.ReplaceOptions;
+import com.mongodb.client.model.UpdateManyModel;
 import com.mongodb.client.model.UpdateOneModel;
 import com.mongodb.client.model.Updates;
 import com.mongodb.client.model.WriteModel;
 import meta.common.util.TimeUtils;
+import org.apache.commons.collections4.OrderedMapIterator;
+import org.apache.commons.collections4.trie.PatriciaTrie;
 import org.bson.BsonValue;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
@@ -34,8 +37,8 @@ import sothoth.ocean.db.mongodb.value.ValueTranslator;
 import sothoth.ocean.tablemodel.HotspotManger;
 import sothoth.ocean.tablemodel.TableManager;
 
-import java.util.ArrayList;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -145,8 +148,7 @@ public class MongodbOceanDb implements OceanDb
     }
 
     /**
-     * 从Mongodb集合里读取所有的文档。获取的内容没有加锁，也不在缓存里，所以数据只能读不能改。如果要对数据进行修改需要使用主键重新获取数据，
-     * 比如TestMongodbTable里的数据是TestBean。如果要修改TestBean里的内容，不可以直接调用bean.setUserId(100);
+     * 从Mongodb集合里读取所有的文档。获取的内容没有加锁，也不在缓存里，所以数据只能读不能改。如果要对数据进行修改需要使用主键重新获取数据， 比如TestMongodbTable里的数据是TestBean。如果要修改TestBean里的内容，不可以直接调用bean.setUserId(100);
      * 必须使用这样的写法：TestMongodbTable.get(bean.getId()).setUserId(100);
      *
      * @param name 集合名称
@@ -284,7 +286,7 @@ public class MongodbOceanDb implements OceanDb
         return Filters.or(query1, query2);
     }
 
-    public void put(String tableName, String keyName, Object key, Object value, DbState dbState)
+    public void put(String tableName, String keyName, Object key, Object value, DbState dbState, PatriciaTrie<Object> changedFields)
     {
         Object translatedValue = ValueTranslator.translateValue(key, value);
         if (dbState == DbState.NOT_EXIST)
@@ -293,7 +295,7 @@ public class MongodbOceanDb implements OceanDb
         }
         else
         {
-            changed.computeIfAbsent(tableName, k -> new LinkedList<>()).add(new ChangedRecord(eq(keyName, key), translatedValue, dbState));
+            changed.computeIfAbsent(tableName, k -> new LinkedList<>()).add(new ChangedRecord(eq(keyName, key), translatedValue, dbState, changedFields));
         }
         tableClassMap.computeIfAbsent(tableName, k -> translatedValue.getClass());
     }
@@ -492,7 +494,7 @@ public class MongodbOceanDb implements OceanDb
                 List operations = values.parallelStream().map(this::toReplaceModel).collect(Collectors.toList());
                 if (operations.size() <= maxWriteBatchSize)
                 {
-                    database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+                    database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
                     if (LOGGER.isDebugEnabled())
                     {
                         List<Object> idList = values.stream().map(cr -> getId(cr.filterBson)).collect(Collectors.toList());
@@ -552,7 +554,35 @@ public class MongodbOceanDb implements OceanDb
 
     private WriteModel<?> toReplaceModel(ChangedRecord cr)
     {
-        return new ReplaceOneModel<>(cr.filterBson, cr.value, cr.replaceOptions());
+        OrderedMapIterator<String, Object> iterator = cr.changedFields.mapIterator();
+        Set<String> ignore = new HashSet<>();
+        while (iterator.hasNext())// list set map 结构变化了（发生add put remove clear 等操作），对集合做全量更新， 忽略内部嵌套子结构增量变化记录
+        {
+            String key = iterator.next();
+            for (String k : cr.changedFields.prefixMap(key).keySet())
+            {
+                if (k.equals(key))
+                {
+                    continue;
+                }
+                ignore.add(k);
+            }
+        }
+
+        Bson combine = null;
+        while (iterator.hasPrevious())
+        {
+            String trace = iterator.previous();
+            if (ignore.contains(trace))
+            {
+                continue;
+            }
+            combine = combine == null ? Updates.combine(Updates.set(trace, cr.changedFields.get(trace)))
+                              : Updates.combine(combine, Updates.set(trace, cr.changedFields.get(trace)));
+        }
+
+        return new UpdateManyModel<>(cr.filterBson, combine);
+        //        return new ReplaceOneModel<>(cr.filterBson, cr.value, cr.replaceOptions());
     }
 
     /**

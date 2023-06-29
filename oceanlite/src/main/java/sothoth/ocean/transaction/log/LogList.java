@@ -379,7 +379,7 @@ public final class LogList<E> implements List<E>
         return (ListLog)log;
     }
 
-    private final class ListLog implements Log
+    public final class ListLog implements Log
     {
         private Object[] old;
 
@@ -420,6 +420,11 @@ public final class LogList<E> implements List<E>
             {
                 this.old = wrapped.toArray();
             }
+        }
+
+        public List<E> getWrapped()
+        {
+            return wrapped;
         }
     }
 }

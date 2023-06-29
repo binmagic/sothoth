@@ -223,7 +223,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         final String keyName = getKeyName();
         flushingRemoved.forEach(key -> oceanDb.remove(name, keyName, key));
         flushingChanged.forEach((key, record) -> {
-            oceanDb.put(name, keyName, key, record.getValue(), record.getDbState());
+            oceanDb.put(name, keyName, key, record.getValue(), record.getDbState(), record.getChangedFields());
             // 曾经不存在的记录在交付给持久化层以后状态会发生变化，已经不能确保它一定不存在了
             if (record.getDbState() == DbState.NOT_EXIST)
             {

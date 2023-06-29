@@ -9,10 +9,20 @@ public abstract class BasicLog<T> implements Log
     protected final Field field;
     protected final T old;
 
+    protected final T newValue;
+
+    protected BasicLog(Field field, T old, T newValue)
+    {
+        this.field = field;
+        this.old = old;
+        this.newValue = newValue;
+    }
+
     protected BasicLog(Field field, T old)
     {
         this.field = field;
         this.old = old;
+        this.newValue = null;
     }
 
     public final T getOld()
@@ -30,5 +40,15 @@ public abstract class BasicLog<T> implements Log
     public final BasicChange<T> getChange()
     {
         return new BasicChange<T>(old);
+    }
+
+    public Field getField()
+    {
+        return field;
+    }
+
+    public T getNewValue()
+    {
+        return newValue;
     }
 }
