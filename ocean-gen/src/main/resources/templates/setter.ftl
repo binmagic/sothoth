@@ -16,7 +16,7 @@ public void ${funName}(int v)
             @Override
             public Log createLog()
             {
-                return new BasicLog<${boxingName}>(this, ${varName})
+                return new BasicLog<${boxingName}>(this, ${varName}, v)
                 {
                     @Override
                     public void rollback()

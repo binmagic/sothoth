@@ -6,7 +6,6 @@ import oceangen.types.Type;
 import oceangen.types.TypeAny;
 import oceangen.types.TypeBool;
 import oceangen.types.TypeByte;
-import oceangen.types.TypeCollection;
 import oceangen.types.TypeEnum;
 import oceangen.types.TypeFloat;
 import oceangen.types.TypeInt;
@@ -93,13 +92,27 @@ public class Assign implements Visitor
     @Override
     public void visit(TypeList type)
     {
-        visitCollection(type);
+        gen.printfln("for (int i = 0; i < %s.size(); i++)", srcVarName);
+        gen.println("{");
+        gen.addIndent();
+        gen.print(gen.indent() + dstVarName + ".add(");
+        type.getValueType().accept(new Assign(srcVarName + ".get(i)", null, dstVarName, "i", gen));
+        gen.print(");" + System.lineSeparator());
+        gen.reduceIndent();
+        gen.println("}");
     }
 
     @Override
     public void visit(TypeSet type)
     {
-        visitCollection(type);
+        gen.printfln("for (%s v : %s)", BoxingName.get(type.getValueType()), srcVarName);
+        gen.println("{");
+        gen.addIndent();
+        gen.print(gen.indent() + dstVarName + ".add(");
+        type.getValueType().accept(new Assign("v", null, dstVarName, "null", gen));
+        gen.print(");" + System.lineSeparator());
+        gen.reduceIndent();
+        gen.println("}");
     }
 
     @Override
@@ -164,15 +177,4 @@ public class Assign implements Visitor
         }
     }
 
-    private void visitCollection(TypeCollection type)
-    {
-        gen.printfln("for (%s v : %s)", BoxingName.get(type.getValueType()), srcVarName);
-        gen.println("{");
-        gen.addIndent();
-        gen.print(gen.indent() + dstVarName + ".add(");
-        type.getValueType().accept(new Assign("v", null, dstVarName, "null", gen));
-        gen.print(");" + System.lineSeparator());
-        gen.reduceIndent();
-        gen.println("}");
-    }
 }
