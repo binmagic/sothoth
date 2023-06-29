@@ -1,4 +1,4 @@
-public void ${funName}(int v)
+public void ${funName}(${typeName} v)
 {
     if (java.util.Objects.equals(${varName}, v))
     {

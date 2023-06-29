@@ -22,6 +22,7 @@ public final class Setter extends AbstractSetter
         beanMetaData.put("varName", varName);
         beanMetaData.put("boxingName", BoxingName.get(type));
         beanMetaData.put("funName", funName);
+        beanMetaData.put("typeName", TypeName.get(type));
 
         gen.print(Utils.getStringFromFreemarker("setter.ftl", beanMetaData));
     }
