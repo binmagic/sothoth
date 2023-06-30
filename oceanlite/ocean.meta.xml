@@ -1,23 +1,24 @@
 <meta>
-    <table id="1028" key="string" lock_name="accountlock" name="AccountFileTable" persist="memory" value="AccountData"/>
-    <table id="1029" key="string" lock_name="accountlock" name="AccountMongodbTable" persist="memory" value="AccountData"/>
-    <table id="1030" key="long" lock_name="rolelock" name="CellMongodbTable" persist="memory" value="CellBox"/>
-    <table id="1042" key="long" lock_name="rolelock" name="ComplexMongodbTable" persist="memory" value="ComplexTestBean"/>
-    <table id="1027" key="long" lock_name="rolelock" name="Int2StringMongodbTable" persist="memory" value="Int2StringTestBean"/>
-    <table id="1031" key="int" lock_name="rolelock" name="IntIntTable" persist="memory" value="int"/>
-    <table id="1032" key="int" lock_name="rolelock" name="IntLongTable" persist="memory" value="long"/>
-    <table id="1033" key="int" lock_name="rolelock" name="IntStrTable" persist="memory" value="string"/>
-    <table id="1034" key="long" lock_name="rolelock" name="LongIntTable" persist="memory" value="int"/>
-    <table id="1035" key="long" lock_name="rolelock" name="LongLongTable" persist="memory" value="long"/>
-    <table id="1036" key="long" lock_name="rolelock" name="LongStrTable" persist="memory" value="string"/>
-    <table id="1040" key="long" lock_name="rolelock" name="NumberMongodbTable" persist="memory" value="NumberBox"/>
-    <table id="1041" key="long" lock_name="common" name="OctetsTestTable" persist="memory" value="OctetsBean"/>
-    <table id="1037" key="string" lock_name="rolelock" name="StrIntTable" persist="memory" value="int"/>
-    <table id="1038" key="string" lock_name="rolelock" name="StrLongTable" persist="memory" value="long"/>
-    <table id="1039" key="string" lock_name="rolelock" name="StrStrTable" persist="memory" value="string"/>
-    <table id="1025" key="long" lock_name="rolelock" name="TestFileTable" persist="memory" value="TestBean"/>
+    <table id="1028" key="string" lock_name="accountlock" name="AccountFileTable" persist="mongodb" value="AccountData"/>
+    <table id="1029" key="string" lock_name="accountlock" name="AccountMongodbTable" persist="mongodb" value="AccountData"/>
+    <table id="1030" key="long" lock_name="rolelock" name="CellMongodbTable" persist="mongodb" value="CellBox"/>
+    <table id="1042" key="long" lock_name="rolelock" name="ComplexMongodbTable" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1027" key="long" lock_name="rolelock" name="Int2StringMongodbTable" persist="mongodb" value="Int2StringTestBean"/>
+    <table id="1031" key="int" lock_name="rolelock" name="IntIntTable" persist="mongodb" value="int"/>
+    <table id="1032" key="int" lock_name="rolelock" name="IntLongTable" persist="mongodb" value="long"/>
+    <table id="1033" key="int" lock_name="rolelock" name="IntStrTable" persist="mongodb" value="string"/>
+    <table id="1034" key="long" lock_name="rolelock" name="LongIntTable" persist="mongodb" value="int"/>
+    <table id="1035" key="long" lock_name="rolelock" name="LongLongTable" persist="mongodb" value="long"/>
+    <table id="1036" key="long" lock_name="rolelock" name="LongStrTable" persist="mongodb" value="string"/>
+    <table id="1040" key="long" lock_name="rolelock" name="NumberMongodbTable" persist="mongodb" value="NumberBox"/>
+    <table id="1041" key="long" lock_name="common" name="OctetsTestTable" persist="mongodb" value="OctetsBean"/>
+    <table id="1037" key="string" lock_name="rolelock" name="StrIntTable" persist="mongodb" value="int"/>
+    <table id="1038" key="string" lock_name="rolelock" name="StrLongTable" persist="mongodb" value="long"/>
+    <table id="1039" key="string" lock_name="rolelock" name="StrStrTable" persist="mongodb" value="string"/>
+    <table id="1025" key="long" lock_name="rolelock" name="TestFileTable" persist="mongodb" value="TestBean"/>
     <table id="1024" key="long" lock_name="rolelock" name="TestMemoryTable" persist="memory" value="TestBean"/>
-    <table id="1026" key="long" lock_name="rolelock" name="TestMongodbTable" persist="memory" value="TestBean"/>
+    <table id="1026" key="long" lock_name="rolelock" name="TestMongodbTable" persist="mongodb" value="TestBean"/>
+    <table id="9999" key="int" lock_name="rolelock" name="IntIntFileTable" persist="file" value="int"/>
     <bean name="OctetsBean">
         <variable name="recordId" type="int"/>
         <variable name="value" type="octets"/>
@@ -61,14 +62,7 @@
         <variable name="id" type="long"/>
     </bean>
     <bean name="NumberBox">
-        <variable name="num" type="int"/>
-        <variable name="bean" type="InnerBean"/>
-        <variable name="beans1" type="list" value="int"/>
-        <variable name="beans2" type="list" value="InnerBean"/>
-        <variable name="beans3" type="set" value="int"/>
-        <variable name="beans4" type="set" value="InnerBean"/>
-        <variable key="int" name="beans5" type="map" value="int"/>
-        <variable key="int" name="beans6" type="map" value="InnerBean"/>
+        <variable name="numbers" type="set" value="int"/>
         <variable name="id" type="long"/>
     </bean>
     <bean name="Cell">
@@ -85,9 +79,5 @@
     <bean name="ItemBean">
         <variable name="configId" type="int"/>
         <variable name="properties" type="list" value="string"/>
-    </bean>
-    <bean name="InnerBean">
-        <variable name="number1" type="int"/>
-        <variable name="number2" type="int"/>
     </bean>
 </meta>
