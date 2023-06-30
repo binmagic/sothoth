@@ -192,7 +192,7 @@ public class MongodbTableTest extends AbstractOceanTest
 
         TestBean result = TestMongodbTable.getNoLock(tableKey);
         Assert.assertEquals(bean1Id.get(), result.getId());
-        Assert.assertEquals(bean1Id.get(), result.getId());
+        Assert.assertEquals(bean2Id.get(), result.getId());
         Assert.assertNotEquals(bean1UserId.get(), result.getUserId());
         Assert.assertEquals(bean2UserId.get(), result.getUserId());
     }
