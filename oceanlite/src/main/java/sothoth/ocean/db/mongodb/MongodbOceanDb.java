@@ -511,11 +511,22 @@ public class MongodbOceanDb implements OceanDb
                             List<Object> idList = new ArrayList<>();
                             for (Object subItem : subList)
                             {
-                                Bson filter = ((ReplaceOneModel<?>)subItem).getFilter();
-                                Object id = getId(filter);
-                                if (id != null)
+                                Bson filter = null;
+                                if (subItem instanceof ReplaceOneModel)
                                 {
-                                    idList.add(id);
+                                    filter = ((ReplaceOneModel<?>)subItem).getFilter();
+                                }
+                                else if (subItem instanceof UpdateManyModel)
+                                {
+                                    filter = ((UpdateManyModel<?>)subItem).getFilter();
+                                }
+                                if (filter != null)
+                                {
+                                    Object id = getId(filter);
+                                    if (id != null)
+                                    {
+                                        idList.add(id);
+                                    }
                                 }
                             }
                             LOGGER.debug("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList);
