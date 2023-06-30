@@ -194,6 +194,11 @@ public final class Record<K, V> extends Bean
     @Override
     protected void notifyLog(LogNotify notify)
     {
+        if (state != State.REMOVE && state != State.ADD)
+        {
+            recordChangeFields(notify);
+        }
+
         if (state == State.REMOVE || state == State.ADD || state == State.REPLACE)
         {
             return;
@@ -203,8 +208,6 @@ public final class Record<K, V> extends Bean
         {
             setStateNoLog(State.CHANGE);
         }
-
-        recordChangeFields(notify);
 
         if (table.haveListener())
         {
