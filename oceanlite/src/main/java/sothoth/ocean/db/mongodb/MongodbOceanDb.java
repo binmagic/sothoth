@@ -580,7 +580,7 @@ public class MongodbOceanDb implements OceanDb
             }
         }
 
-        Bson combine = null;
+        List<Bson> updates = new ArrayList<>();
         while (iterator.hasPrevious())
         {
             String trace = iterator.previous();
@@ -588,10 +588,9 @@ public class MongodbOceanDb implements OceanDb
             {
                 continue;
             }
-            combine = combine == null ? Updates.combine(Updates.set(trace, cr.changedFields.get(trace)))
-                              : Updates.combine(combine, Updates.set(trace, cr.changedFields.get(trace)));
+            updates.add(Updates.set(trace, cr.changedFields.get(trace)));
         }
-
+        Bson combine = Updates.combine(updates);
         return new UpdateManyModel<>(cr.filterBson, combine);
         //        return new ReplaceOneModel<>(cr.filterBson, cr.value, cr.replaceOptions());
     }
