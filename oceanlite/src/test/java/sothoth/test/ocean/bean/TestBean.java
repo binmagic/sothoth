@@ -90,7 +90,7 @@ public final class TestBean extends Bean implements ValueMap, sothoth.ocean.base
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, userId)
+                    return new BasicLog<Integer>(this, userId, v)
                     {
                         @Override
                         public void rollback()

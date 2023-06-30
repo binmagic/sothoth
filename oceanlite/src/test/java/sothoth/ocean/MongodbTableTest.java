@@ -154,9 +154,7 @@ public class MongodbTableTest extends AbstractOceanTest
     {
         final long tableKey = ThreadLocalRandom.current().nextLong();
         AtomicLong bean1Id = new AtomicLong();
-        AtomicLong bean2Id = new AtomicLong();
         AtomicLong bean1UserId = new AtomicLong();
-        AtomicLong bean2UserId = new AtomicLong();
 
         new Procedure()
         {
@@ -166,14 +164,16 @@ public class MongodbTableTest extends AbstractOceanTest
                 TestBean bean1 = new TestBean();
                 bean1.setUserId(100);
                 addBean(tableKey, bean1);
-                TestMongodbTable.getTable().invalidateCache(tableKey);
                 bean1Id.set(bean1.getId());
                 bean1UserId.set(bean1.getUserId());
                 return true;
             }
         }.call();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
         ocean.flush();
 
+        AtomicLong bean2Id = new AtomicLong();
+        AtomicLong bean2UserId = new AtomicLong();
         new Procedure()
         {
             @Override
@@ -182,19 +182,31 @@ public class MongodbTableTest extends AbstractOceanTest
                 TestBean bean2 = TestMongodbTable.get(tableKey);
                 bean2.setUserId(200);
                 replaceBean(tableKey, bean2);
-                TestMongodbTable.getTable().invalidateCache(tableKey);
                 bean2Id.set(bean2.getId());
                 bean2UserId.set(bean2.getUserId());
                 return true;
             }
         }.call();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
         ocean.flush();
 
-        TestBean result = TestMongodbTable.getNoLock(tableKey);
-        Assert.assertEquals(bean1Id.get(), result.getId());
-        Assert.assertEquals(bean2Id.get(), result.getId());
-        Assert.assertNotEquals(bean1UserId.get(), result.getUserId());
-        Assert.assertEquals(bean2UserId.get(), result.getUserId());
+        AtomicLong resultId = new AtomicLong();
+        AtomicLong resultUserId = new AtomicLong();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                TestBean result = TestMongodbTable.getNoLock(tableKey);
+                resultId.set(result.getId());
+                resultUserId.set(result.getUserId());
+                return true;
+            }
+        }.call();
+        Assert.assertEquals(bean1Id.get(), resultId.get());
+        Assert.assertEquals(bean2Id.get(), resultId.get());
+        Assert.assertNotEquals(bean1UserId.get(), resultUserId.get());
+        Assert.assertEquals(bean2UserId.get(), resultUserId.get());
     }
 
     @Test
