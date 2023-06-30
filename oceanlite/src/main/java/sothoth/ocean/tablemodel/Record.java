@@ -244,7 +244,7 @@ public final class Record<K, V> extends Bean
         }
         else if (log instanceof LogMap.MapLog)
         {
-            changedFields.put(trace, wrapMap(((LogMap<?, ?>.MapLog)log).getWrapped()));
+            changedFields.put(trace, transformMap(((LogMap<?, ?>.MapLog)log).getWrapped()));
         }
         else if (log instanceof LogList.ListLog)
         {
@@ -258,8 +258,15 @@ public final class Record<K, V> extends Bean
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static Map wrapMap(Map map)
-    {
+    public static Map transformMap(Map map)
+    { //将key转成string,避免写mongodb报错
+        if (!map.isEmpty())
+        {
+            if (map.keySet().iterator().next().getClass().equals(String.class))
+            {
+                return map;
+            }
+        }
         Map hashMap = new HashMap<>(map.size());
         for (Object e : map.entrySet())
         {
