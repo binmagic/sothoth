@@ -2,6 +2,7 @@ package sothoth.ocean.tablemodel;
 
 import meta.common.io.Octets;
 import sothoth.ocean.Ocean;
+import sothoth.ocean.base.Bean;
 
 import java.util.Collection;
 
@@ -74,6 +75,16 @@ public abstract class OceanTable<K, V> implements Storage<K, V>
                 public V unmarshalValue(Octets oc)
                 {
                     return OceanTable.this.unmarshalValue(oc);
+                }
+
+                @Override
+                protected V regulateValue(V value)
+                {
+                    if (value instanceof Bean)
+                    {
+                        return (V)((Bean)value).copy();
+                    }
+                    return value;
                 }
             };
         }
