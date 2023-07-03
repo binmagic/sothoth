@@ -1,6 +1,7 @@
 package sothoth.ocean;
 
 import meta.common.io.Octets;
+import meta.common.util.concurrent.ConcurrentHashSet;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -426,6 +427,100 @@ public class MongodbTableTest extends AbstractOceanTest
         Assert.assertEquals(bean2Id.get(), resultId.get());
         Assert.assertNotEquals(bean1UserId.get(), resultUserId.get());
         Assert.assertEquals(bean2UserId.get(), resultUserId.get());
+    }
+
+    /**
+     * 测试数据更新入库。添加-存库-清缓存-更新-存库-清缓存-读取-验证
+     */
+    @Test
+    public void testReplaceRecordSetBean()
+    {
+        final long tableKey = ThreadLocalRandom.current().nextLong();
+        AtomicLong bean1Id = new AtomicLong();
+        ConcurrentHashSet<Long> bean1LongSet = new ConcurrentHashSet<>();
+        ConcurrentHashSet<String> bean1StrSet = new ConcurrentHashSet<>();
+
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean bean1 = new ComplexTestBean();
+                bean1.getLongSet().add(100L);
+                bean1LongSet.add(100L);
+
+                String aaa = "aaa";
+                bean1.getStrSet().add(aaa);
+                bean1StrSet.add(aaa);
+
+                ComplexMongodbTable.add(tableKey, bean1);
+                bean1Id.set(bean1.getId());
+                return true;
+            }
+        }.call();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+        ocean.flush();
+
+        AtomicLong bean2Id = new AtomicLong();
+        ConcurrentHashSet<Long> bean2LongSet = new ConcurrentHashSet<>();
+        ConcurrentHashSet<String> bean2StrSet = new ConcurrentHashSet<>();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean bean2 = ComplexMongodbTable.get(tableKey);
+                bean2.getLongSet().add(200L);
+                bean2.getLongSet().add(300L);
+                bean2.getLongSet().add(400L);
+                bean2LongSet.add(200L);
+                bean2LongSet.add(300L);
+                bean2LongSet.add(400L);
+
+                String bbb = "bbb";
+                String ccc = "ccc";
+                String ddd = "ddd";
+                bean2StrSet.add(bbb);
+                bean2StrSet.add(ccc);
+                bean2StrSet.add(ddd);
+                bean2.getStrSet().add(bbb);
+                bean2.getStrSet().add(ccc);
+                bean2.getStrSet().add(ddd);
+
+                ComplexMongodbTable.replace(tableKey, bean2);
+                bean2Id.set(bean2.getId());
+                return true;
+            }
+        }.call();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+        ocean.flush();
+
+        AtomicLong resultId = new AtomicLong();
+        ConcurrentHashSet<Long> resultLongSet = new ConcurrentHashSet<>();
+        ConcurrentHashSet<String> resultStrSet = new ConcurrentHashSet<>();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
+                resultId.set(result.getId());
+                resultLongSet.addAll(result.getLongSet());
+                resultStrSet.addAll(result.getStrSet());
+                return true;
+            }
+        }.call();
+
+        Assert.assertEquals(bean1Id.get(), resultId.get());
+        Assert.assertEquals(bean2Id.get(), resultId.get());
+
+        Assert.assertEquals(bean1LongSet.size() + bean2LongSet.size(), resultLongSet.size());
+        Assert.assertEquals(bean1StrSet.size() + bean2StrSet.size(), resultStrSet.size());
+
+        Assert.assertTrue(resultLongSet.containsAll(bean1LongSet));
+        Assert.assertTrue(resultLongSet.containsAll(bean2LongSet));
+        Assert.assertTrue(resultStrSet.containsAll(bean1StrSet));
+        Assert.assertTrue(resultStrSet.containsAll(bean2StrSet));
     }
 
     @Test

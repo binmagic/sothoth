@@ -13,7 +13,6 @@ import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.InsertManyOptions;
 import com.mongodb.client.model.ReplaceOneModel;
 import com.mongodb.client.model.ReplaceOptions;
-import com.mongodb.client.model.UpdateManyModel;
 import com.mongodb.client.model.UpdateOneModel;
 import com.mongodb.client.model.Updates;
 import com.mongodb.client.model.WriteModel;
@@ -516,9 +515,9 @@ public class MongodbOceanDb implements OceanDb
                                 {
                                     filter = ((ReplaceOneModel<?>)subItem).getFilter();
                                 }
-                                else if (subItem instanceof UpdateManyModel)
+                                else if (subItem instanceof UpdateOneModel)
                                 {
-                                    filter = ((UpdateManyModel<?>)subItem).getFilter();
+                                    filter = ((UpdateOneModel<?>)subItem).getFilter();
                                 }
                                 if (filter != null)
                                 {
@@ -565,40 +564,39 @@ public class MongodbOceanDb implements OceanDb
 
     private WriteModel<?> toReplaceModel(ChangedRecord cr)
     {
-        if (cr.changedFields.size() > 0)
+        if (cr.changedFields.isEmpty())
         {
-            OrderedMapIterator<String, Object> iterator = cr.changedFields.mapIterator();
-            Set<String> ignore = new HashSet<>();
-            while (iterator.hasNext())// list set map 结构变化了（发生add put remove clear 等操作），对集合做全量更新， 忽略内部嵌套子结构增量变化记录
-            {
-                String key = iterator.next();
-                for (String k : cr.changedFields.prefixMap(key).keySet())
-                {
-                    if (k.equals(key))
-                    {
-                        continue;
-                    }
-                    ignore.add(k);
-                }
-            }
+            //replace, no more detail change trace
+            return new ReplaceOneModel<>(cr.filterBson, cr.value, cr.replaceOptions());
+        }
 
-            List<Bson> updates = new ArrayList<>();
-            while (iterator.hasPrevious())
+        OrderedMapIterator<String, Object> iterator = cr.changedFields.mapIterator();
+        Set<String> ignore = new HashSet<>();
+        while (iterator.hasNext())// list set map 结构变化了（发生add put remove clear 等操作），对集合做全量更新， 忽略内部嵌套子结构增量变化记录
+        {
+            String key = iterator.next();
+            for (String k : cr.changedFields.prefixMap(key).keySet())
             {
-                String trace = iterator.previous();
-                if (ignore.contains(trace))
+                if (k.equals(key))
                 {
                     continue;
                 }
-                updates.add(Updates.set(trace, cr.changedFields.get(trace)));
+                ignore.add(k);
             }
-            Bson combine = Updates.combine(updates);
-            return new UpdateOneModel<>(cr.filterBson, combine);
         }
-        else
-        { //replace, no more detail change trace
-            return new ReplaceOneModel<>(cr.filterBson, cr.value, cr.replaceOptions());
+
+        List<Bson> updates = new ArrayList<>();
+        while (iterator.hasPrevious())
+        {
+            String trace = iterator.previous();
+            if (ignore.contains(trace))
+            {
+                continue;
+            }
+            updates.add(Updates.set(trace, cr.changedFields.get(trace)));
         }
+        Bson combine = Updates.combine(updates);
+        return new UpdateOneModel<>(cr.filterBson, combine);
     }
 
     /**
