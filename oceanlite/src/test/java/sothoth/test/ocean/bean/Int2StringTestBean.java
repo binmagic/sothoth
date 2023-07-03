@@ -59,6 +59,15 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
 
     public void setVersion(int v)
     {
+        if (java.util.Objects.equals(version, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            version = v;
+            return;
+        }
         if (Procedure.isInProcedure())
         {
             Transaction.current().addLog(new Field(this, "version")
@@ -66,7 +75,7 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, version)
+                    return new BasicLog<Integer>(this, version, v)
                     {
                         @Override
                         public void rollback()
@@ -77,12 +86,26 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
                 }
             });
         }
+    
+        version = v;
+    }
 
+    public void initVersion(int v)
+    {
         version = v;
     }
 
     public void setUserId(String v)
     {
+        if (java.util.Objects.equals(userId, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            userId = v;
+            return;
+        }
         if (Procedure.isInProcedure())
         {
             Transaction.current().addLog(new Field(this, "userId")
@@ -90,7 +113,7 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<String>(this, userId)
+                    return new BasicLog<String>(this, userId, v)
                     {
                         @Override
                         public void rollback()
@@ -101,12 +124,26 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
                 }
             });
         }
+    
+        userId = v;
+    }
 
+    public void initUserId(String v)
+    {
         userId = v;
     }
 
     public void setSessionKey(String v)
     {
+        if (java.util.Objects.equals(sessionKey, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            sessionKey = v;
+            return;
+        }
         if (Procedure.isInProcedure())
         {
             Transaction.current().addLog(new Field(this, "sessionKey")
@@ -114,7 +151,7 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<String>(this, sessionKey)
+                    return new BasicLog<String>(this, sessionKey, v)
                     {
                         @Override
                         public void rollback()
@@ -125,7 +162,12 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
                 }
             });
         }
+    
+        sessionKey = v;
+    }
 
+    public void initSessionKey(String v)
+    {
         sessionKey = v;
     }
 
@@ -174,6 +216,14 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
         version = oc.popInt();
         userId = oc.popString();
         sessionKey = oc.popString();
+        return oc;
+    }
+
+    public Octets modify(Octets oc)
+    {
+        setVersion(oc.popInt());
+        setUserId(oc.popString());
+        setSessionKey(oc.popString());
         return oc;
     }
 

@@ -3,11 +3,13 @@
 package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Storage;
 import sothoth.ocean.tablemodel.Table;
 
 public final class Int2StringMongodbTable
 {
-    private static Table<Long, sothoth.test.ocean.bean.Int2StringTestBean> INS;
+    private static OceanTable<Long, sothoth.test.ocean.bean.Int2StringTestBean> INS;
 
     private Int2StringMongodbTable()
     {
@@ -47,9 +49,9 @@ public final class Int2StringMongodbTable
         return INS.replace(key, value);
     }
 
-    public static Long insert(sothoth.test.ocean.bean.Int2StringTestBean value)
+    public static void modify(Long key, Octets oc)
     {
-        return INS.insert(value);
+        INS.get(key).modify(oc);
     }
 
     public static void remove(Long key)
@@ -69,7 +71,7 @@ public final class Int2StringMongodbTable
 
     public static Table<Long, sothoth.test.ocean.bean.Int2StringTestBean> getTable()
     {
-        return INS;
+        return INS.getTable();
     }
 
     static void newInstance()
@@ -81,27 +83,27 @@ public final class Int2StringMongodbTable
         INS = new InnerInt2StringMongodbTable();
     }
 
-    private static final class InnerInt2StringMongodbTable extends sothoth.ocean.tablemodel.MongodbBeanTable<Long, sothoth.test.ocean.bean.Int2StringTestBean>
+    private static final class InnerInt2StringMongodbTable extends sothoth.ocean.tablemodel.OceanTable<Long, sothoth.test.ocean.bean.Int2StringTestBean>
     {
         private InnerInt2StringMongodbTable()
         {
-            super(1027, "int2stringmongodbtable", "rolelock", 10000);
+            super(1027, "int2stringmongodbtable", "rolelock", 10000, false);
         }
 
         @Override
-        protected Octets marshalKey(Long key)
+        public Octets marshalKey(Long key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(sothoth.test.ocean.bean.Int2StringTestBean value)
+        public Octets marshalValue(sothoth.test.ocean.bean.Int2StringTestBean value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected Long unmarshalKey(Octets oc)
+        public Long unmarshalKey(Octets oc)
         {
             long key;
             key = oc.popLong();
@@ -109,12 +111,13 @@ public final class Int2StringMongodbTable
         }
 
         @Override
-        protected sothoth.test.ocean.bean.Int2StringTestBean unmarshalValue(Octets oc)
+        public sothoth.test.ocean.bean.Int2StringTestBean unmarshalValue(Octets oc)
         {
             sothoth.test.ocean.bean.Int2StringTestBean value = new sothoth.test.ocean.bean.Int2StringTestBean();
             oc.pop(value);
             return value;
         }
+
         @Override
         public Class<sothoth.test.ocean.bean.Int2StringTestBean> getValueClass()
         {

@@ -3,11 +3,13 @@
 package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Storage;
 import sothoth.ocean.tablemodel.Table;
 
 public final class CellMongodbTable
 {
-    private static Table<Long, sothoth.test.ocean.bean.CellBox> INS;
+    private static OceanTable<Long, sothoth.test.ocean.bean.CellBox> INS;
 
     private CellMongodbTable()
     {
@@ -47,6 +49,11 @@ public final class CellMongodbTable
         return INS.replace(key, value);
     }
 
+    public static void modify(Long key, Octets oc)
+    {
+        INS.get(key).modify(oc);
+    }
+
     public static void remove(Long key)
     {
         INS.remove(key);
@@ -64,7 +71,7 @@ public final class CellMongodbTable
 
     public static Table<Long, sothoth.test.ocean.bean.CellBox> getTable()
     {
-        return INS;
+        return INS.getTable();
     }
 
     static void newInstance()
@@ -76,11 +83,11 @@ public final class CellMongodbTable
         INS = new InnerCellMongodbTable();
     }
 
-    private static final class InnerCellMongodbTable extends sothoth.ocean.tablemodel.MongodbBeanTable<Long, sothoth.test.ocean.bean.CellBox>
+    private static final class InnerCellMongodbTable extends sothoth.ocean.tablemodel.OceanTable<Long, sothoth.test.ocean.bean.CellBox>
     {
         private InnerCellMongodbTable()
         {
-            super(1030, "cellmongodbtable", "rolelock", 10000);
+            super(1030, "cellmongodbtable", "rolelock", 10000, false);
         }
 
         @Override
@@ -110,6 +117,7 @@ public final class CellMongodbTable
             oc.pop(value);
             return value;
         }
+
         @Override
         public Class<sothoth.test.ocean.bean.CellBox> getValueClass()
         {

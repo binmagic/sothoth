@@ -48,6 +48,15 @@ public final class ItemBean extends Bean implements ValueMap
 
     public void setConfigId(int v)
     {
+        if (java.util.Objects.equals(configId, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            configId = v;
+            return;
+        }
         if (Procedure.isInProcedure())
         {
             Transaction.current().addLog(new Field(this, "configId")
@@ -55,7 +64,7 @@ public final class ItemBean extends Bean implements ValueMap
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, configId)
+                    return new BasicLog<Integer>(this, configId, v)
                     {
                         @Override
                         public void rollback()
@@ -66,7 +75,12 @@ public final class ItemBean extends Bean implements ValueMap
                 }
             });
         }
+    
+        configId = v;
+    }
 
+    public void initConfigId(int v)
+    {
         configId = v;
     }
 
@@ -88,9 +102,9 @@ public final class ItemBean extends Bean implements ValueMap
     public ItemBean assign(ItemBean data)
     {
         configId = data.configId;
-        for (String v : data.properties)
+        for (int i = 0; i < data.properties.size(); i++)
         {
-            properties.add(v);
+            properties.add(data.properties.get(i));
         }
         return this;
     }
@@ -116,6 +130,35 @@ public final class ItemBean extends Bean implements ValueMap
             String v = "";
             v = oc.popString();
             properties.add(v);
+        }
+        return oc;
+    }
+
+    public Octets modify(Octets oc)
+    {
+        setConfigId(oc.popInt());
+        {
+            int size = oc.popInt();
+            for (int i = 0; i < size; ++i)
+            {
+                String v = "";
+                v = oc.popString();
+                if (propertiesProxy.size() > i)
+                {
+                    if (!propertiesProxy.get(i).equals(v))
+                    {
+                        propertiesProxy.set(i, v);
+                    }
+                }
+                else
+                {
+                    propertiesProxy.add(v);
+                }
+            }
+            for (int i = 0, limit = propertiesProxy.size() - size; i < limit; i++)
+            {
+                propertiesProxy.remove(size);
+            }
         }
         return oc;
     }

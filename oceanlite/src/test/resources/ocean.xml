@@ -31,8 +31,8 @@
         <variable name="needTime" type="float" description="一个成品需要的时间"/>
     </bean>
     <bean name="CellBox">
-        <variable name="version" type="long"/>
         <variable name="cellInfo" type="map" key="int" value="Cell"/>
+        <variable name="version" type="long"/>
         <variable name="numberList" type="list" value="long"/>
     </bean>
     <table cache="10000" key="long" lock="rolelock" name="CellMongodbTable" persist="mongodb" value="CellBox"/>
@@ -47,8 +47,20 @@
     <table cache="10000" key="string" lock="rolelock" name="StrLongTable" persist="mongodb" value="long"/>
     <table cache="10000" key="string" lock="rolelock" name="StrStrTable" persist="mongodb" value="string"/>
     
+    <bean name="InnerBean">
+        <variable name="number1" type="int"/>
+        <variable name="number2" type="int"/>
+    </bean>
     <bean name="NumberBox">
         <variable name="numbers" type="set" value="int"/>
+        <variable name="num" type="int"/>
+        <variable name="bean" type="InnerBean"/>
+        <variable name="beans1" type="list" value="int"/>
+        <variable name="beans2" type="list" value="InnerBean"/>
+        <variable name="beans3" type="set" value="int"/>
+        <variable name="beans4" type="set" value="InnerBean"/>
+        <variable name="beans5" type="map" key="int" value="int"/>
+        <variable name="beans6" type="map" key="int" value="InnerBean"/>
     </bean>
     <table cache="10000" key="long" lock="rolelock" name="NumberMongodbTable" persist="mongodb" value="NumberBox"/>
     

@@ -60,6 +60,15 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
 
     public void setRoleId(long v)
     {
+        if (java.util.Objects.equals(roleId, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            roleId = v;
+            return;
+        }
         if (Procedure.isInProcedure())
         {
             Transaction.current().addLog(new Field(this, "roleId")
@@ -67,7 +76,7 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Long>(this, roleId)
+                    return new BasicLog<Long>(this, roleId, v)
                     {
                         @Override
                         public void rollback()
@@ -78,12 +87,26 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
                 }
             });
         }
+    
+        roleId = v;
+    }
 
+    public void initRoleId(long v)
+    {
         roleId = v;
     }
 
     public void setCreateTime(int v)
     {
+        if (java.util.Objects.equals(createTime, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            createTime = v;
+            return;
+        }
         if (Procedure.isInProcedure())
         {
             Transaction.current().addLog(new Field(this, "createTime")
@@ -91,7 +114,7 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, createTime)
+                    return new BasicLog<Integer>(this, createTime, v)
                     {
                         @Override
                         public void rollback()
@@ -102,7 +125,12 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
                 }
             });
         }
+    
+        createTime = v;
+    }
 
+    public void initCreateTime(int v)
+    {
         createTime = v;
     }
 
@@ -139,9 +167,9 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
     {
         roleId = data.roleId;
         createTime = data.createTime;
-        for (String v : data.friendList)
+        for (int i = 0; i < data.friendList.size(); i++)
         {
-            friendList.add(v);
+            friendList.add(data.friendList.get(i));
         }
         id = data.id;
         return this;
@@ -170,6 +198,36 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
             String v = "";
             v = oc.popString();
             friendList.add(v);
+        }
+        return oc;
+    }
+
+    public Octets modify(Octets oc)
+    {
+        setRoleId(oc.popLong());
+        setCreateTime(oc.popInt());
+        {
+            int size = oc.popInt();
+            for (int i = 0; i < size; ++i)
+            {
+                String v = "";
+                v = oc.popString();
+                if (friendListProxy.size() > i)
+                {
+                    if (!friendListProxy.get(i).equals(v))
+                    {
+                        friendListProxy.set(i, v);
+                    }
+                }
+                else
+                {
+                    friendListProxy.add(v);
+                }
+            }
+            for (int i = 0, limit = friendListProxy.size() - size; i < limit; i++)
+            {
+                friendListProxy.remove(size);
+            }
         }
         return oc;
     }

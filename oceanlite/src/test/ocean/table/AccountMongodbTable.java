@@ -3,11 +3,13 @@
 package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Storage;
 import sothoth.ocean.tablemodel.Table;
 
 public final class AccountMongodbTable
 {
-    private static Table<String, sothoth.test.ocean.bean.AccountData> INS;
+    private static OceanTable<String, sothoth.test.ocean.bean.AccountData> INS;
 
     private AccountMongodbTable()
     {
@@ -47,6 +49,11 @@ public final class AccountMongodbTable
         return INS.replace(key, value);
     }
 
+    public static void modify(String key, Octets oc)
+    {
+        INS.get(key).modify(oc);
+    }
+
     public static void remove(String key)
     {
         INS.remove(key);
@@ -64,7 +71,7 @@ public final class AccountMongodbTable
 
     public static Table<String, sothoth.test.ocean.bean.AccountData> getTable()
     {
-        return INS;
+        return INS.getTable();
     }
 
     static void newInstance()
@@ -76,27 +83,27 @@ public final class AccountMongodbTable
         INS = new InnerAccountMongodbTable();
     }
 
-    private static final class InnerAccountMongodbTable extends sothoth.ocean.tablemodel.MongodbBeanTable<String, sothoth.test.ocean.bean.AccountData>
+    private static final class InnerAccountMongodbTable extends sothoth.ocean.tablemodel.OceanTable<String, sothoth.test.ocean.bean.AccountData>
     {
         private InnerAccountMongodbTable()
         {
-            super(1029, "accountmongodbtable", "accountlock", 10000);
+            super(1029, "accountmongodbtable", "accountlock", 10000, false);
         }
 
         @Override
-        protected Octets marshalKey(String key)
+        public Octets marshalKey(String key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(sothoth.test.ocean.bean.AccountData value)
+        public Octets marshalValue(sothoth.test.ocean.bean.AccountData value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected String unmarshalKey(Octets oc)
+        public String unmarshalKey(Octets oc)
         {
             String key = "";
             key = oc.popString();
@@ -104,12 +111,13 @@ public final class AccountMongodbTable
         }
 
         @Override
-        protected sothoth.test.ocean.bean.AccountData unmarshalValue(Octets oc)
+        public sothoth.test.ocean.bean.AccountData unmarshalValue(Octets oc)
         {
             sothoth.test.ocean.bean.AccountData value = new sothoth.test.ocean.bean.AccountData();
             oc.pop(value);
             return value;
         }
+
         @Override
         public Class<sothoth.test.ocean.bean.AccountData> getValueClass()
         {

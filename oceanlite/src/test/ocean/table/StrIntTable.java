@@ -3,11 +3,13 @@
 package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Storage;
 import sothoth.ocean.tablemodel.Table;
 
 public final class StrIntTable
 {
-    private static Table<String, Integer> INS;
+    private static OceanTable<String, Integer> INS;
 
     private StrIntTable()
     {
@@ -43,6 +45,12 @@ public final class StrIntTable
         return INS.replace(key, value);
     }
 
+    public static void modify(String key, Octets oc)
+    {
+        Integer value = INS.unmarshalValue(oc);
+        INS.replace(key, value);
+    }
+
     public static void remove(String key)
     {
         INS.remove(key);
@@ -60,7 +68,7 @@ public final class StrIntTable
 
     public static Table<String, Integer> getTable()
     {
-        return INS;
+        return INS.getTable();
     }
 
     static void newInstance()
@@ -72,27 +80,27 @@ public final class StrIntTable
         INS = new InnerStrIntTable();
     }
 
-    private static final class InnerStrIntTable extends sothoth.ocean.tablemodel.MongodbTable<String, Integer>
+    private static final class InnerStrIntTable extends sothoth.ocean.tablemodel.OceanTable<String, Integer>
     {
         private InnerStrIntTable()
         {
-            super(1037, "strinttable", "rolelock", 10000);
+            super(1037, "strinttable", "rolelock", 10000, false);
         }
 
         @Override
-        protected Octets marshalKey(String key)
+        public Octets marshalKey(String key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(Integer value)
+        public Octets marshalValue(Integer value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected String unmarshalKey(Octets oc)
+        public String unmarshalKey(Octets oc)
         {
             String key = "";
             key = oc.popString();
@@ -100,12 +108,13 @@ public final class StrIntTable
         }
 
         @Override
-        protected Integer unmarshalValue(Octets oc)
+        public Integer unmarshalValue(Octets oc)
         {
             int value;
             value = oc.popInt();
             return value;
         }
+
         @Override
         public Class<Integer> getValueClass()
         {

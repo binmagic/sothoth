@@ -15,8 +15,6 @@ import sothoth.test.ocean.datasync.singleoperator.SingleOperate;
 public enum TableTypeEnum
 {
 
-    ;
-
     @Getter
     private BatchOperate batchOperate;
     @Getter

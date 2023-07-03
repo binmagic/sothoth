@@ -3,11 +3,13 @@
 package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Storage;
 import sothoth.ocean.tablemodel.Table;
 
 public final class NumberMongodbTable
 {
-    private static Table<Long, sothoth.test.ocean.bean.NumberBox> INS;
+    private static OceanTable<Long, sothoth.test.ocean.bean.NumberBox> INS;
 
     private NumberMongodbTable()
     {
@@ -47,6 +49,11 @@ public final class NumberMongodbTable
         return INS.replace(key, value);
     }
 
+    public static void modify(Long key, Octets oc)
+    {
+        INS.get(key).modify(oc);
+    }
+
     public static void remove(Long key)
     {
         INS.remove(key);
@@ -64,7 +71,7 @@ public final class NumberMongodbTable
 
     public static Table<Long, sothoth.test.ocean.bean.NumberBox> getTable()
     {
-        return INS;
+        return INS.getTable();
     }
 
     static void newInstance()
@@ -76,27 +83,27 @@ public final class NumberMongodbTable
         INS = new InnerNumberMongodbTable();
     }
 
-    private static final class InnerNumberMongodbTable extends sothoth.ocean.tablemodel.MongodbBeanTable<Long, sothoth.test.ocean.bean.NumberBox>
+    private static final class InnerNumberMongodbTable extends sothoth.ocean.tablemodel.OceanTable<Long, sothoth.test.ocean.bean.NumberBox>
     {
         private InnerNumberMongodbTable()
         {
-            super(1041, "numbermongodbtable", "rolelock", 10000);
+            super(1040, "numbermongodbtable", "rolelock", 10000, false);
         }
 
         @Override
-        protected Octets marshalKey(Long key)
+        public Octets marshalKey(Long key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(sothoth.test.ocean.bean.NumberBox value)
+        public Octets marshalValue(sothoth.test.ocean.bean.NumberBox value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected Long unmarshalKey(Octets oc)
+        public Long unmarshalKey(Octets oc)
         {
             long key;
             key = oc.popLong();
@@ -104,12 +111,13 @@ public final class NumberMongodbTable
         }
 
         @Override
-        protected sothoth.test.ocean.bean.NumberBox unmarshalValue(Octets oc)
+        public sothoth.test.ocean.bean.NumberBox unmarshalValue(Octets oc)
         {
             sothoth.test.ocean.bean.NumberBox value = new sothoth.test.ocean.bean.NumberBox();
             oc.pop(value);
             return value;
         }
+
         @Override
         public Class<sothoth.test.ocean.bean.NumberBox> getValueClass()
         {

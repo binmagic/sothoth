@@ -3,11 +3,13 @@
 package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Storage;
 import sothoth.ocean.tablemodel.Table;
 
 public final class IntLongTable
 {
-    private static Table<Integer, Long> INS;
+    private static OceanTable<Integer, Long> INS;
 
     private IntLongTable()
     {
@@ -43,6 +45,12 @@ public final class IntLongTable
         return INS.replace(key, value);
     }
 
+    public static void modify(Integer key, Octets oc)
+    {
+        Long value = INS.unmarshalValue(oc);
+        INS.replace(key, value);
+    }
+
     public static void remove(Integer key)
     {
         INS.remove(key);
@@ -60,7 +68,7 @@ public final class IntLongTable
 
     public static Table<Integer, Long> getTable()
     {
-        return INS;
+        return INS.getTable();
     }
 
     static void newInstance()
@@ -72,27 +80,27 @@ public final class IntLongTable
         INS = new InnerIntLongTable();
     }
 
-    private static final class InnerIntLongTable extends sothoth.ocean.tablemodel.MongodbTable<Integer, Long>
+    private static final class InnerIntLongTable extends sothoth.ocean.tablemodel.OceanTable<Integer, Long>
     {
         private InnerIntLongTable()
         {
-            super(1032, "intlongtable", "rolelock", 10000);
+            super(1032, "intlongtable", "rolelock", 10000, false);
         }
 
         @Override
-        protected Octets marshalKey(Integer key)
+        public Octets marshalKey(Integer key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(Long value)
+        public Octets marshalValue(Long value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected Integer unmarshalKey(Octets oc)
+        public Integer unmarshalKey(Octets oc)
         {
             int key;
             key = oc.popInt();
@@ -100,12 +108,13 @@ public final class IntLongTable
         }
 
         @Override
-        protected Long unmarshalValue(Octets oc)
+        public Long unmarshalValue(Octets oc)
         {
             long value;
             value = oc.popLong();
             return value;
         }
+
         @Override
         public Class<Long> getValueClass()
         {

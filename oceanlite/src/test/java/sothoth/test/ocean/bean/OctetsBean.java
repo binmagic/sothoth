@@ -60,6 +60,15 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
 
     public void setRecordId(int v)
     {
+        if (java.util.Objects.equals(recordId, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            recordId = v;
+            return;
+        }
         if (Procedure.isInProcedure())
         {
             Transaction.current().addLog(new Field(this, "recordId")
@@ -67,7 +76,7 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, recordId)
+                    return new BasicLog<Integer>(this, recordId, v)
                     {
                         @Override
                         public void rollback()
@@ -78,12 +87,26 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
                 }
             });
         }
+    
+        recordId = v;
+    }
 
+    public void initRecordId(int v)
+    {
         recordId = v;
     }
 
     public void setValue(meta.common.io.Octets v)
     {
+        if (java.util.Objects.equals(value, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            value = v;
+            return;
+        }
         if (Procedure.isInProcedure())
         {
             Transaction.current().addLog(new Field(this, "value")
@@ -91,7 +114,7 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<meta.common.io.Octets>(this, value)
+                    return new BasicLog<meta.common.io.Octets>(this, value, v)
                     {
                         @Override
                         public void rollback()
@@ -102,7 +125,12 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
                 }
             });
         }
+    
+        value = v;
+    }
 
+    public void initValue(meta.common.io.Octets v)
+    {
         value = v;
     }
 
@@ -139,9 +167,9 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
     {
         recordId = data.recordId;
         value = data.value.copy();
-        for (meta.common.io.Octets v : data.subRecords)
+        for (int i = 0; i < data.subRecords.size(); i++)
         {
-            subRecords.add(v.copy());
+            subRecords.add(data.subRecords.get(i).copy());
         }
         id = data.id;
         return this;
@@ -170,6 +198,36 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
             meta.common.io.Octets v = new meta.common.io.Octets();
             v = oc.popOctets();
             subRecords.add(v);
+        }
+        return oc;
+    }
+
+    public Octets modify(Octets oc)
+    {
+        setRecordId(oc.popInt());
+        setValue(oc.popOctets());
+        {
+            int size = oc.popInt();
+            for (int i = 0; i < size; ++i)
+            {
+                meta.common.io.Octets v = new meta.common.io.Octets();
+                v = oc.popOctets();
+                if (subRecordsProxy.size() > i)
+                {
+                    if (!subRecordsProxy.get(i).equals(v))
+                    {
+                        subRecordsProxy.set(i, v);
+                    }
+                }
+                else
+                {
+                    subRecordsProxy.add(v);
+                }
+            }
+            for (int i = 0, limit = subRecordsProxy.size() - size; i < limit; i++)
+            {
+                subRecordsProxy.remove(size);
+            }
         }
         return oc;
     }

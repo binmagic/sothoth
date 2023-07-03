@@ -3,11 +3,13 @@
 package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Storage;
 import sothoth.ocean.tablemodel.Table;
 
 public final class TestMongodbTable
 {
-    private static Table<Long, sothoth.test.ocean.bean.TestBean> INS;
+    private static OceanTable<Long, sothoth.test.ocean.bean.TestBean> INS;
 
     private TestMongodbTable()
     {
@@ -47,9 +49,9 @@ public final class TestMongodbTable
         return INS.replace(key, value);
     }
 
-    public static Long insert(sothoth.test.ocean.bean.TestBean value)
+    public static void modify(Long key, Octets oc)
     {
-        return INS.insert(value);
+        INS.get(key).modify(oc);
     }
 
     public static void remove(Long key)
@@ -69,7 +71,7 @@ public final class TestMongodbTable
 
     public static Table<Long, sothoth.test.ocean.bean.TestBean> getTable()
     {
-        return INS;
+        return INS.getTable();
     }
 
     static void newInstance()
@@ -81,11 +83,11 @@ public final class TestMongodbTable
         INS = new InnerTestMongodbTable();
     }
 
-    private static final class InnerTestMongodbTable extends sothoth.ocean.tablemodel.MongodbBeanTable<Long, sothoth.test.ocean.bean.TestBean>
+    private static final class InnerTestMongodbTable extends sothoth.ocean.tablemodel.OceanTable<Long, sothoth.test.ocean.bean.TestBean>
     {
         private InnerTestMongodbTable()
         {
-            super(1026, "testmongodbtable", "rolelock", 10000);
+            super(1026, "testmongodbtable", "rolelock", 10000, false);
         }
 
         @Override
@@ -115,6 +117,7 @@ public final class TestMongodbTable
             oc.pop(value);
             return value;
         }
+
         @Override
         public Class<sothoth.test.ocean.bean.TestBean> getValueClass()
         {

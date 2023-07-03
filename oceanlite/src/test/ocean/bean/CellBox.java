@@ -17,9 +17,9 @@ import java.util.Map;
 
 public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.WithID
 {
-    private long version;
     private java.util.Map<Integer, sothoth.test.ocean.bean.Cell> cellInfo = new java.util.HashMap<Integer, sothoth.test.ocean.bean.Cell>();
     private java.util.Map<Integer, sothoth.test.ocean.bean.Cell> cellInfoProxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "cellInfo"), cellInfo);
+    private long version;
     private java.util.List<Long> numberList = new java.util.ArrayList<Long>();
     private java.util.List<Long> numberListProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "numberList"), numberList);
     private long id;
@@ -39,14 +39,14 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         assign(data);
     }
 
-    public long getVersion()
-    {
-        return version;
-    }
-
     public java.util.Map<Integer, sothoth.test.ocean.bean.Cell> getCellInfo()
     {
         return cellInfoProxy;
+    }
+
+    public long getVersion()
+    {
+        return version;
     }
 
     public java.util.List<Long> getNumberList()
@@ -59,8 +59,25 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         return id;
     }
 
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void setCellInfo(java.util.HashMap<Integer, sothoth.test.ocean.bean.Cell> v)
+    {
+        cellInfo.clear();
+        cellInfo.putAll(v);
+    }
+
     public void setVersion(long v)
     {
+        if (java.util.Objects.equals(version, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            version = v;
+            return;
+        }
         if (Procedure.isInProcedure())
         {
             Transaction.current().addLog(new Field(this, "version")
@@ -68,7 +85,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Long>(this, version)
+                    return new BasicLog<Long>(this, version, v)
                     {
                         @Override
                         public void rollback()
@@ -79,16 +96,13 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
                 }
             });
         }
-
+    
         version = v;
     }
 
-    @Deprecated
-    // This method does not support transactions, can not be rolled back, use with caution!
-    public void setCellInfo(java.util.HashMap<Integer, sothoth.test.ocean.bean.Cell> v)
+    public void initVersion(long v)
     {
-        cellInfo.clear();
-        cellInfo.putAll(v);
+        version = v;
     }
 
     @Deprecated
@@ -122,14 +136,14 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
 
     public CellBox assign(CellBox data)
     {
-        version = data.version;
         for (java.util.Map.Entry<Integer, sothoth.test.ocean.bean.Cell> entry : data.cellInfo.entrySet())
         {
             cellInfo.put(entry.getKey(), new Cell(entry.getValue(), this, "cellInfo", entry.getKey()));
         }
-        for (Long v : data.numberList)
+        version = data.version;
+        for (int i = 0; i < data.numberList.size(); i++)
         {
-            numberList.add(v);
+            numberList.add(data.numberList.get(i));
         }
         id = data.id;
         return this;
@@ -138,13 +152,13 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
     @Override
     public Octets marshal(Octets oc)
     {
-        oc.push(version);
         oc.push(cellInfo.size());
         for (java.util.Map.Entry<Integer, sothoth.test.ocean.bean.Cell> entry : cellInfo.entrySet())
         {
             oc.push(entry.getKey());
             oc.push(entry.getValue());
         }
+        oc.push(version);
         oc.push(numberList.size());
         for (long  v : numberList)
         {
@@ -156,7 +170,6 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
     @Override
     public Octets unmarshal(Octets oc)
     {
-        version = oc.popLong();
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             int k;
@@ -165,6 +178,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
             oc.pop(v);
             cellInfo.put(k, v);
         }
+        version = oc.popLong();
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             long v;
@@ -174,12 +188,72 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         return oc;
     }
 
+    public Octets modify(Octets oc)
+    {
+        {
+            java.util.Set<Integer> keys = java.util.Collections.emptySet();
+            for (int i = 0, size = oc.popInt(); i < size; ++i)
+            {
+                int k;
+                k = oc.popInt();
+                if (cellInfoProxy.containsKey(k))
+                {
+                    cellInfoProxy.get(k).modify(oc);
+                }
+                else
+                {
+                    sothoth.test.ocean.bean.Cell v = new sothoth.test.ocean.bean.Cell();
+                    oc.pop(v);
+                    cellInfoProxy.put(k, v);
+                }
+                keys = keys.isEmpty() ? new java.util.HashSet<>(size) : keys;
+                keys.add(k);
+            }
+            if (cellInfoProxy.size() > keys.size())
+            {
+                java.util.Iterator<Map.Entry<Integer, sothoth.test.ocean.bean.Cell>> iterator = cellInfoProxy.entrySet().iterator();
+                while (iterator.hasNext())
+                {
+                    if (!keys.contains(iterator.next().getKey()))
+                    {
+                        iterator.remove();
+                    }
+                }
+            }
+        }
+        setVersion(oc.popLong());
+        {
+            int size = oc.popInt();
+            for (int i = 0; i < size; ++i)
+            {
+                long v;
+                v = oc.popLong();
+                if (numberListProxy.size() > i)
+                {
+                    if (!numberListProxy.get(i).equals(v))
+                    {
+                        numberListProxy.set(i, v);
+                    }
+                }
+                else
+                {
+                    numberListProxy.add(v);
+                }
+            }
+            for (int i = 0, limit = numberListProxy.size() - size; i < limit; i++)
+            {
+                numberListProxy.remove(size);
+            }
+        }
+        return oc;
+    }
+
     @Override
     public Map<String, Object> toValueMap()
     {
         Map<String, Object> map = new HashMap<>();
-        map.put("version", version);
         map.put("cellInfo", cellInfo);
+        map.put("version", version);
         map.put("numberList", numberList);
         map.put("id", id);
         return map;
@@ -189,8 +263,8 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
     public java.util.Map<String, Change> initChanges()
     {
         java.util.Map<String, Change> changesMap = new java.util.HashMap<>();
-        changesMap.put("version", new sothoth.ocean.base.change.BasicChange<Long>());
         changesMap.put("cellInfo", new sothoth.ocean.base.change.MapChange<Integer, sothoth.test.ocean.bean.Cell>());
+        changesMap.put("version", new sothoth.ocean.base.change.BasicChange<Long>());
         changesMap.put("numberList", new sothoth.ocean.base.Change());
         return changesMap;
     }

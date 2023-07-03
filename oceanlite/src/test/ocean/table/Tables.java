@@ -17,11 +17,11 @@ public final class Tables
         TestFileTable.newInstance();
         LongStrTable.newInstance();
         NumberMongodbTable.newInstance();
-        IntIntFileTable.newInstance();
         TestMongodbTable.newInstance();
         LongLongTable.newInstance();
         StrIntTable.newInstance();
         LongIntTable.newInstance();
+        OctetsTestTable.newInstance();
         IntStrTable.newInstance();
         StrLongTable.newInstance();
         StrStrTable.newInstance();

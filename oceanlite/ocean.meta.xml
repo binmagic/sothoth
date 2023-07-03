@@ -38,8 +38,8 @@
         <variable name="id" type="string"/>
     </bean>
     <bean name="CellBox">
-        <variable name="version" type="long"/>
         <variable key="int" name="cellInfo" type="map" value="Cell"/>
+        <variable name="version" type="long"/>
         <variable name="numberList" type="list" value="long"/>
         <variable name="id" type="long"/>
     </bean>
@@ -63,6 +63,14 @@
     </bean>
     <bean name="NumberBox">
         <variable name="numbers" type="set" value="int"/>
+        <variable name="num" type="int"/>
+        <variable name="bean" type="InnerBean"/>
+        <variable name="beans1" type="list" value="int"/>
+        <variable name="beans2" type="list" value="InnerBean"/>
+        <variable name="beans3" type="set" value="int"/>
+        <variable name="beans4" type="set" value="InnerBean"/>
+        <variable key="int" name="beans5" type="map" value="int"/>
+        <variable key="int" name="beans6" type="map" value="InnerBean"/>
         <variable name="id" type="long"/>
     </bean>
     <bean name="Cell">
@@ -79,5 +87,9 @@
     <bean name="ItemBean">
         <variable name="configId" type="int"/>
         <variable name="properties" type="list" value="string"/>
+    </bean>
+    <bean name="InnerBean">
+        <variable name="number1" type="int"/>
+        <variable name="number2" type="int"/>
     </bean>
 </meta>

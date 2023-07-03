@@ -3,11 +3,13 @@
 package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Storage;
 import sothoth.ocean.tablemodel.Table;
 
 public final class IntIntTable
 {
-    private static Table<Integer, Integer> INS;
+    private static OceanTable<Integer, Integer> INS;
 
     private IntIntTable()
     {
@@ -43,6 +45,12 @@ public final class IntIntTable
         return INS.replace(key, value);
     }
 
+    public static void modify(Integer key, Octets oc)
+    {
+        Integer value = INS.unmarshalValue(oc);
+        INS.replace(key, value);
+    }
+
     public static void remove(Integer key)
     {
         INS.remove(key);
@@ -60,7 +68,7 @@ public final class IntIntTable
 
     public static Table<Integer, Integer> getTable()
     {
-        return INS;
+        return INS.getTable();
     }
 
     static void newInstance()
@@ -72,11 +80,11 @@ public final class IntIntTable
         INS = new InnerIntIntTable();
     }
 
-    private static final class InnerIntIntTable extends sothoth.ocean.tablemodel.MongodbTable<Integer, Integer>
+    private static final class InnerIntIntTable extends sothoth.ocean.tablemodel.OceanTable<Integer, Integer>
     {
         private InnerIntIntTable()
         {
-            super(1031, "intinttable", "rolelock", 10000);
+            super(1031, "intinttable", "rolelock", 10000, false);
         }
 
         @Override
@@ -106,6 +114,7 @@ public final class IntIntTable
             value = oc.popInt();
             return value;
         }
+
         @Override
         public Class<Integer> getValueClass()
         {

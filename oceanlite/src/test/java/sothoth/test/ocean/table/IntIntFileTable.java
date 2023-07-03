@@ -3,12 +3,11 @@
 package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
-import sothoth.ocean.tablemodel.OceanTable;
 import sothoth.ocean.tablemodel.Table;
 
 public final class IntIntFileTable
 {
-    private static OceanTable<Integer, Integer> INS;
+    private static Table<Integer, Integer> INS;
 
     private IntIntFileTable()
     {
@@ -61,23 +60,23 @@ public final class IntIntFileTable
 
     public static Table<Integer, Integer> getTable()
     {
-        return INS.getTable();
+        return INS;
     }
 
-    public static void newInstance()
+    static void newInstance()
     {
         if (INS != null)
         {
             throw new RuntimeException("one table must only have one instance");
         }
-        INS = new InnerIntIntTable();
+        INS = new InnerIntIntFileTable();
     }
 
-    private static final class InnerIntIntTable extends sothoth.ocean.tablemodel.OceanTable<Integer, Integer>
+    private static final class InnerIntIntFileTable extends sothoth.ocean.tablemodel.FileTable<Integer, Integer>
     {
-        private InnerIntIntTable()
+        private InnerIntIntFileTable()
         {
-            super(9999, "intintfiletable", "rolelock", 10000, false);
+            super(1040, "intintfiletable", "rolelock", 10000);
         }
 
         @Override
@@ -106,12 +105,6 @@ public final class IntIntFileTable
             int value;
             value = oc.popInt();
             return value;
-        }
-
-        @Override
-        public Class<Integer> getValueClass()
-        {
-            return Integer.class;
         }
     }
 }

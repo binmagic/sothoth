@@ -3,11 +3,13 @@
 package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Storage;
 import sothoth.ocean.tablemodel.Table;
 
 public final class StrStrTable
 {
-    private static Table<String, String> INS;
+    private static OceanTable<String, String> INS;
 
     private StrStrTable()
     {
@@ -43,6 +45,12 @@ public final class StrStrTable
         return INS.replace(key, value);
     }
 
+    public static void modify(String key, Octets oc)
+    {
+        String value = INS.unmarshalValue(oc);
+        INS.replace(key, value);
+    }
+
     public static void remove(String key)
     {
         INS.remove(key);
@@ -60,7 +68,7 @@ public final class StrStrTable
 
     public static Table<String, String> getTable()
     {
-        return INS;
+        return INS.getTable();
     }
 
     static void newInstance()
@@ -72,27 +80,27 @@ public final class StrStrTable
         INS = new InnerStrStrTable();
     }
 
-    private static final class InnerStrStrTable extends sothoth.ocean.tablemodel.MongodbTable<String, String>
+    private static final class InnerStrStrTable extends sothoth.ocean.tablemodel.OceanTable<String, String>
     {
         private InnerStrStrTable()
         {
-            super(1039, "strstrtable", "rolelock", 10000);
+            super(1039, "strstrtable", "rolelock", 10000, false);
         }
 
         @Override
-        protected Octets marshalKey(String key)
+        public Octets marshalKey(String key)
         {
             return new Octets().push(key);
         }
 
         @Override
-        protected Octets marshalValue(String value)
+        public Octets marshalValue(String value)
         {
             return new Octets().push(value);
         }
 
         @Override
-        protected String unmarshalKey(Octets oc)
+        public String unmarshalKey(Octets oc)
         {
             String key = "";
             key = oc.popString();
@@ -100,12 +108,13 @@ public final class StrStrTable
         }
 
         @Override
-        protected String unmarshalValue(Octets oc)
+        public String unmarshalValue(Octets oc)
         {
             String value = "";
             value = oc.popString();
             return value;
         }
+
         @Override
         public Class<String> getValueClass()
         {

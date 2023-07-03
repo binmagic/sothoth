@@ -3,11 +3,13 @@
 package sothoth.test.ocean.table;
 
 import meta.common.io.Octets;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Storage;
 import sothoth.ocean.tablemodel.Table;
 
 public final class LongStrTable
 {
-    private static Table<Long, String> INS;
+    private static OceanTable<Long, String> INS;
 
     private LongStrTable()
     {
@@ -43,6 +45,12 @@ public final class LongStrTable
         return INS.replace(key, value);
     }
 
+    public static void modify(Long key, Octets oc)
+    {
+        String value = INS.unmarshalValue(oc);
+        INS.replace(key, value);
+    }
+
     public static void remove(Long key)
     {
         INS.remove(key);
@@ -60,7 +68,7 @@ public final class LongStrTable
 
     public static Table<Long, String> getTable()
     {
-        return INS;
+        return INS.getTable();
     }
 
     static void newInstance()
@@ -72,11 +80,11 @@ public final class LongStrTable
         INS = new InnerLongStrTable();
     }
 
-    private static final class InnerLongStrTable extends sothoth.ocean.tablemodel.MongodbTable<Long, String>
+    private static final class InnerLongStrTable extends sothoth.ocean.tablemodel.OceanTable<Long, String>
     {
         private InnerLongStrTable()
         {
-            super(1036, "longstrtable", "rolelock", 10000);
+            super(1036, "longstrtable", "rolelock", 10000, false);
         }
 
         @Override
@@ -106,6 +114,7 @@ public final class LongStrTable
             value = oc.popString();
             return value;
         }
+
         @Override
         public Class<String> getValueClass()
         {

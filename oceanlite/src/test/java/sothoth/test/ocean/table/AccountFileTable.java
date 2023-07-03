@@ -6,11 +6,10 @@ import meta.common.io.Octets;
 import sothoth.ocean.tablemodel.OceanTable;
 import sothoth.ocean.tablemodel.Storage;
 import sothoth.ocean.tablemodel.Table;
-import sothoth.test.ocean.bean.AccountData;
 
 public final class AccountFileTable
 {
-    private static OceanTable<String, AccountData> INS;
+    private static OceanTable<String, sothoth.test.ocean.bean.AccountData> INS;
 
     private AccountFileTable()
     {
@@ -48,6 +47,11 @@ public final class AccountFileTable
     {
         value.setId(key);
         return INS.replace(key, value);
+    }
+
+    public static void modify(String key, Octets oc)
+    {
+        INS.get(key).modify(oc);
     }
 
     public static void remove(String key)

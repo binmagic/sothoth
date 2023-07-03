@@ -25,6 +25,5 @@ public final class Tables
         IntStrTable.newInstance();
         StrLongTable.newInstance();
         StrStrTable.newInstance();
-        IntIntFileTable.newInstance();
     }
 }

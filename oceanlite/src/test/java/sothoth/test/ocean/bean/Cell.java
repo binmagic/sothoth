@@ -53,6 +53,15 @@ public final class Cell extends Bean implements ValueMap
 
     public void setCellId(int v)
     {
+        if (java.util.Objects.equals(cellId, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            cellId = v;
+            return;
+        }
         if (Procedure.isInProcedure())
         {
             Transaction.current().addLog(new Field(this, "cellId")
@@ -60,7 +69,7 @@ public final class Cell extends Bean implements ValueMap
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, cellId)
+                    return new BasicLog<Integer>(this, cellId, v)
                     {
                         @Override
                         public void rollback()
@@ -71,12 +80,26 @@ public final class Cell extends Bean implements ValueMap
                 }
             });
         }
+    
+        cellId = v;
+    }
 
+    public void initCellId(int v)
+    {
         cellId = v;
     }
 
     public void setSchematicId(int v)
     {
+        if (java.util.Objects.equals(schematicId, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            schematicId = v;
+            return;
+        }
         if (Procedure.isInProcedure())
         {
             Transaction.current().addLog(new Field(this, "schematicId")
@@ -84,7 +107,7 @@ public final class Cell extends Bean implements ValueMap
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, schematicId)
+                    return new BasicLog<Integer>(this, schematicId, v)
                     {
                         @Override
                         public void rollback()
@@ -95,12 +118,26 @@ public final class Cell extends Bean implements ValueMap
                 }
             });
         }
+    
+        schematicId = v;
+    }
 
+    public void initSchematicId(int v)
+    {
         schematicId = v;
     }
 
     public void setNeedTime(float v)
     {
+        if (java.util.Objects.equals(needTime, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            needTime = v;
+            return;
+        }
         if (Procedure.isInProcedure())
         {
             Transaction.current().addLog(new Field(this, "needTime")
@@ -108,7 +145,7 @@ public final class Cell extends Bean implements ValueMap
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Float>(this, needTime)
+                    return new BasicLog<Float>(this, needTime, v)
                     {
                         @Override
                         public void rollback()
@@ -119,7 +156,12 @@ public final class Cell extends Bean implements ValueMap
                 }
             });
         }
+    
+        needTime = v;
+    }
 
+    public void initNeedTime(float v)
+    {
         needTime = v;
     }
 
@@ -153,6 +195,14 @@ public final class Cell extends Bean implements ValueMap
         cellId = oc.popInt();
         schematicId = oc.popInt();
         needTime = oc.popFloat();
+        return oc;
+    }
+
+    public Octets modify(Octets oc)
+    {
+        setCellId(oc.popInt());
+        setSchematicId(oc.popInt());
+        setNeedTime(oc.popFloat());
         return oc;
     }
 
