@@ -294,6 +294,7 @@ public abstract class Table<K, V> implements ITable, Storage<K, V>
         boolean isNotExists = record == null;
         if (isNotExists)
         {
+            recordDbState.setDbState(DbState.NOT_EXIST);
             // 线程缓存和数据库里都没有，是最理想的状态，添加成功
             cache.put(new Record<>(this, key, value, recordDbState.getDbState(), Record.State.ADD), true);
         }

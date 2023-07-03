@@ -565,34 +565,40 @@ public class MongodbOceanDb implements OceanDb
 
     private WriteModel<?> toReplaceModel(ChangedRecord cr)
     {
-        OrderedMapIterator<String, Object> iterator = cr.changedFields.mapIterator();
-        Set<String> ignore = new HashSet<>();
-        while (iterator.hasNext())// list set map 结构变化了（发生add put remove clear 等操作），对集合做全量更新， 忽略内部嵌套子结构增量变化记录
+        if (cr.changedFields.size() > 0)
         {
-            String key = iterator.next();
-            for (String k : cr.changedFields.prefixMap(key).keySet())
+            OrderedMapIterator<String, Object> iterator = cr.changedFields.mapIterator();
+            Set<String> ignore = new HashSet<>();
+            while (iterator.hasNext())// list set map 结构变化了（发生add put remove clear 等操作），对集合做全量更新， 忽略内部嵌套子结构增量变化记录
             {
-                if (k.equals(key))
+                String key = iterator.next();
+                for (String k : cr.changedFields.prefixMap(key).keySet())
+                {
+                    if (k.equals(key))
+                    {
+                        continue;
+                    }
+                    ignore.add(k);
+                }
+            }
+
+            List<Bson> updates = new ArrayList<>();
+            while (iterator.hasPrevious())
+            {
+                String trace = iterator.previous();
+                if (ignore.contains(trace))
                 {
                     continue;
                 }
-                ignore.add(k);
+                updates.add(Updates.set(trace, cr.changedFields.get(trace)));
             }
+            Bson combine = Updates.combine(updates);
+            return new UpdateOneModel<>(cr.filterBson, combine);
         }
-
-        List<Bson> updates = new ArrayList<>();
-        while (iterator.hasPrevious())
-        {
-            String trace = iterator.previous();
-            if (ignore.contains(trace))
-            {
-                continue;
-            }
-            updates.add(Updates.set(trace, cr.changedFields.get(trace)));
+        else
+        { //replace, no more detail change trace
+            return new ReplaceOneModel<>(cr.filterBson, cr.value, cr.replaceOptions());
         }
-        Bson combine = Updates.combine(updates);
-        return new UpdateManyModel<>(cr.filterBson, combine);
-        //        return new ReplaceOneModel<>(cr.filterBson, cr.value, cr.replaceOptions());
     }
 
     /**
