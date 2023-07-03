@@ -553,7 +553,8 @@ public final class OceanGenManager
 
             tableMetaData.put("firstMapKeyType", table.getFirstMapKeyType());
             tableMetaData.put("firstMapValueType", table.getFirstMapValueType());
-            tableMetaData.put("firstMapVariableName", table.getFirstMapVariableName());
+            String firstMapVariableName = table.getFirstMapVariableName();
+            tableMetaData.put("firstMapVariableName", Character.toUpperCase(firstMapVariableName.charAt(0)) + firstMapVariableName.substring(1));
 
             path = dir + "/singleoperator/" + table.getName() + "Adapter" + ".java";
             file = new File(path);
@@ -627,13 +628,35 @@ public final class OceanGenManager
     {
         File file = new File(path);
         file.getParentFile().mkdirs();
-        FileOutputStream fos = new FileOutputStream(file);
-        OutputStreamWriter out = new OutputStreamWriter(fos);
 
         Map<String, Object> beanMetaData = new HashMap<>();
         beanMetaData.put("packageName", packageParent);
 
+        String packageName = packageParent == null || packageParent.isEmpty() ? "" : packageParent + ".";
+        packageName += "ocean.datasync";
+        List<String> enums = new ArrayList<>();
+        for (Table table : OceanGenManager.getInstance().getTables())
+        {
+            if (table.getDataSyncType() == 1)
+            {
+                enums.add(String.format("%s(%s.batchoperator.%sAdapter.INSTANCE,null),", table.getName(), packageName, table.getName()));
+            }
+            else if (table.getDataSyncType() == 2)
+            {
+                enums.add(String.format("%s(%s.batchoperator.%sAdapter.INSTANCE,%s.singleoperator.%sAdapter.INSTANCE),", table.getName(), packageName,
+                        table.getName(), packageName, table.getName()));
+            }
+        }
+        if (!enums.isEmpty())
+        {
+            enums.add(";");
+        }
+
+        beanMetaData.put("enums", enums);
+
         Template genTableTypeEnumModelTemplate = cfg.getTemplate("tableTypeEnum.ftl");
+        FileOutputStream fos = new FileOutputStream(file);
+        OutputStreamWriter out = new OutputStreamWriter(fos);
         genTableTypeEnumModelTemplate.process(beanMetaData, out);
         fos.close();
         out.close();

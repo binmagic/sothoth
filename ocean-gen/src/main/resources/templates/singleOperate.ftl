@@ -4,10 +4,10 @@ package ${packageName}.ocean.datasync.singleoperator;
 
 public interface SingleOperate<TK,MK,V>
 {
-    V get(TK tableKey,MK mapKey);
-    void add(TK tableKey,MK mapKey, Object value);
-    void replace(TK tableKey,MK mapKey,Object value);
-    void del(TK tableKey,MK mapKey);
-    void modify(K tableKey, meta.common.io.Octets octets);
+    V get(TK tableKey, MK mapKey);
+    void add(TK tableKey, MK mapKey, Object value);
+    void replace(TK tableKey, MK mapKey,Object value);
+    void del(TK tableKey, MK mapKey);
+    void modify(TK tableKey, MK mapKey, meta.common.io.Octets octets);
 
 }
