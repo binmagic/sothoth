@@ -281,6 +281,80 @@ public class MongodbTableTest extends AbstractOceanTest
      * 测试数据更新入库。添加-存库-清缓存-更新-存库-清缓存-读取-验证
      */
     @Test
+    public void testReplaceRecordListBean02()
+    {
+        final long tableKey = ThreadLocalRandom.current().nextLong();
+        AtomicLong bean1Id = new AtomicLong();
+        AtomicLong bean1UserId = new AtomicLong();
+
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean bean1 = new ComplexTestBean();
+                ItemBean itemBean1 = new ItemBean();
+                itemBean1.setConfigId(100);
+                bean1.getBeanList().add(itemBean1);
+                ComplexMongodbTable.add(tableKey, bean1);
+                bean1Id.set(bean1.getId());
+                bean1UserId.set(itemBean1.getConfigId());
+                return true;
+            }
+        }.call();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+        ocean.flush();
+
+        AtomicLong bean2Id = new AtomicLong();
+        AtomicLong bean2UserId = new AtomicLong();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean bean2 = ComplexMongodbTable.get(tableKey);
+                ItemBean itemBean = new ItemBean();
+                itemBean.setConfigId(200);
+                bean2.getBeanList().add(itemBean);
+                ComplexMongodbTable.replace(tableKey, bean2);
+                bean2Id.set(bean2.getId());
+                bean2UserId.set(itemBean.getConfigId());
+                return true;
+            }
+        }.call();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+        ocean.flush();
+
+        AtomicLong resultId = new AtomicLong();
+        AtomicLong resultUserId = new AtomicLong();
+        AtomicLong resultUserId02 = new AtomicLong();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
+                resultId.set(result.getId());
+                ItemBean itemBean = result.getBeanList().get(0);
+                resultUserId.set(itemBean.getConfigId());
+
+                ItemBean itemBean2 = result.getBeanList().get(1);
+                resultUserId02.set(itemBean2.getConfigId());
+                return true;
+            }
+        }.call();
+
+        Assert.assertEquals(bean1Id.get(), resultId.get());
+        Assert.assertEquals(bean2Id.get(), resultId.get());
+        Assert.assertEquals(bean1UserId.get(), resultUserId.get());
+        Assert.assertEquals(bean2UserId.get(), resultUserId02.get());
+        Assert.assertNotEquals(bean1UserId.get(), bean2UserId.get());
+    }
+
+    /**
+     * 测试数据更新入库。添加-存库-清缓存-更新-存库-清缓存-读取-验证
+     */
+    @Test
     public void testReplaceRecordMapBean()
     {
         final long tableKey = ThreadLocalRandom.current().nextLong();
@@ -315,9 +389,18 @@ public class MongodbTableTest extends AbstractOceanTest
                 ComplexTestBean bean2 = ComplexMongodbTable.get(tableKey);
                 ItemBean itemBean = bean2.getBeanMap().get(0);
                 itemBean.setConfigId(200);
+                itemBean.setConfigId(300);
+                itemBean.setConfigId(400);
                 ComplexMongodbTable.replace(tableKey, bean2);
                 bean2Id.set(bean2.getId());
                 bean2UserId.set(itemBean.getConfigId());
+
+                bean2.setIntNumber(1000);
+                bean2.setFloatNumber(1.111F);
+                bean2.setIntNumber(2000);
+                bean2.setFloatNumber(2.222F);
+                bean2.setIntNumber(3000);
+                bean2.setFloatNumber(3.3333333F);
                 return true;
             }
         }.call();
@@ -333,7 +416,7 @@ public class MongodbTableTest extends AbstractOceanTest
             {
                 ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
                 resultId.set(result.getId());
-                ItemBean itemBean = result.getBeanList().get(0);
+                ItemBean itemBean = result.getBeanMap().get(0);
                 resultUserId.set(itemBean.getConfigId());
                 return true;
             }
