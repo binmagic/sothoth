@@ -3,6 +3,7 @@ package oceangen;
 import java.io.PrintStream;
 import java.util.Collection;
 
+@Deprecated
 public class AllTablesGen extends Generator
 {
     public AllTablesGen(PrintStream ps)

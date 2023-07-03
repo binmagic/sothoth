@@ -57,6 +57,16 @@ public final class ${tableName}
         return INS.replace(key, value);
     }
 
+    public static void modify(${keyType} key, Octets oc)
+    {
+        <#if isValueBeanType == "true">
+        INS.get(key).modify(oc);
+        <#else>
+        ${valueType} value = INS.unmarshalValue(oc);
+        INS.replace(key, value);
+        </#if>
+    }
+
     public static void remove(${keyType} key)
     {
         INS.remove(key);

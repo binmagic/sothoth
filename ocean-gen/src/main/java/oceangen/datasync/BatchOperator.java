@@ -6,6 +6,7 @@ import oceangen.visitor.BoxingName;
 
 import java.io.PrintStream;
 
+@Deprecated
 public class BatchOperator extends Generator
 {
     private Table table;

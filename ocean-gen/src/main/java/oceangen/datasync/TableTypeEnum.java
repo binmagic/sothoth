@@ -6,6 +6,7 @@ import oceangen.Table;
 
 import java.io.PrintStream;
 
+@Deprecated
 public class TableTypeEnum extends Generator
 {
     public TableTypeEnum(PrintStream ps)

@@ -4,6 +4,7 @@ import oceangen.Generator;
 
 import java.io.PrintStream;
 
+@Deprecated
 public class AdapterBase extends Generator
 {
 

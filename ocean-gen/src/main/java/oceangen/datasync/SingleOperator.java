@@ -6,6 +6,7 @@ import oceangen.visitor.BoxingName;
 
 import java.io.PrintStream;
 
+@Deprecated
 public class SingleOperator extends Generator
 {
     private Table table;

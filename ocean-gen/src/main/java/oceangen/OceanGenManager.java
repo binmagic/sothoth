@@ -4,8 +4,6 @@ import freemarker.cache.ClassTemplateLoader;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
-import oceangen.datasync.BatchOperator;
-import oceangen.datasync.SingleOperator;
 import oceangen.types.Bean;
 import oceangen.types.Type;
 import oceangen.types.TypeCollection;
@@ -40,7 +38,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
-import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -324,6 +321,7 @@ public final class OceanGenManager
         Map<String, Object> beanMetaData = new HashMap<>();
         List<String> tableNames = new ArrayList<>(tables.keySet());
         beanMetaData.put("tableNames", tableNames);
+        beanMetaData.put("packageName", packageParent);
         String path = dir + "table/Tables.java";
         File file = new File(path);
         file.getParentFile().mkdirs();
@@ -528,24 +526,47 @@ public final class OceanGenManager
             {
                 continue;
             }
+
+            Map<String, Object> tableMetaData = new HashMap<>();
+            tableMetaData.put("tableName", table.getName());
+            tableMetaData.put("packageName", packageParent);
+            tableMetaData.put("className", table.getName() + "Adapter");
+            tableMetaData.put("tableKeyType", BoxingName.get(table.getKeyType()));
+            tableMetaData.put("tableValueBoxingName", BoxingName.get(table.getValueType()));
+
             String path = dir + "batchoperator/" + table.getName() + "Adapter" + ".java";
             File file = new File(path);
             file.getParentFile().mkdirs();
-            PrintStream ps = new PrintStream(file);
-            new BatchOperator(ps, table).gen(packageParent);
-            ps.flush();
-            ps.close();
+            {
+                Template tableModelTemplate = cfg.getTemplate("batchOperator.ftl");
+                FileOutputStream fos = new FileOutputStream(file);
+                OutputStreamWriter out = new OutputStreamWriter(fos);
+                tableModelTemplate.process(tableMetaData, out);
+                fos.close();
+                out.close();
+            }
+
             if (table.getDataSyncType() != 2)
             {
                 continue;
             }
+
+            tableMetaData.put("firstMapKeyType", table.getFirstMapKeyType());
+            tableMetaData.put("firstMapValueType", table.getFirstMapValueType());
+            tableMetaData.put("firstMapVariableName", table.getFirstMapVariableName());
+
             path = dir + "/singleoperator/" + table.getName() + "Adapter" + ".java";
             file = new File(path);
             file.getParentFile().mkdirs();
-            ps = new PrintStream(file);
-            new SingleOperator(ps, table).gen(packageParent);
-            ps.flush();
-            ps.close();
+
+            {
+                Template tableModelTemplate = cfg.getTemplate("singleOperator.ftl");
+                FileOutputStream fos = new FileOutputStream(file);
+                OutputStreamWriter out = new OutputStreamWriter(fos);
+                tableModelTemplate.process(tableMetaData, out);
+                fos.close();
+                out.close();
+            }
         }
 
         genTableTypeEnum(dir + "TableTypeEnum.java");
