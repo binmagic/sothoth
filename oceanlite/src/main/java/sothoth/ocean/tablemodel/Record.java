@@ -34,7 +34,7 @@ public final class Record<K, V> extends Bean
 
     private Map<String, Change> changes;
 
-    private PatriciaTrie<Object> changedFields = new PatriciaTrie<>();
+    private final PatriciaTrie<Object> changedFields = new PatriciaTrie<>();
 
     public Record(Table<K, V> table, K key, V value, DbState dbState)
     {
@@ -257,12 +257,12 @@ public final class Record<K, V> extends Bean
         {
             changedFields.put(trace, ((LogSet<?>.SetLog)log).getWrapped());
         }
-
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static Map transformMap(Map map)
-    { //将key转成string,避免写mongodb报错
+    {
+        //将key转成string,避免写mongodb报错
         if (!map.isEmpty())
         {
             if (map.keySet().iterator().next().getClass().equals(String.class))
@@ -270,6 +270,7 @@ public final class Record<K, V> extends Bean
                 return map;
             }
         }
+
         Map hashMap = new HashMap<>(map.size());
         for (Object e : map.entrySet())
         {

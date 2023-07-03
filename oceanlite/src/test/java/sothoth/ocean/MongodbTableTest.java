@@ -277,6 +277,74 @@ public class MongodbTableTest extends AbstractOceanTest
         Assert.assertEquals(bean2UserId.get(), resultUserId.get());
     }
 
+    /**
+     * 测试数据更新入库。添加-存库-清缓存-更新-存库-清缓存-读取-验证
+     */
+    @Test
+    public void testReplaceRecordMapBean()
+    {
+        final long tableKey = ThreadLocalRandom.current().nextLong();
+        AtomicLong bean1Id = new AtomicLong();
+        AtomicLong bean1UserId = new AtomicLong();
+
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean bean1 = new ComplexTestBean();
+                ItemBean itemBean1 = new ItemBean();
+                itemBean1.setConfigId(100);
+                bean1.getBeanMap().put(0, itemBean1);
+                ComplexMongodbTable.add(tableKey, bean1);
+                bean1Id.set(bean1.getId());
+                bean1UserId.set(itemBean1.getConfigId());
+                return true;
+            }
+        }.call();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+        ocean.flush();
+
+        AtomicLong bean2Id = new AtomicLong();
+        AtomicLong bean2UserId = new AtomicLong();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean bean2 = ComplexMongodbTable.get(tableKey);
+                ItemBean itemBean = bean2.getBeanMap().get(0);
+                itemBean.setConfigId(200);
+                ComplexMongodbTable.replace(tableKey, bean2);
+                bean2Id.set(bean2.getId());
+                bean2UserId.set(itemBean.getConfigId());
+                return true;
+            }
+        }.call();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+        ocean.flush();
+
+        AtomicLong resultId = new AtomicLong();
+        AtomicLong resultUserId = new AtomicLong();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
+                resultId.set(result.getId());
+                ItemBean itemBean = result.getBeanList().get(0);
+                resultUserId.set(itemBean.getConfigId());
+                return true;
+            }
+        }.call();
+
+        Assert.assertEquals(bean1Id.get(), resultId.get());
+        Assert.assertEquals(bean2Id.get(), resultId.get());
+        Assert.assertNotEquals(bean1UserId.get(), resultUserId.get());
+        Assert.assertEquals(bean2UserId.get(), resultUserId.get());
+    }
+
     @Test
     public void testDeleteRecord()
     {
