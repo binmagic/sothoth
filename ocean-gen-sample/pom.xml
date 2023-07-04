@@ -19,12 +19,37 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <exec.plugin.version>3.1.0</exec.plugin.version>
     </properties>
+    
     <dependencies>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>ext.meta</groupId>
+            <artifactId>meta-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+        </dependency>
         <dependency>
             <groupId>ext.sothoth</groupId>
             <artifactId>ocean-gen</artifactId>
         </dependency>
     </dependencies>
+    
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>ext.sothoth</groupId>
+                <artifactId>sothoth-bom</artifactId>
+                <version>0.0.4-SNAPSHOT</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
     
     <!-- 以下两个profile演示如何调用ocean-gen模块，配合ocean.xml文件自动生成ocean的bean和table，以及ocean.meta.xml -->
     <!-- 使用的插件是exec-maven-plugin，它可以执行java程序，首先指定classpath，然后指定main方法所在的类，后面的参数是调用main函数时的args -->

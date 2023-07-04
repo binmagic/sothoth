@@ -15,15 +15,21 @@
     <name>sharding-mysql ${project.version}</name>
     
     <dependencies>
-        
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>ext.meta</groupId>
+            <artifactId>meta-common</artifactId>
+        </dependency>
         <dependency>
             <artifactId>meta-idgen</artifactId>
             <groupId>ext.meta</groupId>
-        </dependency>
-        
-        <dependency>
-            <artifactId>slf4j-api</artifactId>
-            <groupId>org.slf4j</groupId>
         </dependency>
         
         <dependency>
@@ -48,11 +54,6 @@
             <groupId>org.yaml</groupId>
         </dependency>
         
-        <!--<dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>jcl-over-slf4j</artifactId>
-        </dependency>-->
-        
         <!--只使用com.google.common中的内容	-->
         <dependency>
             <artifactId>guava</artifactId>
@@ -68,5 +69,16 @@
             <groupId>com.google.errorprone</groupId>
         </dependency>
     </dependencies>
-
+    
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>ext.sothoth</groupId>
+                <artifactId>sothoth-bom</artifactId>
+                <version>${revision}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 </project>
