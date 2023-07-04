@@ -206,10 +206,16 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
+
         Assert.assertEquals(bean1Id.get(), resultId.get());
         Assert.assertEquals(bean2Id.get(), resultId.get());
+        Assert.assertEquals(tableKey, resultId.get());
+
         Assert.assertNotEquals(bean1UserId.get(), resultUserId.get());
         Assert.assertEquals(bean2UserId.get(), resultUserId.get());
+
+        Assert.assertEquals(100, bean1UserId.get());
+        Assert.assertEquals(200, resultUserId.get());
     }
 
     /**
@@ -276,8 +282,13 @@ public class MongodbTableTest extends AbstractOceanTest
 
         Assert.assertEquals(bean1Id.get(), resultId.get());
         Assert.assertEquals(bean2Id.get(), resultId.get());
+        Assert.assertEquals(tableKey, resultId.get());
+
         Assert.assertNotEquals(bean1UserId.get(), resultUserId.get());
         Assert.assertEquals(bean2UserId.get(), resultUserId.get());
+
+        Assert.assertEquals(100, bean1UserId.get());
+        Assert.assertEquals(200, resultUserId.get());
     }
 
     /**
@@ -349,8 +360,13 @@ public class MongodbTableTest extends AbstractOceanTest
 
         Assert.assertEquals(bean1Id.get(), resultId.get());
         Assert.assertEquals(bean2Id.get(), resultId.get());
+        Assert.assertEquals(tableKey, resultId.get());
+
         Assert.assertEquals(bean1UserId.get(), resultUserId.get());
+        Assert.assertEquals(bean1UserId.get(), 100);
+
         Assert.assertEquals(bean2UserId.get(), resultUserId02.get());
+        Assert.assertEquals(bean2UserId.get(), 200);
         Assert.assertNotEquals(bean1UserId.get(), bean2UserId.get());
     }
 
@@ -452,8 +468,13 @@ public class MongodbTableTest extends AbstractOceanTest
 
         Assert.assertEquals(bean1Id.get(), resultId.get());
         Assert.assertEquals(bean2Id.get(), resultId.get());
+        Assert.assertEquals(tableKey, resultId.get());
+
         Assert.assertEquals(bean1UserId.get(), resultUserId.get());
+        Assert.assertEquals(100, resultUserId.get());
+
         Assert.assertEquals(bean2UserId.get(), resultUserId02.get());
+        Assert.assertEquals(200, resultUserId02.get());
         Assert.assertNotEquals(bean1UserId.get(), bean2UserId.get());
 
         Assert.assertNotEquals(bean1Int.get(), resultInt.get());
@@ -461,6 +482,8 @@ public class MongodbTableTest extends AbstractOceanTest
 
         Assert.assertEquals(bean2Int.get(), resultInt.get());
         Assert.assertEquals(bean2Str.get(), resultStr.get());
+        Assert.assertEquals(4000, resultInt.get());
+        Assert.assertEquals("ddd", resultStr.get());
     }
 
     /**
@@ -726,6 +749,7 @@ public class MongodbTableTest extends AbstractOceanTest
         final long tableKey = ThreadLocalRandom.current().nextLong();
         AtomicLong bean1Id = new AtomicLong();
         AtomicLong bean1UserId = new AtomicLong();
+        AtomicInteger bean1MapSize = new AtomicInteger();
 
         new Procedure()
         {
@@ -736,9 +760,12 @@ public class MongodbTableTest extends AbstractOceanTest
                 ItemBean itemBean1 = new ItemBean();
                 itemBean1.setConfigId(100);
                 bean1.getBeanMap().put(0, itemBean1);
+
                 ComplexMongodbTable.add(tableKey, bean1);
+
                 bean1Id.set(bean1.getId());
                 bean1UserId.set(itemBean1.getConfigId());
+                bean1MapSize.set(bean1.getBeanMap().size());
                 return true;
             }
         }.call();
@@ -812,13 +839,18 @@ public class MongodbTableTest extends AbstractOceanTest
 
         Assert.assertEquals(bean1Id.get(), resultId.get());
         Assert.assertEquals(bean2Id.get(), resultId.get());
-        Assert.assertNotEquals(bean1UserId.get(), resultMapSize.get());
+        Assert.assertEquals(tableKey, resultId.get());
+
+        Assert.assertNotEquals(bean1MapSize.get(), resultMapSize.get());
+        Assert.assertEquals(1, bean1MapSize.get());
 
         Assert.assertEquals(bean2MapSize.get(), resultMapSize.get());
         Assert.assertEquals(0, resultMapSize.get());
 
         Assert.assertEquals(bean2Int.get(), resultInt.get());
         Assert.assertEquals(bean2Str.get(), resultStr.get());
+        Assert.assertEquals(3000, resultInt.get());
+        Assert.assertEquals("ccc", resultStr.get());
     }
 
     /**
@@ -905,6 +937,7 @@ public class MongodbTableTest extends AbstractOceanTest
 
         Assert.assertEquals(bean1Id.get(), resultId.get());
         Assert.assertEquals(bean2Id.get(), resultId.get());
+        Assert.assertEquals(tableKey, resultId.get());
 
         Assert.assertEquals(bean1LongSet.size() + bean2LongSet.size(), resultLongSet.size());
         Assert.assertEquals(bean1StrSet.size() + bean2StrSet.size(), resultStrSet.size());
@@ -1001,6 +1034,7 @@ public class MongodbTableTest extends AbstractOceanTest
 
         Assert.assertEquals(bean1Id.get(), resultId.get());
         Assert.assertEquals(bean2Id.get(), resultId.get());
+        Assert.assertEquals(tableKey, resultId.get());
 
         Assert.assertEquals(bean2LongSetSize.get(), resultLongSetSize.get());
         Assert.assertEquals(0, resultLongSetSize.get());
@@ -1114,6 +1148,7 @@ public class MongodbTableTest extends AbstractOceanTest
 
         Assert.assertEquals(bean1Id.get(), resultId.get());
         Assert.assertEquals(bean2Id.get(), resultId.get());
+        Assert.assertEquals(tableKey, resultId.get());
 
         Assert.assertEquals(bean1LongSet.size() + bean2LongSet.size(), resultLongSet.size());
         Assert.assertEquals(bean1StrSet.size() + bean2StrSet.size(), resultStrSet.size());
@@ -1128,6 +1163,12 @@ public class MongodbTableTest extends AbstractOceanTest
 
         Assert.assertEquals(bean2Int.get(), resultInt.get());
         Assert.assertEquals(bean2Str.get(), resultStr.get());
+
+        Assert.assertEquals(1000, bean1Int.get());
+        Assert.assertEquals("aaa", bean1Str.get());
+
+        Assert.assertEquals(4000, resultInt.get());
+        Assert.assertEquals("ddd", resultStr.get());
     }
 
     @Test
