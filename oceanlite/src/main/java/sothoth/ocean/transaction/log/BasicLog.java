@@ -9,7 +9,7 @@ public abstract class BasicLog<T> implements Log
     protected final Field field;
     protected final T old;
 
-    protected final T newValue;
+    protected T newValue;
 
     protected BasicLog(Field field, T old, T newValue)
     {
@@ -50,5 +50,10 @@ public abstract class BasicLog<T> implements Log
     public T getNewValue()
     {
         return newValue;
+    }
+
+    public void merge(BasicLog<T> log)
+    {
+        this.newValue = log.getNewValue();
     }
 }

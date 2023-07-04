@@ -2,6 +2,7 @@ package sothoth.ocean.transaction;
 
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
+import sothoth.ocean.transaction.log.BasicLog;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,10 +46,16 @@ final class SavePoint
         return logMap.get(field);
     }
 
+    @SuppressWarnings("unchecked, rawtypes")
     boolean addLog(Field field)
     {
         if (logMap.containsKey(field))
         {
+            Log log = logMap.get(field);
+            if (log instanceof BasicLog)
+            {
+                ((BasicLog)log).merge((BasicLog)field.createLog());
+            }
             return false;
         }
 
