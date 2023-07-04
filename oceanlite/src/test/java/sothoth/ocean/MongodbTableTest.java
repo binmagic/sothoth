@@ -721,6 +721,110 @@ public class MongodbTableTest extends AbstractOceanTest
      * 测试数据更新入库。添加-存库-清缓存-更新-存库-清缓存-读取-验证
      */
     @Test
+    public void testUpdateRecordMapBeanClear()
+    {
+        final long tableKey = ThreadLocalRandom.current().nextLong();
+        AtomicLong bean1Id = new AtomicLong();
+        AtomicLong bean1UserId = new AtomicLong();
+
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean bean1 = new ComplexTestBean();
+                ItemBean itemBean1 = new ItemBean();
+                itemBean1.setConfigId(100);
+                bean1.getBeanMap().put(0, itemBean1);
+                ComplexMongodbTable.add(tableKey, bean1);
+                bean1Id.set(bean1.getId());
+                bean1UserId.set(itemBean1.getConfigId());
+                return true;
+            }
+        }.call();
+        ocean.flush();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+
+        AtomicLong bean2Id = new AtomicLong();
+        AtomicLong bean2MapSize = new AtomicLong();
+        AtomicLong bean2Int = new AtomicLong();
+        AtomicReference<String> bean2Str = new AtomicReference<>();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean bean2 = ComplexMongodbTable.get(tableKey);
+                ItemBean itemBean = bean2.getBeanMap().get(0);
+                itemBean.setConfigId(200);
+
+                bean2.getBeanMap().remove(0);
+                itemBean.setConfigId(300);
+
+                bean2.getBeanMap().put(100, itemBean);
+                itemBean.setConfigId(400);
+
+                bean2.getBeanMap().clear();
+
+                bean2.getBeanMap().put(200, itemBean);
+                itemBean.setConfigId(500);
+
+                bean2.getBeanMap().clear();
+
+                bean2Id.set(bean2.getId());
+                bean2MapSize.set(bean2.getBeanMap().size());
+
+                bean2.setIntNumber(1000);
+                bean2.setFloatNumber(1.111F);
+                bean2.setStrValue("aaa");
+                bean2.setIntNumber(2000);
+                bean2.setFloatNumber(2.222F);
+                bean2.setStrValue("bbb");
+                bean2.setIntNumber(3000);
+                bean2.setFloatNumber(3.3333333F);
+                bean2.setStrValue("ccc");
+
+                bean2Int.set(bean2.getIntNumber());
+                bean2Str.set(bean2.getStrValue());
+                return true;
+            }
+        }.call();
+        ocean.flush();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+
+        AtomicLong resultId = new AtomicLong();
+        AtomicLong resultMapSize = new AtomicLong();
+        AtomicLong resultInt = new AtomicLong();
+        AtomicReference<String> resultStr = new AtomicReference<>();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
+                resultId.set(result.getId());
+                resultMapSize.set(result.getBeanMap().size());
+                resultInt.set(result.getIntNumber());
+                resultStr.set(result.getStrValue());
+                return true;
+            }
+        }.call();
+
+        Assert.assertEquals(bean1Id.get(), resultId.get());
+        Assert.assertEquals(bean2Id.get(), resultId.get());
+        Assert.assertNotEquals(bean1UserId.get(), resultMapSize.get());
+
+        Assert.assertEquals(bean2MapSize.get(), resultMapSize.get());
+        Assert.assertEquals(0, resultMapSize.get());
+
+        Assert.assertEquals(bean2Int.get(), resultInt.get());
+        Assert.assertEquals(bean2Str.get(), resultStr.get());
+    }
+
+    /**
+     * 测试数据更新入库。添加-存库-清缓存-更新-存库-清缓存-读取-验证
+     */
+    @Test
     public void testReplaceRecordSetBean()
     {
         final long tableKey = ThreadLocalRandom.current().nextLong();
@@ -809,6 +913,99 @@ public class MongodbTableTest extends AbstractOceanTest
         Assert.assertTrue(resultLongSet.containsAll(bean2LongSet));
         Assert.assertTrue(resultStrSet.containsAll(bean1StrSet));
         Assert.assertTrue(resultStrSet.containsAll(bean2StrSet));
+    }
+
+    /**
+     * 测试数据更新入库。添加-存库-清缓存-更新-存库-清缓存-读取-验证
+     */
+    @Test
+    public void testReplaceRecordSetBeanClear()
+    {
+        final long tableKey = ThreadLocalRandom.current().nextLong();
+        AtomicLong bean1Id = new AtomicLong();
+
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean bean1 = new ComplexTestBean();
+                bean1.getLongSet().add(100L);
+
+                String aaa = "aaa";
+                bean1.getStrSet().add(aaa);
+
+                ComplexMongodbTable.add(tableKey, bean1);
+                bean1Id.set(bean1.getId());
+                return true;
+            }
+        }.call();
+        ocean.flush();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+
+        AtomicLong bean2Id = new AtomicLong();
+        AtomicLong bean2LongSetSize  = new AtomicLong();
+        AtomicLong bean2StrSetSize  = new AtomicLong();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean bean2 = ComplexMongodbTable.get(tableKey);
+                bean2.getLongSet().add(200L);
+                bean2.getLongSet().clear();
+
+                bean2.getLongSet().add(300L);
+                bean2.getLongSet().clear();
+
+                bean2.getLongSet().add(400L);
+                bean2.getLongSet().clear();
+
+                String bbb = "bbb";
+                String ccc = "ccc";
+                String ddd = "ddd";
+                bean2.getStrSet().add(bbb);
+                bean2.getStrSet().clear();
+
+                bean2.getStrSet().add(ccc);
+                bean2.getStrSet().clear();
+
+                bean2.getStrSet().add(ddd);
+                bean2.getStrSet().clear();
+
+                ComplexMongodbTable.replace(tableKey, bean2);
+                bean2Id.set(bean2.getId());
+                bean2LongSetSize.set(bean2.getLongSet().size());
+                bean2StrSetSize.set(bean2.getStrSet().size());
+                return true;
+            }
+        }.call();
+        ocean.flush();
+        TestMongodbTable.getTable().invalidateCache(tableKey);
+
+        AtomicLong resultId = new AtomicLong();
+        AtomicLong resultLongSetSize = new AtomicLong();
+        AtomicLong resultStrSetSize = new AtomicLong();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
+                resultId.set(result.getId());
+                resultLongSetSize.set(result.getLongSet().size());
+                resultStrSetSize.set(result.getStrSet().size());
+                return true;
+            }
+        }.call();
+
+        Assert.assertEquals(bean1Id.get(), resultId.get());
+        Assert.assertEquals(bean2Id.get(), resultId.get());
+
+        Assert.assertEquals(bean2LongSetSize.get(), resultLongSetSize.get());
+        Assert.assertEquals(0, resultLongSetSize.get());
+        Assert.assertEquals(bean2StrSetSize.get(), resultStrSetSize.get());
+        Assert.assertEquals(0, resultStrSetSize.get());
     }
 
     /**
