@@ -278,4 +278,15 @@ public class Transaction
             Transaction.current().addLog(new Field(bean, "field"), log);
         }
     }
+
+    public static void setFieldUnsafe(Object obj, Field field)
+    {
+        if (obj instanceof Bean)
+        {
+            Bean bean = (Bean)obj;
+            Log log = bean.createFieldLog();
+            bean.modifyFieldUnsafe(field);
+            Transaction.current().addLog(new Field(bean, "field"), log);
+        }
+    }
 }

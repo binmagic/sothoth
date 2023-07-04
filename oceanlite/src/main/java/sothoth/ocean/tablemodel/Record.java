@@ -34,7 +34,7 @@ public final class Record<K, V> extends Bean
 
     private Map<String, Change> changes;
 
-    private final PatriciaTrie<Object> changedFields = new PatriciaTrie<>();
+    private PatriciaTrie<Object> changedFields = new PatriciaTrie<>();
 
     public Record(Table<K, V> table, K key, V value, DbState dbState)
     {
@@ -389,5 +389,10 @@ public final class Record<K, V> extends Bean
     public PatriciaTrie<Object> getChangedFields()
     {
         return changedFields;
+    }
+
+    public void resetChangedFields()
+    {
+        this.changedFields = new PatriciaTrie<>();
     }
 }

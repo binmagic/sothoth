@@ -30,7 +30,7 @@ public final class LogList<E> implements List<E>
         beforeChange();
         if (wrapped.add(e))
         {
-            afterAdd(e);
+            adjustIndex(wrapped.size() - 1, 1);
             return true;
         }
         return false;
@@ -41,21 +41,23 @@ public final class LogList<E> implements List<E>
     {
         beforeChange();
         wrapped.add(index, element);
-        afterAdd(element);
+        adjustIndexToEnd(index);
     }
 
     @Override
     public boolean addAll(Collection<? extends E> c)
     {
         beforeChange();
+        int i = wrapped.size();
         if (wrapped.addAll(c))
         {
             for (E e : c)
             {
-                afterAdd(e);
+                i++;
             }
             return true;
         }
+        adjustIndexToEnd(i);
         return false;
     }
 
@@ -63,12 +65,10 @@ public final class LogList<E> implements List<E>
     public boolean addAll(int index, Collection<? extends E> c)
     {
         beforeChange();
+        int i = 0;
         if (wrapped.addAll(index, c))
         {
-            for (E e : c)
-            {
-                afterAdd(e);
-            }
+            adjustIndexToEnd(index);
             return true;
         }
         return false;
@@ -127,6 +127,7 @@ public final class LogList<E> implements List<E>
         return wrapped.isEmpty();
     }
 
+    @Deprecated
     private class WrapIt implements Iterator<E>
     {
         private Iterator<E> it = wrapped.iterator();
@@ -157,7 +158,7 @@ public final class LogList<E> implements List<E>
     @Override
     public Iterator<E> iterator()
     {
-        return new WrapIt();
+        return new WrapListIt();
     }
 
     @Override
@@ -186,7 +187,7 @@ public final class LogList<E> implements List<E>
         {
             beforeChange();
             it.add(e);
-            afterAdd(e);
+            adjustIndexToEnd(it.nextIndex());
         }
 
         @Override
@@ -233,6 +234,7 @@ public final class LogList<E> implements List<E>
             beforeChange();
             beforeRemove(current);
             it.remove();
+            adjustIndexToEnd(it.nextIndex());
         }
 
         @Override
@@ -241,7 +243,7 @@ public final class LogList<E> implements List<E>
             beforeChange();
             beforeRemove(current);
             it.set(e);
-            afterAdd(e);
+            adjustIndex(it.nextIndex() - 1, 1);
         }
     }
 
@@ -263,6 +265,7 @@ public final class LogList<E> implements List<E>
         beforeChange();
         E removed = wrapped.remove(index);
         beforeRemove(removed);
+        adjustIndexToEnd(index);
         return removed;
     }
 
@@ -316,7 +319,7 @@ public final class LogList<E> implements List<E>
         beforeChange();
         E removed = wrapped.set(index, element);
         beforeRemove(removed);
-        afterAdd(element);
+        adjustIndex(index, 1);
         return removed;
     }
 
@@ -356,14 +359,23 @@ public final class LogList<E> implements List<E>
         log.saveOld();
     }
 
-    private void afterAdd(E e)
-    {
-        Transaction.setField(e, field);
-    }
-
     private void beforeRemove(E e)
     {
         Transaction.setField(e, null);
+    }
+
+    private void adjustIndexToEnd(int index)
+    { //需要更新下标
+        adjustIndex(index, wrapped.size() - index);
+    }
+
+    private void adjustIndex(int index, int num)
+    { //remove 造成index及其后续元素以为，需要更新下标
+        for (int i = index; i < index + num; i++)
+        {
+            Field detailField = new Field(field.getParent(), field.getFieldName(), i);
+            Transaction.setFieldUnsafe(wrapped.get(i), detailField);
+        }
     }
 
     @SuppressWarnings("unchecked")

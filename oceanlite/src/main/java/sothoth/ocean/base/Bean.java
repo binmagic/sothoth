@@ -43,6 +43,11 @@ public abstract class Bean implements Marshal
         this.field = field;
     }
 
+    public final void modifyFieldUnsafe(Field field)
+    {
+        this.field = field;
+    }
+
     @Override
     public Octets marshal(Octets oc)
     {
