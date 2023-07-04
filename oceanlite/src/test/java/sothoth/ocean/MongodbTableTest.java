@@ -19,6 +19,7 @@ import sothoth.test.ocean.table.TestMongodbTable;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -362,6 +363,8 @@ public class MongodbTableTest extends AbstractOceanTest
         final long tableKey = ThreadLocalRandom.current().nextLong();
         AtomicLong bean1Id = new AtomicLong();
         AtomicLong bean1UserId = new AtomicLong();
+        AtomicLong bean1Int = new AtomicLong();
+        AtomicReference<String> bean1Str = new AtomicReference<>();
 
         new Procedure()
         {
@@ -372,9 +375,16 @@ public class MongodbTableTest extends AbstractOceanTest
                 ItemBean itemBean1 = new ItemBean();
                 itemBean1.setConfigId(100);
                 bean1.getBeanList().add(itemBean1);
+
+                bean1.setIntNumber(100);
+                String aaa = "aaa";
+                bean1.setStrValue(aaa);
                 ComplexMongodbTable.add(tableKey, bean1);
+
                 bean1Id.set(bean1.getId());
                 bean1UserId.set(itemBean1.getConfigId());
+                bean1Int.set(bean1.getIntNumber());
+                bean1Str.set(bean1.getStrValue());
                 return true;
             }
         }.call();
@@ -383,6 +393,8 @@ public class MongodbTableTest extends AbstractOceanTest
 
         AtomicLong bean2Id = new AtomicLong();
         AtomicLong bean2UserId = new AtomicLong();
+        AtomicLong bean2Int = new AtomicLong();
+        AtomicReference<String> bean2Str = new AtomicReference<>();
         new Procedure()
         {
             @Override
@@ -393,8 +405,21 @@ public class MongodbTableTest extends AbstractOceanTest
                 itemBean.setConfigId(200);
                 bean2.getBeanList().add(itemBean);
 
+                bean2.setIntNumber(2000);
+                bean2.setIntNumber(3000);
+                bean2.setIntNumber(4000);
+
+                String bbb = "bbb";
+                String ccc = "ccc";
+                String ddd = "ddd";
+                bean2.setStrValue(bbb);
+                bean2.setStrValue(ccc);
+                bean2.setStrValue(ddd);
+
                 bean2Id.set(bean2.getId());
                 bean2UserId.set(itemBean.getConfigId());
+                bean2Int.set(bean2.getIntNumber());
+                bean2Str.set(bean2.getStrValue());
                 return true;
             }
         }.call();
@@ -404,6 +429,8 @@ public class MongodbTableTest extends AbstractOceanTest
         AtomicLong resultId = new AtomicLong();
         AtomicLong resultUserId = new AtomicLong();
         AtomicLong resultUserId02 = new AtomicLong();
+        AtomicLong resultInt = new AtomicLong();
+        AtomicReference<String> resultStr = new AtomicReference<>();
         new Procedure()
         {
             @Override
@@ -416,6 +443,9 @@ public class MongodbTableTest extends AbstractOceanTest
 
                 ItemBean itemBean2 = result.getBeanList().get(1);
                 resultUserId02.set(itemBean2.getConfigId());
+
+                resultInt.set(result.getIntNumber());
+                resultStr.set(result.getStrValue());
                 return true;
             }
         }.call();
@@ -425,6 +455,12 @@ public class MongodbTableTest extends AbstractOceanTest
         Assert.assertEquals(bean1UserId.get(), resultUserId.get());
         Assert.assertEquals(bean2UserId.get(), resultUserId02.get());
         Assert.assertNotEquals(bean1UserId.get(), bean2UserId.get());
+
+        Assert.assertNotEquals(bean1Int.get(), resultInt.get());
+        Assert.assertNotEquals(bean1Str.get(), resultStr.get());
+
+        Assert.assertEquals(bean2Int.get(), resultInt.get());
+        Assert.assertEquals(bean2Str.get(), resultStr.get());
     }
 
     /**
@@ -785,6 +821,8 @@ public class MongodbTableTest extends AbstractOceanTest
         AtomicLong bean1Id = new AtomicLong();
         ConcurrentHashSet<Long> bean1LongSet = new ConcurrentHashSet<>();
         ConcurrentHashSet<String> bean1StrSet = new ConcurrentHashSet<>();
+        AtomicInteger bean1Int = new AtomicInteger();
+        AtomicReference<String> bean1Str = new AtomicReference<>();
 
         new Procedure()
         {
@@ -799,8 +837,13 @@ public class MongodbTableTest extends AbstractOceanTest
                 bean1.getStrSet().add(aaa);
                 bean1StrSet.add(aaa);
 
+                bean1.setIntNumber(1000);
+                bean1.setStrValue(aaa);
                 ComplexMongodbTable.add(tableKey, bean1);
+
                 bean1Id.set(bean1.getId());
+                bean1Int.set(bean1.getIntNumber());
+                bean1Str.set(bean1.getStrValue());
                 return true;
             }
         }.call();
@@ -810,6 +853,8 @@ public class MongodbTableTest extends AbstractOceanTest
         AtomicLong bean2Id = new AtomicLong();
         ConcurrentHashSet<Long> bean2LongSet = new ConcurrentHashSet<>();
         ConcurrentHashSet<String> bean2StrSet = new ConcurrentHashSet<>();
+        AtomicInteger bean2Int = new AtomicInteger();
+        AtomicReference<String> bean2Str = new AtomicReference<>();
         new Procedure()
         {
             @Override
@@ -833,7 +878,17 @@ public class MongodbTableTest extends AbstractOceanTest
                 bean2.getStrSet().add(ccc);
                 bean2.getStrSet().add(ddd);
 
+                bean2.setIntNumber(2000);
+                bean2.setIntNumber(3000);
+                bean2.setIntNumber(4000);
+
+                bean2.setStrValue(bbb);
+                bean2.setStrValue(ccc);
+                bean2.setStrValue(ddd);
+
                 bean2Id.set(bean2.getId());
+                bean2Int.set(bean2.getIntNumber());
+                bean2Str.set(bean2.getStrValue());
                 return true;
             }
         }.call();
@@ -843,6 +898,8 @@ public class MongodbTableTest extends AbstractOceanTest
         AtomicLong resultId = new AtomicLong();
         ConcurrentHashSet<Long> resultLongSet = new ConcurrentHashSet<>();
         ConcurrentHashSet<String> resultStrSet = new ConcurrentHashSet<>();
+        AtomicInteger resultInt = new AtomicInteger();
+        AtomicReference<String> resultStr = new AtomicReference<>();
         new Procedure()
         {
             @Override
@@ -852,6 +909,8 @@ public class MongodbTableTest extends AbstractOceanTest
                 resultId.set(result.getId());
                 resultLongSet.addAll(result.getLongSet());
                 resultStrSet.addAll(result.getStrSet());
+                resultInt.set(result.getIntNumber());
+                resultStr.set(result.getStrValue());
                 return true;
             }
         }.call();
@@ -866,6 +925,12 @@ public class MongodbTableTest extends AbstractOceanTest
         Assert.assertTrue(resultLongSet.containsAll(bean2LongSet));
         Assert.assertTrue(resultStrSet.containsAll(bean1StrSet));
         Assert.assertTrue(resultStrSet.containsAll(bean2StrSet));
+
+        Assert.assertNotEquals(bean1Int.get(), bean2Int.get());
+        Assert.assertNotEquals(bean1Str.get(), bean2Str.get());
+
+        Assert.assertEquals(bean2Int.get(), resultInt.get());
+        Assert.assertEquals(bean2Str.get(), resultStr.get());
     }
 
     @Test
