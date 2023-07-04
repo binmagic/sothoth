@@ -29,12 +29,12 @@
 1. ocean
 - 细化异常处理，比如没有使用procedure 调用等 [ww]
 - 减少单例的依赖 [zc] [done]
-- executor逻辑线程可以外部传入 [ly]
+- executor逻辑线程可以外部传入 [ly] [done]
 - gen采用 freemaker [ww][ly] [done]
-- 支持某个集合全部数据的读取，类似select * from table [ly]
+- 支持某个集合全部数据的读取，类似select * from table [ly] [done]
 
 2. project
-- 增加 dependencies-bom 模块 [ly]
+- 增加 dependencies-bom 模块 [ly] [done]
 - 适量增加个module的单元测试 [all]
 - 完善ocean的文档 [all]
 3. 存储引擎配置支持 [ww] [done]
