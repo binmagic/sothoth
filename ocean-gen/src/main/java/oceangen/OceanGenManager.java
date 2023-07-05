@@ -63,7 +63,7 @@ public final class OceanGenManager
 
     OceanGenManager()
     {
-        cfg = new Configuration(Configuration.VERSION_2_3_30);
+        cfg = new Configuration(Configuration.DEFAULT_INCOMPATIBLE_IMPROVEMENTS);
         cfg.setTemplateLoader(new ClassTemplateLoader(OceanGenManager.class, "/templates"));
         cfg.setDefaultEncoding("UTF-8");
     }
