@@ -47,6 +47,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.Consumer;
@@ -572,29 +573,36 @@ public class MongodbOceanDb implements OceanDb
         }
 
         OrderedMapIterator<String, Object> iterator = cr.changedFields.mapIterator();
-        Set<String> ignore = new HashSet<>();
-        while (iterator.hasNext())// list set map 结构变化了（发生add put remove clear 等操作），对集合做全量更新， 忽略内部嵌套子结构增量变化记录
+        Set<String> ignoreFieldNames = new HashSet<>();
+        // list set map 结构变化了（发生add put remove clear 等操作），对集合做全量更新， 忽略内部嵌套子结构增量变化记录
+        while (iterator.hasNext())
         {
-            String key = iterator.next();
-            for (String k : cr.changedFields.prefixMap(key).keySet())
+            String fieldName = iterator.next();
+            if (ignoreFieldNames.contains(fieldName))
             {
-                if (k.equals(key))
+                continue;
+            }
+            SortedMap<String, Object> prefixedMap = cr.changedFields.prefixMap(fieldName);
+            Set<String> prefixedFieldNames = prefixedMap.keySet();
+            for (String prefixedFieldName : prefixedFieldNames)
+            {
+                if (prefixedFieldName.equals(fieldName))
                 {
                     continue;
                 }
-                ignore.add(k);
+                ignoreFieldNames.add(prefixedFieldName);
             }
         }
 
         List<Bson> updates = new ArrayList<>();
         while (iterator.hasPrevious())
         {
-            String trace = iterator.previous();
-            if (ignore.contains(trace))
+            String fieldName = iterator.previous();
+            if (ignoreFieldNames.contains(fieldName))
             {
                 continue;
             }
-            updates.add(Updates.set(trace, cr.changedFields.get(trace)));
+            updates.add(Updates.set(fieldName, cr.changedFields.get(fieldName)));
         }
         Bson combine = Updates.combine(updates);
         return new UpdateOneModel<>(cr.filterBson, combine);
