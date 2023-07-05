@@ -93,7 +93,8 @@ public class MongodbOceanDb implements OceanDb
     {
         MongodbConfig mongodb = conf.getMongodb();
         CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).register(new MapPropertyCodecProvider()).build();
-        CodecRegistry pojoCodecRegistry = fromRegistries(fromCodecs(new NumberStringCodec()), getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
+        CodecRegistry pojoCodecRegistry = fromRegistries(fromCodecs(new OctetsCodec(), new NumberStringCodec()), getDefaultCodecRegistry(),
+                fromProviders(pojoCodecProvider));
         mongoClient = MongoClients.create(mongodb.getUri());
         database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
         int tmpSize = mongodb.getMaxWriteBatchSize();
