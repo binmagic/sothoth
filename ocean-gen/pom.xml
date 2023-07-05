@@ -42,6 +42,18 @@
         </dependency>
     </dependencies>
     
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>ext.sothoth</groupId>
+                <artifactId>sothoth-bom</artifactId>
+                <version>${revision}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+    
     
     <build>
         <plugins>
