@@ -1,5 +1,6 @@
 package sothoth.ocean.transaction.log;
 
+import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
@@ -27,6 +28,7 @@ public final class LogList<E> implements List<E>
     @Override
     public boolean add(E e)
     {
+        checkElement(e);
         beforeChange();
         if (wrapped.add(e))
         {
@@ -39,6 +41,7 @@ public final class LogList<E> implements List<E>
     @Override
     public void add(int index, E element)
     {
+        checkElement(element);
         beforeChange();
         wrapped.add(index, element);
         adjustIndexToEnd(index);
@@ -48,30 +51,29 @@ public final class LogList<E> implements List<E>
     public boolean addAll(Collection<? extends E> c)
     {
         beforeChange();
-        int i = wrapped.size();
-        if (wrapped.addAll(c))
+        int index = wrapped.size();
+        for (E e : c)
         {
-            for (E e : c)
-            {
-                i++;
-            }
-            return true;
+            checkElement(e);
+            wrapped.add(e);
         }
-        adjustIndexToEnd(i);
-        return false;
+        adjustIndexToEnd(index);
+        return true;
     }
 
     @Override
     public boolean addAll(int index, Collection<? extends E> c)
     {
         beforeChange();
-        int i = 0;
-        if (wrapped.addAll(index, c))
+        int i = index;
+        for (E e : c)
         {
-            adjustIndexToEnd(index);
-            return true;
+            checkElement(e);
+            wrapped.add(i, e);
+            i++;
         }
-        return false;
+        adjustIndexToEnd(index);
+        return true;
     }
 
     @Override
@@ -185,6 +187,7 @@ public final class LogList<E> implements List<E>
         @Override
         public void add(E e)
         {
+            checkElement(e);
             beforeChange();
             it.add(e);
             adjustIndexToEnd(it.nextIndex());
@@ -240,6 +243,7 @@ public final class LogList<E> implements List<E>
         @Override
         public void set(E e)
         {
+            checkElement(e);
             beforeChange();
             beforeRemove(current);
             it.set(e);
@@ -369,6 +373,14 @@ public final class LogList<E> implements List<E>
         adjustIndex(index, wrapped.size() - index);
     }
 
+    private void checkElement(E e)
+    {
+        if (isElementHasField(e))
+        {
+            throw new RuntimeException("element already has field");
+        }
+    }
+
     private void adjustIndex(int index, int num)
     { //remove 造成index及其后续元素以为，需要更新下标
         for (int i = index; i < index + num; i++)
@@ -376,6 +388,16 @@ public final class LogList<E> implements List<E>
             Field detailField = new Field(field.getParent(), field.getFieldName(), i);
             Transaction.setFieldUnsafe(wrapped.get(i), detailField);
         }
+    }
+
+    private boolean isElementHasField(E element)
+    {
+        if (element instanceof Bean)
+        {
+            Bean bean = (Bean)element;
+            return bean.hasField();
+        }
+        return false;
     }
 
     @SuppressWarnings("unchecked")
