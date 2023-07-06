@@ -25,7 +25,7 @@ public class Variable
 
     public Variable(Element element)
     {
-        this.name = element.getAttribute("name").trim();
+        this.name = Utils.makeStrStartWithLowerCase(element.getAttribute("name").trim());
         this.type = element.getAttribute("type").trim();
         this.keyType = element.getAttribute("key").trim();
         this.valueType = element.getAttribute("value").trim();

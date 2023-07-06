@@ -71,4 +71,9 @@ public final class Utils
     {
         return code.replace(System.lineSeparator(), "");
     }
+
+    public static String makeStrStartWithLowerCase(String str)
+    {
+        return Character.toLowerCase(str.charAt(0)) + str.substring(1);
+    }
 }
