@@ -43,7 +43,13 @@ public final class ${className} extends AdapterBase<${firstMapValueType}> implem
 
     public void modify(${tableKeyType} tableKey, ${firstMapKeyType} mapKey, meta.common.io.Octets octets)
     {
-        ${tableName}.get(tableKey).get${firstMapVariableName}().get(mapKey).modify(octets);
+        ${tableValueBoxingName} data = ${tableName}.get(tableKey);
+        if (!data.get${firstMapVariableName}().containsKey(mapKey))
+        {
+            data.get${firstMapVariableName}().put(mapKey,createBean(octets));
+            return;
+        }
+        data.get${firstMapVariableName}().get(mapKey).modify(octets);
     }
 
     public void del(${tableKeyType} tableKey, ${firstMapKeyType} mapKey)
