@@ -104,6 +104,87 @@ public class MongodbTableTest extends AbstractOceanTest
     }
 
     @Test
+    public void testModify()
+    {
+        long k1 = ThreadLocalRandom.current().nextLong();
+        long k2 = k1 + 1;
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean v1 = new ComplexTestBean();
+                ComplexMongodbTable.add(k1, v1);
+                ComplexMongodbTable.add(k2, new ComplexTestBean());
+
+                v1.setIntNumber(1);
+                v1.setFloatNumber(1.1f);
+                v1.setLongNumber(1);
+                v1.setStrValue("val");
+
+                v1.getMainBean().setConfigId(1);
+
+                v1.getIntList().add(1);
+
+                ItemBean e1 = new ItemBean();
+                e1.setConfigId(1);
+                v1.getBeanList().add(e1);
+
+                v1.getLongSet().add(1L);
+                v1.getStrSet().add("val");
+
+                v1.getIntMap().put(1, 1L);
+                v1.getLongMap().put(1L, "val");
+                v1.getStrMap().put("val", 1);
+
+                ItemBean itemBean = new ItemBean();
+                itemBean.setConfigId(1);
+                v1.getBeanMap().put(1, itemBean);
+                return true;
+            }
+        }.call();
+        this.ocean.flush();
+
+        ComplexMongodbTable.getTable().invalidateCache(k1);
+        ComplexMongodbTable.getTable().invalidateCache(k2);
+
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                ComplexTestBean complexTestBean1 = ComplexMongodbTable.get(k1);
+                ComplexMongodbTable.get(k2).modify(complexTestBean1.marshal(new Octets()));
+                return true;
+            }
+        }.call();
+
+        this.ocean.flush();
+
+        ComplexMongodbTable.getTable().invalidateCache(k1);
+        ComplexMongodbTable.getTable().invalidateCache(k2);
+
+        ComplexTestBean bean1 = ComplexMongodbTable.getNoLock(k1);
+        ComplexTestBean bean2 = ComplexMongodbTable.getNoLock(k2);
+
+        Assert.assertEquals(bean1.getIntNumber(), bean2.getIntNumber());
+        Assert.assertEquals(bean1.getLongNumber(), bean2.getLongNumber());
+        Assert.assertEquals(bean1.getStrValue(), bean2.getStrValue());
+
+        Assert.assertEquals(bean1.getIntList(), bean2.getIntList());
+        Assert.assertEquals(bean1.getBeanList().get(0).getConfigId(), bean2.getBeanList().get(0).getConfigId());
+
+        Assert.assertTrue(bean1.getLongSet().containsAll(bean2.getLongSet()));
+        Assert.assertTrue(bean1.getStrSet().containsAll(bean2.getStrSet()));
+
+        Assert.assertEquals(bean1.getIntMap(), bean2.getIntMap());
+        Assert.assertEquals(bean1.getLongMap(), bean2.getLongMap());
+        Assert.assertEquals(bean1.getStrMap(), bean2.getStrMap());
+        Assert.assertEquals(bean1.getBeanMap().get(1).getConfigId(), bean2.getBeanMap().get(1).getConfigId());
+
+    }
+
+    @Test
     public void testAddRecord()
     {
         long tableKey = ThreadLocalRandom.current().nextLong();
@@ -977,8 +1058,8 @@ public class MongodbTableTest extends AbstractOceanTest
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong bean2Id = new AtomicLong();
-        AtomicLong bean2LongSetSize  = new AtomicLong();
-        AtomicLong bean2StrSetSize  = new AtomicLong();
+        AtomicLong bean2LongSetSize = new AtomicLong();
+        AtomicLong bean2StrSetSize = new AtomicLong();
         new Procedure()
         {
             @Override
