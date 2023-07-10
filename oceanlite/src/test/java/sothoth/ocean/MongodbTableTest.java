@@ -1,17 +1,21 @@
 package sothoth.ocean;
 
 import meta.common.io.Octets;
+import meta.common.util.RandomUtils;
 import meta.common.util.concurrent.ConcurrentHashSet;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.db.mongodb.MongodbOceanDb;
+import sothoth.test.ocean.bean.Cell;
+import sothoth.test.ocean.bean.CellBox;
 import sothoth.test.ocean.bean.ComplexTestBean;
 import sothoth.test.ocean.bean.Int2StringTestBean;
 import sothoth.test.ocean.bean.ItemBean;
 import sothoth.test.ocean.bean.OctetsBean;
 import sothoth.test.ocean.bean.TestBean;
+import sothoth.test.ocean.table.CellMongodbTable;
 import sothoth.test.ocean.table.ComplexMongodbTable;
 import sothoth.test.ocean.table.Int2StringMongodbTable;
 import sothoth.test.ocean.table.OctetsTestTable;
@@ -199,6 +203,74 @@ public class MongodbTableTest extends AbstractOceanTest
         Assert.assertNotNull(result);
         Assert.assertEquals(tableKey, result.getId());
         Assert.assertEquals(100, result.getUserId());
+    }
+
+    @Test
+    public void testDupKeyAndConcurrent() throws Exception
+    {
+        int min = 0;
+        int max = 3000;
+        int count = 10_000_000;
+        for (int k = 0; k < count; k++)
+        {
+            new Procedure()
+            {
+                @Override
+                protected boolean process() throws Exception
+                {
+                    long randomKey = RandomUtils.random(min, max);
+
+                    CellBox cellBox = CellMongodbTable.get(randomKey);
+                    if (cellBox == null)
+                    {
+                        cellBox = new CellBox();
+                        CellMongodbTable.add(randomKey, cellBox);
+                    }
+                    Cell cell = cellBox.getCellInfo().get(1);
+                    if (cell == null)
+                    {
+                        cell = new Cell();
+                        cellBox.getCellInfo().put(1, cell);
+                    }
+                    cell.setCellId(cell.getCellId() + 1);
+                    return true;
+                }
+            }.submit();
+        }
+        Thread.sleep(8000);
+
+        ocean.flush();
+
+        Thread.sleep(2000);
+
+        AtomicLong sum = new AtomicLong(0);
+
+        for (int i = min; i <= max; i++)
+        {
+            final long j = i;
+            new Procedure()
+            {
+                @Override
+                protected boolean process() throws Exception
+                {
+
+                    CellBox cellBox = CellMongodbTable.get(j);
+                    while (true)
+                    {
+                        long l = sum.get();
+                        if (sum.compareAndSet(l, cellBox.getCellInfo().getOrDefault(1, new Cell()).getCellId() + l))
+                        {
+                            break;
+                        }
+                    }
+                    return true;
+                }
+            }.submit();
+        }
+
+        Thread.sleep(3000);
+
+        Assert.assertEquals(count, sum.get());
     }
 
     /**
