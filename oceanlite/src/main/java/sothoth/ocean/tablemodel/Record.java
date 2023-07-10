@@ -66,7 +66,7 @@ public final class Record<K, V> extends Bean
     {
         Octets oc = table.marshalValue(value);
         V copy = table.unmarshalValue(oc);
-        return new Record<>(table, key, copy, dbState);
+        return new Record<>(table, key, copy, DbState.EXIST);//DbState == NOT_EXIST时， 此记录处于即将flush状态, 直接帮忙改下状态
     }
 
     public Table<K, V> getTable()
