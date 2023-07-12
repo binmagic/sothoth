@@ -41,7 +41,11 @@ public abstract class Task implements Runnable
         finally
         {
             done();
-            if (taskQueue != null)
+            if (taskQueue == null)
+            {
+                LOGGER.error("[Task的队列引用为空][key={}][class={}]", key, getClass().getName());
+            }
+            else
             {
                 taskQueue.dequeue();
             }
