@@ -43,7 +43,7 @@ public abstract class Task implements Runnable
             done();
             if (taskQueue == null)
             {
-                LOGGER.error("[Task的队列引用为空][key={}][class={}][this={}]", key, getClass().getName(), this);
+                LOGGER.error("[Task的队列引用为空][key={}][this={}]", key, this);
             }
             else
             {
