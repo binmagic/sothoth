@@ -8,7 +8,7 @@ public abstract class Task implements Runnable
     private static final Logger LOGGER = LoggerFactory.getLogger("concurrent");
 
     public final String key;
-    private volatile TaskQueue taskQueue;
+    private TaskQueue taskQueue;
     // private long createTime;
     // private long startTime;
     // private long endTime;
