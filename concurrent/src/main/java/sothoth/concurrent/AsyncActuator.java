@@ -67,14 +67,9 @@ public class AsyncActuator implements SerializedRunnableExecutor
     {
         if (queueKey == null)
         {
-            // taskExecutor.execute(runnable);
-            taskExecutor.execute(new DefaultTask(null, runnable));
+            queueKey = runnable;
         }
-        else
-        {
-            Task task = new DefaultTask(queueKey.toString(), runnable);
-            addQueueTask(queueKey, task, taskQueues);
-        }
+        addQueueTask(queueKey, new DefaultTask(queueKey.toString(), runnable), taskQueues);
     }
 
     @Override
@@ -92,9 +87,9 @@ public class AsyncActuator implements SerializedRunnableExecutor
     {
         if (queueKey == null)
         {
-            queueKey = runnable.toString();
+            queueKey = runnable;
         }
-        addQueueTask(queueKey, new DefaultTask(null, runnable), slowTaskQueues);
+        addQueueTask(queueKey, new DefaultTask(queueKey.toString(), runnable), slowTaskQueues);
     }
 
     @Override
