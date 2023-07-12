@@ -16,7 +16,14 @@ public final class ${className}  extends AdapterBase<${tableValueBoxingName}> im
 
     public boolean add(${tableKeyType} tableKey, Object value)
     {
-        return ${tableName}.add(tableKey, createBean(value));
+        ${tableValueBoxingName} data = ${tableName}.get(tableKey);
+        if (data == null)
+        {
+            ${tableName}.add(tableKey, createBean(value));
+            return true;
+        }
+        data.modify((meta.common.io.Octets)value);
+        return true;
     }
 
     public boolean replace(${tableKeyType} tableKey, Object value)

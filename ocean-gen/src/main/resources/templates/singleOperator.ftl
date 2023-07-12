@@ -28,7 +28,12 @@ public final class ${className} extends AdapterBase<${firstMapValueType}> implem
             data = new ${tableValueBoxingName}();
             ${tableName}.add(tableKey, data);
         }
-        data.get${firstMapVariableName}().put(mapKey,createBean(value));
+        if (!data.get${firstMapVariableName}().containsKey(mapKey))
+        {
+            data.get${firstMapVariableName}().put(mapKey,createBean(value));
+            return;
+        }
+        data.get${firstMapVariableName}().get(mapKey).modify((meta.common.io.Octets)value);
     }
 
     public void replace(${tableKeyType} tableKey, ${firstMapKeyType} mapKey, Object value)
