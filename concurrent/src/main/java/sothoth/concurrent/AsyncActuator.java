@@ -9,6 +9,7 @@ import java.util.IntSummaryStatistics;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 /**
@@ -25,6 +26,7 @@ public class AsyncActuator implements SerializedRunnableExecutor
      * 专门保存耗时操作的队列
      */
     private TaskQueue[] slowTaskQueues;
+    private final AtomicInteger taskIndex = new AtomicInteger();
 
     public void init(int taskQueueNum, int slowTaskQueueNum, ExecutorService executor)
     {
@@ -54,12 +56,9 @@ public class AsyncActuator implements SerializedRunnableExecutor
     {
         if (queueKey == null)
         {
-            taskExecutor.execute(task);
+            queueKey = task;
         }
-        else
-        {
-            addQueueTask(queueKey, task, taskQueues);
-        }
+        addQueueTask(queueKey, task, taskQueues);
     }
 
     @Override
@@ -69,7 +68,7 @@ public class AsyncActuator implements SerializedRunnableExecutor
         {
             queueKey = runnable;
         }
-        addQueueTask(queueKey, new DefaultTask(queueKey.toString(), runnable), taskQueues);
+        addQueueTask(queueKey, new DefaultTask("Default-" + taskIndex.incrementAndGet(), runnable), taskQueues);
     }
 
     @Override
