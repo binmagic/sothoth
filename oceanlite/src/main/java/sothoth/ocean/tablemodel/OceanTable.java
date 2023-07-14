@@ -1,125 +1,24 @@
 package sothoth.ocean.tablemodel;
 
-import meta.common.io.Octets;
 import sothoth.ocean.Ocean;
-import sothoth.ocean.base.Bean;
 
 import java.util.Collection;
 
 public abstract class OceanTable<K, V> implements Storage<K, V>
 {
     private Table<K, V> innerTable;
-    private int localCacheSize;
 
     protected OceanTable(int id, String name, String lockName, int localCacheSize, boolean isMemory)
     {
-        this.localCacheSize = localCacheSize;
         if (isMemory)
         {
-            innerTable = new MemoryTable<K, V>(id, name, lockName)
-            {
-                @Override
-                public Octets marshalKey(K key)
-                {
-                    return OceanTable.this.marshalKey(key);
-                }
-
-                @Override
-                public Octets marshalValue(V value)
-                {
-                    return OceanTable.this.marshalValue(value);
-                }
-
-                @Override
-                public K unmarshalKey(Octets oc)
-                {
-                    return OceanTable.this.unmarshalKey(oc);
-                }
-
-                @Override
-                public V unmarshalValue(Octets oc)
-                {
-                    return OceanTable.this.unmarshalValue(oc);
-                }
-            };
+            innerTable = TableFactory.createMemoryTable(id, name, lockName, this);
+            return;
         }
-        else if (Ocean.getInstance().getStorageEngine().equals("mongodb"))
-        {
-            innerTable = new MongodbTable<K, V>(id, name, lockName, localCacheSize)
-            {
-                @Override
-                protected Class<V> getValueClass()
-                {
-                    return OceanTable.this.getValueClass();
-                }
-
-                @Override
-                public Octets marshalKey(K key)
-                {
-                    return OceanTable.this.marshalKey(key);
-                }
-
-                @Override
-                public Octets marshalValue(V value)
-                {
-                    return OceanTable.this.marshalValue(value);
-                }
-
-                @Override
-                public K unmarshalKey(Octets oc)
-                {
-                    return OceanTable.this.unmarshalKey(oc);
-                }
-
-                @Override
-                public V unmarshalValue(Octets oc)
-                {
-                    return OceanTable.this.unmarshalValue(oc);
-                }
-
-                @Override
-                protected V regulateValue(V value)
-                {
-                    if (value instanceof Bean)
-                    {
-                        return (V)((Bean)value).copy();
-                    }
-                    return value;
-                }
-            };
-        }
-        else if (Ocean.getInstance().getStorageEngine().equals("file"))
-        {
-            innerTable = new FileTable<K, V>(id, name, lockName, localCacheSize)
-            {
-                @Override
-                public Octets marshalKey(K key)
-                {
-                    return OceanTable.this.marshalKey(key);
-                }
-
-                @Override
-                public Octets marshalValue(V value)
-                {
-                    return OceanTable.this.marshalValue(value);
-                }
-
-                @Override
-                public K unmarshalKey(Octets oc)
-                {
-                    return OceanTable.this.unmarshalKey(oc);
-                }
-
-                @Override
-                public V unmarshalValue(Octets oc)
-                {
-                    return OceanTable.this.unmarshalValue(oc);
-                }
-            };
-        }
+        innerTable = Ocean.getInstance().getOceanDb().createTable(id, name, lockName, localCacheSize, this);
     }
 
-    protected abstract Class<V> getValueClass();
+    public abstract Class<V> getValueClass();
 
     public Table<K, V> getTable()
     {

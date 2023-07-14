@@ -13,6 +13,9 @@ import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.meta.Meta;
 import sothoth.ocean.db.meta.MetaTable;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Table;
+import sothoth.ocean.tablemodel.TableFactory;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.File;
@@ -445,6 +448,12 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
             LOGGER.error("fatal error on db flush", e);
             System.exit(3);
         }
+    }
+
+    @Override
+    public <K, V> Table<K, V> createTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable)
+    {
+        return TableFactory.createFileTable(id, name, lockName, localCacheSize, oceanTable);
     }
 
     public void checkAndBackup()

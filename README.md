@@ -2,7 +2,67 @@
 
 db 相关的中间件封装
 
-## Getting started
+## 热数据加载
+#### 热数据加载为了在启服时提前加载热数据为玩家提供更好的体验。目前热数据定义是在最近n个小时有修改的数据。
+#### 热数据配置文件位置需要在ocean的conf.yaml中定义，如： hotspotUrl: classpath:hotspot.xml
+#### 热数据配置：group是热数据分组，例如角色数据，活动数据; 每一个group中有major和minor之分，major中的表格数据若在配置的时间内发生修改，那么下次启服时所有major和minor中的表记录都会被热加载，而minor中表数据发生修改不会有次效果。
+#### 例子：下面例子中，当LongIntTable或LongLongTable有记录在48小时内发生修改，则启服时LongIntTable、LongLongTable、LongLongTable和LongStrTable四个表的对应记录会被热加载。
+```xml
+<cfg>
+    <group name="role">
+        <major>
+            <table name="LongIntTable" updateTime="48"/>
+            <table name="LongLongTable" updateTime="48"/>
+        </major>
+        
+        <minor>
+            <table name="LongLongTable"/>
+            <table name="LongStrTable"/>
+        </minor>
+    </group>
+    
+    
+    <group name="account">
+        <major>
+            <table name="AccountMongodbTable" updateTime="48"/>
+        </major>
+        
+        <minor>
+            <table name="StrIntTable"/>
+            <table name="StrLongTable"/>
+            <table name="StrStrTable"/>
+            <table name="AccountFileTable"/>
+        </minor>
+    </group>
+    
+    <group name="test">
+        <major>
+            <table name="intintfiletable" updateTime="48"/>
+        </major>
+        
+    </group>
+    
+</cfg>
+```
+
+## 锁顺序
+#### 定义锁顺序是为了防止业务持有多把锁时由于顺序不一致产生死锁问题。
+#### 锁顺序配置文件位置需要在ocean的conf.yaml中定义，如： lockOrderUrl: classpath:ocean.locks.xml
+#### 锁顺序定义：module业务模块，例如登录，活动模块; 每一个module中定义了这个模块中使用到的锁的顺序；不同模块定义的所顺序如果不一致会导致启服失败，报告锁顺序有环的异常；同一种锁的顺序默认key小的锁需要先持有.
+#### 例子：下面例子中，accountlock优先于rolelock, rolelock优先于activitylock。但是accountlock和activitylock之间的顺序没有明确定义，此时这两种锁先后顺序按照字典序，即accountlock更优先，如果某个业务模型想要activitylock更优先，需要在配置中明确定义。
+```xml
+<locks>
+    <module name="Login">
+        <lock name="accountlock"/>
+        <lock name="rolelock"/>
+    </module>
+    <module name="Activity">
+        <lock name="rolelock"/>
+        <lock name="activitylock"/>
+    </module>
+</locks>
+```
+
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 

@@ -34,6 +34,9 @@ import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
 import sothoth.ocean.tablemodel.HotspotManger;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Table;
+import sothoth.ocean.tablemodel.TableFactory;
 import sothoth.ocean.tablemodel.TableManager;
 
 import java.lang.reflect.Field;
@@ -322,6 +325,12 @@ public class MongodbOceanDb implements OceanDb
         {
             LOGGER.error("[flushToMongodb]", e);
         }
+    }
+
+    @Override
+    public <K, V> Table<K, V> createTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable)
+    {
+        return TableFactory.createMongodbTable(id, name, lockName, localCacheSize, oceanTable);
     }
 
     private void flushRemoved(Map<String, Collection<Bson>> tmpCache)

@@ -4,9 +4,6 @@ flushPeriod: 6
 lockOrderUrl: classpath:ocean.locks.xml #example config
 hotspotUrl: classpath:hotspot.xml  #example config
 storageEngine: mongodb  #mongodb or mongodb
-oceanDbs:
-  - MONGODB
-  - FILE
 tablesClassName: sothoth.test.ocean.table.Tables
 pageFile:
   autoMerge: true

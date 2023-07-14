@@ -18,7 +18,6 @@ import sothoth.ocean.transaction.RecordLocks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -36,7 +35,8 @@ public final class Ocean
 
     private boolean initFinish;
     private int id;
-    private OceanDb[] oceanDbs;
+
+    private OceanDb oceanDb;
 
     private String storageEngine;
     /**
@@ -143,16 +143,15 @@ public final class Ocean
         setTableManager(TableManager.getInstance());
         this.tableManager.setDatabaseId(id);
 
-        oceanDbs = conf.getOceanDbs().stream().map(OceanDbEnum::getOceanDb).filter(Objects::nonNull).toArray(OceanDb[]::new);
+        oceanDb = OceanDbEnum.getOceanDb(conf.getStorageEngine());
         // 初始化落盘存储的子模块
-        for (OceanDb oceanDb : oceanDbs)
+
+        oceanDb.init(conf);
+        if (oceanDb.isUnAvailable())
         {
-            oceanDb.init(conf);
-            if (oceanDb.isUnAvailable())
-            {
-                System.exit(200);
-            }
+            System.exit(200);
         }
+
         String tablesClassName = conf.getTablesClassName();
         if (tablesClassName == null || tablesClassName.isEmpty())
         {
@@ -177,10 +176,7 @@ public final class Ocean
         flushExecutor.scheduleAtFixedRate(this::flush, flushPeriod, flushPeriod, TimeUnit.SECONDS);
         // 每隔10分钟清理一次锁
         flushExecutor.scheduleAtFixedRate(this::cleanupLocks, 10, 10, TimeUnit.MINUTES);
-        for (OceanDb oceanDb : oceanDbs)
-        {
-            oceanDb.start(flushExecutor);
-        }
+        oceanDb.start(flushExecutor);
     }
 
     /**
@@ -214,10 +210,7 @@ public final class Ocean
         }
         LOGGER.info("shutdown flush executor success");
 
-        for (OceanDb oceanDb : oceanDbs)
-        {
-            oceanDb.shutdown();
-        }
+        oceanDb.shutdown();
     }
 
     public SerializedRunnableExecutor getSerializedExecutor()
@@ -248,6 +241,11 @@ public final class Ocean
     Lock getFlushWriteLock()
     {
         return flushLock.writeLock();
+    }
+
+    public OceanDb getOceanDb()
+    {
+        return oceanDb;
     }
 
     /**
@@ -329,10 +327,7 @@ public final class Ocean
             LOGGER.info("ocean flush begin, changed table num:{}", changedTables.size());
             final long startTime = System.currentTimeMillis();
             changedTables.forEach(Ocean::flushTable);
-            for (OceanDb oceanDb : oceanDbs)
-            {
-                oceanDb.flush(stop);
-            }
+            oceanDb.flush(stop);
             changedTables.forEach(Flushable::clearFlush);
             LOGGER.info("ocean flush end, use time {}ms", System.currentTimeMillis() - startTime);
         }

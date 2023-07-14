@@ -1,6 +1,8 @@
 package sothoth.ocean.db;
 
 import sothoth.ocean.base.Conf;
+import sothoth.ocean.tablemodel.OceanTable;
+import sothoth.ocean.tablemodel.Table;
 
 import java.util.concurrent.ScheduledExecutorService;
 
@@ -46,5 +48,8 @@ public interface OceanDb
      * @param stop true为表示停机时调用存盘
      */
     void flush(boolean stop);
+
+    <K, V> Table<K, V> createTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable);
+
 }
 
