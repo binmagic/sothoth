@@ -8,7 +8,7 @@ public abstract class Task implements Runnable
     private static final Logger LOGGER = LoggerFactory.getLogger("concurrent");
 
     public final String key;
-    private TaskQueue taskQueue;
+    private volatile TaskQueue taskQueue;
     // private long createTime;
     // private long startTime;
     // private long endTime;
@@ -43,7 +43,7 @@ public abstract class Task implements Runnable
             done();
             if (taskQueue == null)
             {
-                LOGGER.error("[Task的队列引用为空][key={}][this={}]", key, this);
+                LOGGER.debug("[Task的队列引用为空][key={}][this={}]", key, this);
             }
             else
             {
