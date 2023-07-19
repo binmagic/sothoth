@@ -11,7 +11,7 @@ public final class ${className}  extends AdapterBase<${tableValueBoxingName}> im
 
     public ${tableValueBoxingName} get(${tableKeyType} tableKey)
     {
-        return ${tableName}.getNoLock(tableKey);
+        return ${tableName}.get(tableKey);
     }
 
     public boolean add(${tableKeyType} tableKey, Object value)

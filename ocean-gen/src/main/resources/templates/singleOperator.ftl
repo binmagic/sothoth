@@ -12,7 +12,7 @@ public final class ${className} extends AdapterBase<${firstMapValueType}> implem
 
     public  ${firstMapValueType} get(${tableKeyType} tableKey, ${firstMapKeyType} mapKey)
     {
-        ${tableValueBoxingName} data = ${tableName}.getNoLock(tableKey);
+        ${tableValueBoxingName} data = ${tableName}.get(tableKey);
         if (data == null)
         {
             return null;
