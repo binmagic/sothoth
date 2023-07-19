@@ -128,7 +128,7 @@ public final class Unmarshal implements Visitor
         gen.println("for (int i = 0, size = oc.popInt(); i < size; ++i)");
         gen.println("{");
         gen.addIndent();
-        type.getValueType().accept(new Define(gen.indent(), "v", Arrays.asList("this", "\"" + varName + "\"", "null"), gen.getPrintStream()));
+        type.getValueType().accept(new Define(gen.indent(), "v", Arrays.asList("this", "\"" + varName + "\"", "i"), gen.getPrintStream()));
         type.getValueType().accept(new Unmarshal("v", gen));
         gen.println(varName + ".add(v);");
         gen.reduceIndent();
