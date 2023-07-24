@@ -34,6 +34,7 @@ import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
 import sothoth.ocean.tablemodel.HotspotManger;
+import sothoth.ocean.tablemodel.MapChangeMerger;
 import sothoth.ocean.tablemodel.OceanTable;
 import sothoth.ocean.tablemodel.Table;
 import sothoth.ocean.tablemodel.TableFactory;
@@ -575,6 +576,7 @@ public class MongodbOceanDb implements OceanDb
 
     private WriteModel<?> toReplaceModel(ChangedRecord cr)
     {
+        preProcessMapChange(cr.changedFields);
         if (cr.changedFields.isEmpty())
         {
             //replace, no more detail change trace
@@ -611,10 +613,53 @@ public class MongodbOceanDb implements OceanDb
             {
                 continue;
             }
-            updates.add(Updates.set(fieldName, cr.changedFields.get(fieldName)));
+            Object value = cr.changedFields.get(fieldName);
+            if (value != null)
+            {
+                updates.add(Updates.set(fieldName, cr.changedFields.get(fieldName)));
+            }
+            else
+            {
+                updates.add(Updates.unset(fieldName));
+            }
         }
         Bson combine = Updates.combine(updates);
         return new UpdateOneModel<>(cr.filterBson, combine);
+    }
+
+    private void preProcessMapChange(PatriciaTrie<Object> changedFields)
+    {
+        if (changedFields.isEmpty())
+        {
+            return;
+        }
+        OrderedMapIterator<String, Object> iterator = changedFields.mapIterator();
+        Set<String> ignoreFieldNames = new HashSet<>();
+        Map<String, Object> splitField = new HashMap<>();
+        Set<String> removeMapField = new HashSet<>();
+        while (iterator.hasNext())
+        {
+            String fieldName = iterator.next();
+            Object value = iterator.getValue();
+            if (value instanceof MapChangeMerger)
+            {
+                MapChangeMerger mapChangeMerger = (MapChangeMerger)value;
+                for (Object k : mapChangeMerger.getRemoved())
+                {
+                    splitField.put(fieldName + "." + k.toString(), null);
+                }
+                for (Map.Entry<Object, Object> entry : mapChangeMerger.getAdded().entrySet())
+                {
+                    splitField.put(fieldName + "." + entry.getKey().toString(), entry.getValue());
+                }
+                removeMapField.add(fieldName);
+            }
+        }
+        for (String mapField : removeMapField)
+        {
+            changedFields.remove(mapField);
+        }
+        changedFields.putAll(splitField);
     }
 
     /**

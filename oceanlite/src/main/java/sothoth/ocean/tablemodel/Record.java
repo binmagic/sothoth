@@ -9,6 +9,7 @@ import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
 import sothoth.ocean.base.LogNotify;
 import sothoth.ocean.base.WithID;
+import sothoth.ocean.base.change.MapChange;
 import sothoth.ocean.transaction.Transaction;
 import sothoth.ocean.transaction.log.BasicLog;
 import sothoth.ocean.transaction.log.LogList;
@@ -244,7 +245,13 @@ public final class Record<K, V> extends Bean
         }
         else if (log instanceof LogMap.MapLog)
         {
-            changedFields.put(trace, transformMap(((LogMap<?, ?>.MapLog)log).getWrapped()));
+            LogMap<?, ?>.MapLog mapLog = (LogMap<?, ?>.MapLog)log;
+
+            MapChange<?, ?> mapChange = (MapChange<?, ?>)(mapLog.getChange());
+            if (changedFields.putIfAbsent(trace, new MapChangeMerger(mapChange)) != null)
+            {
+                ((MapChangeMerger)(changedFields.get(trace))).merge(mapChange);
+            }
         }
         else if (log instanceof LogList.ListLog)
         {
@@ -254,27 +261,6 @@ public final class Record<K, V> extends Bean
         {
             changedFields.put(trace, ((LogSet<?>.SetLog)log).getWrapped());
         }
-    }
-
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    public static Map transformMap(Map map)
-    {
-        //将key转成string,避免写mongodb报错
-        if (!map.isEmpty())
-        {
-            if (map.keySet().iterator().next().getClass().equals(String.class))
-            {
-                return map;
-            }
-        }
-
-        Map hashMap = new HashMap<>(map.size());
-        for (Object e : map.entrySet())
-        {
-            Map.Entry entry = (Map.Entry)e;
-            hashMap.put(entry.getKey().toString(), entry.getValue());
-        }
-        return hashMap;
     }
 
     @Override
