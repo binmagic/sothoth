@@ -18,9 +18,11 @@
 - 增加 ocean.xml 的xsd描述文件， 其它新加的xml也没有加xsd描述文件 [ww]
 - 细化异常处理，比如没有使用procedure 调用等 [ww]
 - 连接池的预研 [zc]
+- 增加log存档功能 [ww]
 2. 兼容性及稳健型
 - 考虑 ocean 对老项目的适配情况
-
+2. project
+- 适量增加个module的单元测试 [all]
 
 -------------------
 ## 0.0.4-SNAPSHOT
@@ -32,6 +34,7 @@
 - executor逻辑线程可以外部传入 [ly] [done]
 - gen采用 freemaker [ww][ly] [done]
 - 支持某个集合全部数据的读取，类似select * from table [ly] [done]
+- 增加 caffeine 的自定义统计功能（热点数据命中，数据的，insert/update的频率、大小等）[ww]  
 
 2. project
 - 增加 dependencies-bom 模块 [ly] [done]
