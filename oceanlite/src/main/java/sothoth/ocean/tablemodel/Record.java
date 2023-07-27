@@ -217,6 +217,10 @@ public final class Record<K, V> extends Bean
 
     private void recordChangeFields(LogNotify notify)
     {
+        if (dbState.equals(DbState.UNKNOWN))
+        {
+            return;
+        }
         StringBuilder builder = new StringBuilder();
         for (int i = notify.getPath().size() - 2; i >= 0; i--)
         {
