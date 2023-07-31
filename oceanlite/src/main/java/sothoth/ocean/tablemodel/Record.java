@@ -217,7 +217,7 @@ public final class Record<K, V> extends Bean
 
     private void recordChangeFields(LogNotify notify)
     {
-        if (dbState.equals(DbState.UNKNOWN))
+        if (!dbState.equals(DbState.EXIST))
         {
             return;
         }
