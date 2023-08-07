@@ -282,7 +282,10 @@ public final class LogMap<K, V> implements Map<K, V>
         {
             throw new NullPointerException();
         }
-
+        if (java.util.Objects.equals(wrapped.get(key), value))
+        {
+            return value;
+        }
         V origin = wrapped.put(key, value);
         afterPut(key, origin, value);
         return origin;

@@ -593,7 +593,7 @@ public class MongodbOceanDb implements OceanDb
             {
                 continue;
             }
-            SortedMap<String, Object> prefixedMap = cr.changedFields.prefixMap(fieldName);
+            SortedMap<String, Object> prefixedMap = cr.changedFields.prefixMap(fieldName + ".");
             Set<String> prefixedFieldNames = prefixedMap.keySet();
             for (String prefixedFieldName : prefixedFieldNames)
             {
