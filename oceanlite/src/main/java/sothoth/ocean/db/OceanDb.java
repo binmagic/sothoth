@@ -49,6 +49,8 @@ public interface OceanDb
      */
     void flush(boolean stop);
 
+    void afterFlush();
+
     <K, V> Table<K, V> createTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable);
 
 }

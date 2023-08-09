@@ -451,6 +451,12 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
     }
 
     @Override
+    public void afterFlush()
+    {
+
+    }
+
+    @Override
     public <K, V> Table<K, V> createTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable)
     {
         return TableFactory.createFileTable(id, name, lockName, localCacheSize, oceanTable);

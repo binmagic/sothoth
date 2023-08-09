@@ -27,6 +27,7 @@ import org.bson.codecs.pojo.PojoCodecProvider;
 import org.bson.conversions.Bson;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.MongodbConfig;
@@ -83,6 +84,7 @@ public class MongodbOceanDb implements OceanDb
      * key:集合名字<br> value:所有要替换的文档
      */
     private final Map<String, List<ChangedRecord>> changed = new HashMap<>();
+    private Map<String, List> tableName2WriteModel = new ConcurrentHashMap<>();
     private final Map<String, Class<?>> tableClassMap = new HashMap<>();
     private int maxWriteBatchSize = 1000;
     private boolean softRemove;
@@ -329,6 +331,66 @@ public class MongodbOceanDb implements OceanDb
     }
 
     @Override
+    public void afterFlush()
+    {
+        doWriteMongodb(tableName2WriteModel);
+        tableName2WriteModel = new ConcurrentHashMap<>();
+    }
+
+    private void doWriteMongodb(Map<String, List> tableName2WriteModel)
+    {
+        tableName2WriteModel.entrySet().parallelStream().forEach(entry -> {
+            String tableName = entry.getKey();
+            List operations = entry.getValue();
+            if (operations.size() <= maxWriteBatchSize)
+            {
+                database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+                if (LOGGER.isDebugEnabled())
+                {
+                    logWriteKeys(tableName, operations);
+                }
+            }
+            else
+            {
+                splitBatchBulk(operations, subList -> {
+                    database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(subList, new BulkWriteOptions().ordered(false));
+                    if (LOGGER.isDebugEnabled())
+                    {
+                        logWriteKeys(tableName, subList);
+                    }
+                });
+            }
+        });
+
+    }
+
+    private static void logWriteKeys(String tableName, List operations)
+    {
+        List<Object> idList = new ArrayList<>();
+        for (Object subItem : operations)
+        {
+            Bson filter = null;
+            if (subItem instanceof ReplaceOneModel)
+            {
+                filter = ((ReplaceOneModel<?>)subItem).getFilter();
+            }
+            else if (subItem instanceof UpdateOneModel)
+            {
+                filter = ((UpdateOneModel<?>)subItem).getFilter();
+            }
+            if (filter != null)
+            {
+                Object id = getId(filter);
+                if (id != null)
+                {
+                    idList.add(id);
+                }
+            }
+        }
+        LOGGER.debug("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList);
+    }
+
+    @Override
     public <K, V> Table<K, V> createTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable)
     {
         return TableFactory.createMongodbTable(id, name, lockName, localCacheSize, oceanTable);
@@ -503,47 +565,7 @@ public class MongodbOceanDb implements OceanDb
             try
             {
                 List operations = values.parallelStream().map(this::toReplaceModel).collect(Collectors.toList());
-                if (operations.size() <= maxWriteBatchSize)
-                {
-                    database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
-                    if (LOGGER.isDebugEnabled())
-                    {
-                        List<Object> idList = values.stream().map(cr -> getId(cr.filterBson)).collect(Collectors.toList());
-                        LOGGER.debug("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList);
-                    }
-                }
-                else
-                {
-                    splitBatchBulk(operations, (subList) -> {
-                        // 处理一批
-                        database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(subList, new BulkWriteOptions().ordered(false));
-                        if (LOGGER.isDebugEnabled())
-                        {
-                            List<Object> idList = new ArrayList<>();
-                            for (Object subItem : subList)
-                            {
-                                Bson filter = null;
-                                if (subItem instanceof ReplaceOneModel)
-                                {
-                                    filter = ((ReplaceOneModel<?>)subItem).getFilter();
-                                }
-                                else if (subItem instanceof UpdateOneModel)
-                                {
-                                    filter = ((UpdateOneModel<?>)subItem).getFilter();
-                                }
-                                if (filter != null)
-                                {
-                                    Object id = getId(filter);
-                                    if (id != null)
-                                    {
-                                        idList.add(id);
-                                    }
-                                }
-                            }
-                            LOGGER.debug("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList);
-                        }
-                    });
-                }
+                tableName2WriteModel.put(tableName, operations);
             }
             catch (Exception e)
             {
@@ -564,14 +586,16 @@ public class MongodbOceanDb implements OceanDb
     {
         int startIndex = 0;
         int totalSize = allOperations.size();
+        List<List> list = new ArrayList<>();
         while (startIndex < totalSize)
         {
             int endIndex = Math.min(startIndex + maxWriteBatchSize, totalSize);
             List subList = allOperations.subList(startIndex, endIndex);
             // 处理一批
-            onceBatchConsumer.accept(subList);
+            list.add(subList);
             startIndex += maxWriteBatchSize;
         }
+        list.parallelStream().forEach(onceBatchConsumer);
     }
 
     private WriteModel<?> toReplaceModel(ChangedRecord cr)
@@ -616,7 +640,15 @@ public class MongodbOceanDb implements OceanDb
             Object value = cr.changedFields.get(fieldName);
             if (value != null)
             {
-                updates.add(Updates.set(fieldName, cr.changedFields.get(fieldName)));
+                if (value instanceof Bean)
+                {
+                    Bean bean = (Bean)cr.changedFields.get(fieldName);
+                    updates.add(Updates.set(fieldName, bean.copy()));
+                }
+                else
+                {
+                    updates.add(Updates.set(fieldName, cr.changedFields.get(fieldName)));
+                }
             }
             else
             {

@@ -329,7 +329,10 @@ public final class Ocean
             changedTables.forEach(Ocean::flushTable);
             oceanDb.flush(stop);
             changedTables.forEach(Flushable::clearFlush);
-            LOGGER.info("ocean flush end, use time {}ms", System.currentTimeMillis() - startTime);
+            long time = System.currentTimeMillis();
+            LOGGER.info("ocean flush end, use time {}ms", time - startTime);
+            oceanDb.afterFlush();
+            LOGGER.info("extra use time {}ms after flush", System.currentTimeMillis() - time);
         }
     }
 
