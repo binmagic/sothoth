@@ -18,7 +18,8 @@ public final class ${className} extends AdapterBase<${firstMapValueType}> implem
 {
     public static final ${className} INSTANCE = new ${className}();
 
-    public  ${firstMapValueType} get(${tableKeyType} tableKey, ${firstMapKeyType} mapKey)
+    @Override
+    public ${firstMapValueType} get(${tableKeyType} tableKey, ${firstMapKeyType} mapKey)
     {
         ${tableValueBoxingName} data = ${tableName}.get(tableKey);
         if (data == null)
@@ -28,6 +29,7 @@ public final class ${className} extends AdapterBase<${firstMapValueType}> implem
         return data.get${firstMapVariableName}().get(mapKey);
     }
 
+    @Override
     public void add(${tableKeyType} tableKey, ${firstMapKeyType} mapKey, Object value)
     {
         ${tableValueBoxingName} data = ${tableName}.get(tableKey);
@@ -44,6 +46,7 @@ public final class ${className} extends AdapterBase<${firstMapValueType}> implem
         data.get${firstMapVariableName}().get(mapKey).modify((meta.common.io.Octets)value);
     }
 
+    @Override
     public void replace(${tableKeyType} tableKey, ${firstMapKeyType} mapKey, Object value)
     {
         ${tableValueBoxingName} data = ${tableName}.get(tableKey);
@@ -54,6 +57,7 @@ public final class ${className} extends AdapterBase<${firstMapValueType}> implem
         data.get${firstMapVariableName}().put(mapKey,createBean(value));
     }
 
+    @Override
     public void modify(${tableKeyType} tableKey, ${firstMapKeyType} mapKey, meta.common.io.Octets octets)
     {
         ${tableValueBoxingName} data = ${tableName}.get(tableKey);
@@ -65,6 +69,7 @@ public final class ${className} extends AdapterBase<${firstMapValueType}> implem
         data.get${firstMapVariableName}().get(mapKey).modify(octets);
     }
 
+    @Override
     public void del(${tableKeyType} tableKey, ${firstMapKeyType} mapKey)
     {
         ${tableValueBoxingName} data = ${tableName}.get(tableKey);
@@ -75,6 +80,7 @@ public final class ${className} extends AdapterBase<${firstMapValueType}> implem
         data.get${firstMapVariableName}().remove(mapKey);
     }
 
+    @Override
     protected ${firstMapValueType} createInitialBean()
     {
         return new ${firstMapValueType}();

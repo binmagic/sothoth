@@ -16,11 +16,13 @@ public final class ${className}  extends AdapterBase<${tableValueBoxingName}> im
 {
     public static final ${className} INSTANCE = new ${className}();
 
+    @Override
     public ${tableValueBoxingName} get(${tableKeyType} tableKey)
     {
         return ${tableName}.get(tableKey);
     }
 
+    @Override
     public boolean add(${tableKeyType} tableKey, Object value)
     {
         ${tableValueBoxingName} data = ${tableName}.get(tableKey);
@@ -33,21 +35,25 @@ public final class ${className}  extends AdapterBase<${tableValueBoxingName}> im
         return true;
     }
 
+    @Override
     public boolean replace(${tableKeyType} tableKey, Object value)
     {
         return ${tableName}.replace(tableKey, createBean(value));
     }
 
+    @Override
     public void del(${tableKeyType} tableKey)
     {
         ${tableName}.del(tableKey);
     }
 
+    @Override
     public void modify(${tableKeyType} tableKey, meta.common.io.Octets octets)
     {
         ${tableName}.get(tableKey).modify(octets);
     }
 
+    @Override
     protected ${tableValueBoxingName} createInitialBean()
     {
         return new ${tableValueBoxingName}();
