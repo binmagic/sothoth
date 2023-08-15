@@ -47,8 +47,15 @@ public class AsyncActuator implements SerializedRunnableExecutor
 
     private void addQueueTask(Object queueKey, Task task, TaskQueue[] taskQueues)
     {
-        int index = Math.abs(this.hash(queueKey)) % taskQueues.length;
-        taskQueues[index].enqueue(task);
+        if (task.getTaskQueue() != null)
+        {
+            task.getTaskQueue().enqueue(task);
+        }
+        else
+        {
+            int index = Math.abs(this.hash(queueKey)) % taskQueues.length;
+            taskQueues[index].enqueue(task);
+        }
     }
 
     @Override

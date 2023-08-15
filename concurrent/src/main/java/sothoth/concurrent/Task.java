@@ -73,4 +73,9 @@ public abstract class Task implements Runnable
     {
         this.taskQueue = taskQueue;
     }
+
+    TaskQueue getTaskQueue()
+    {
+        return taskQueue;
+    }
 }

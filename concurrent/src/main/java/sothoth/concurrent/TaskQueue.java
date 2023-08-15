@@ -51,8 +51,7 @@ public class TaskQueue
 
     void dequeue()
     {
-        Task task = this.queue.poll();
-        task.setTaskQueue(null);
+        this.queue.poll();
         this.execNext();
     }
 
