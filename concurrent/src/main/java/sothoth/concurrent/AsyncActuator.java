@@ -112,6 +112,35 @@ public class AsyncActuator implements SerializedRunnableExecutor
         return Arrays.stream(taskQueues).mapToInt(TaskQueue::size).summaryStatistics();
     }
 
+    /**
+     * 查询普通任务队列里有多少个任务
+     *
+     * @param queueKey 队列的key，用来计算索引
+     * @return 任务数量
+     */
+    public int getTaskSize(Object queueKey)
+    {
+        return getTaskSize(queueKey, taskQueues);
+    }
+
+    /**
+     * 查询耗时任务队列里有多少个任务
+     *
+     * @param queueKey 队列的key，用来计算索引
+     * @return 任务数量
+     */
+    public int getSlowTaskSize(Object queueKey)
+    {
+        return getTaskSize(queueKey, slowTaskQueues);
+    }
+
+    private int getTaskSize(Object queueKey, TaskQueue[] taskQueues)
+    {
+        int index = Math.abs(this.hash(queueKey)) % taskQueues.length;
+        return taskQueues[index].size();
+    }
+
+
     private int hash(Object k)
     {
         int h = 0;
