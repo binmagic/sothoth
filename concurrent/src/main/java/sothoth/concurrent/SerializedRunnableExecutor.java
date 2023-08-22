@@ -1,5 +1,7 @@
 package sothoth.concurrent;
 
+import java.util.concurrent.ExecutorService;
+
 /**
  * 其主要特点是确保相同serializedKey的runnable不会并发执行
  */
@@ -32,4 +34,9 @@ public interface SerializedRunnableExecutor
     }
 
     void shutdown() throws InterruptedException;
+
+    default ExecutorService getExecutor()
+    {
+        return null;
+    }
 }

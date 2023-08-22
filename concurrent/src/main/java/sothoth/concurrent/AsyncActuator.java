@@ -111,6 +111,12 @@ public class AsyncActuator implements SerializedRunnableExecutor
         }
     }
 
+    @Override
+    public ExecutorService getExecutor()
+    {
+        return this.taskExecutor;
+    }
+
     /**
      * 查询当前队列里所有待处理任务的统计信息
      */
