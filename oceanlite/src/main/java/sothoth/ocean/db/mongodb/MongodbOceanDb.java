@@ -604,7 +604,7 @@ public class MongodbOceanDb implements OceanDb
         if (cr.changedFields.isEmpty())
         {
             //replace, no more detail change trace
-            return new ReplaceOneModel<>(cr.filterBson, cr.value, cr.replaceOptions());
+            return new ReplaceOneModel<>(cr.filterBson, copyObj(cr.value), cr.replaceOptions());
         }
 
         OrderedMapIterator<String, Object> iterator = cr.changedFields.mapIterator();
@@ -640,15 +640,7 @@ public class MongodbOceanDb implements OceanDb
             Object value = cr.changedFields.get(fieldName);
             if (value != null)
             {
-                if (value instanceof Bean)
-                {
-                    Bean bean = (Bean)cr.changedFields.get(fieldName);
-                    updates.add(Updates.set(fieldName, bean.copy()));
-                }
-                else
-                {
-                    updates.add(Updates.set(fieldName, cr.changedFields.get(fieldName)));
-                }
+                updates.add(Updates.set(fieldName, copyObj(cr.changedFields.get(fieldName))));
             }
             else
             {
@@ -657,6 +649,48 @@ public class MongodbOceanDb implements OceanDb
         }
         Bson combine = Updates.combine(updates);
         return new UpdateOneModel<>(cr.filterBson, combine);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    Object copyObj(Object obj)
+    {
+        if (obj instanceof Bean)
+        {
+            Bean bean = (Bean)obj;
+            return bean.copy();
+        }
+        if (obj instanceof List)
+        {
+            List list = (List)obj;
+            ArrayList objects = new ArrayList(list.size());
+            for (Object o : list)
+            {
+                objects.add(copyObj(o));
+            }
+            return objects;
+        }
+        if (obj instanceof Map)
+        {
+            Map map = (Map)obj;
+            HashMap objects = new HashMap(map.size());
+            for (Object e : map.entrySet())
+            {
+                Map.Entry entry = (Map.Entry)e;
+                objects.put(entry.getKey(), copyObj(entry.getValue()));
+            }
+            return objects;
+        }
+        if (obj instanceof Set)
+        {
+            Set set = (Set)obj;
+            HashSet objects = new HashSet<>(set.size());
+            for (Object o : set)
+            {
+                objects.add(copyObj(o));
+            }
+            return objects;
+        }
+        return obj;
     }
 
     private void preProcessMapChange(PatriciaTrie<Object> changedFields)
