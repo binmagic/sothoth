@@ -192,7 +192,8 @@ public final class RecordLocks
             }
             if (lockKey.compareTo(last) < 0)
             {
-                new RuntimeException(String.format("锁顺序错误 %s -> %s\r\n", lockKey.toString(), last.toString())).printStackTrace();
+                IllegalStateException e = new IllegalStateException();
+                LOGGER.warn(String.format("锁顺序错误, 正确顺序应该为：%s -> %s\r\n", lockKey, last), e);
             }
         }
 
