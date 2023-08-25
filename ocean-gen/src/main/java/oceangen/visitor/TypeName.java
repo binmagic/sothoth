@@ -60,7 +60,15 @@ public class TypeName implements Visitor
     @Override
     public void visit(TypeOctets type)
     {
-        this.typeName = "meta.common.io.Octets";
+        String packageParent = OceanGenManager.getInstance().getPackageParent();
+        if (null == packageParent || packageParent.isEmpty())
+        {
+            this.typeName = "common.Octets";
+        }
+        else
+        {
+            this.typeName = "meta.common.io.Octets";
+        }
     }
 
     @Override

@@ -60,7 +60,15 @@ public class BoxingName implements Visitor
     @Override
     public void visit(TypeOctets type)
     {
-        this.boxingName = "meta.common.io.Octets";
+        String packageParent = OceanGenManager.getInstance().getPackageParent();
+        if (null == packageParent || packageParent.isEmpty())
+        {
+            this.boxingName = "common.Octets";
+        }
+        else
+        {
+            this.boxingName = "meta.common.io.Octets";
+        }
     }
 
     @Override

@@ -3,6 +3,7 @@ package oceangen.visitor;
 import java.io.PrintStream;
 import java.util.List;
 
+import oceangen.OceanGenManager;
 import oceangen.types.Bean;
 import oceangen.types.Type;
 import oceangen.types.TypeAny;
@@ -98,7 +99,15 @@ public class Define implements Visitor
     @Override
     public void visit(TypeOctets type)
     {
-        ps.println(this.prefix + "meta.common.io.Octets " + this.varName + " = new meta.common.io.Octets();");
+        String packageParent = OceanGenManager.getInstance().getPackageParent();
+        if (null == packageParent || packageParent.isEmpty())
+        {
+            ps.println(this.prefix + "common.Octets " + this.varName + " = new common.Octets();");
+        }
+        else
+        {
+            ps.println(this.prefix + "meta.common.io.Octets " + this.varName + " = new meta.common.io.Octets();");
+        }
     }
 
     @Override
