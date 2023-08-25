@@ -31,7 +31,11 @@ public final class ${className}  extends AdapterBase<${tableValueBoxingName}> im
             ${tableName}.add(tableKey, createBean(value));
             return true;
         }
+        <#if packageName?? >
         data.modify((meta.common.io.Octets)value);
+        <#else>
+        data.modify((common.Octets)value);
+        </#if>
         return true;
     }
 
@@ -48,7 +52,11 @@ public final class ${className}  extends AdapterBase<${tableValueBoxingName}> im
     }
 
     @Override
+    <#if packageName?? >
     public void modify(${tableKeyType} tableKey, meta.common.io.Octets octets)
+    <#else>
+    public void modify(${tableKeyType} tableKey, common.Octets octets)
+    </#if>
     {
         ${tableName}.get(tableKey).modify(octets);
     }

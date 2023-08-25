@@ -6,7 +6,11 @@ package ${packageName}.ocean.table;
 package ocean.table;
 </#if>
 
+<#if packageName?? >
 import meta.common.io.Octets;
+<#else>
+import common.Octets;
+</#if>
 import sothoth.ocean.tablemodel.OceanTable;
 import sothoth.ocean.tablemodel.Storage;
 import sothoth.ocean.tablemodel.Table;

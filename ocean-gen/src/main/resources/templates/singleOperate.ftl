@@ -12,6 +12,9 @@ public interface SingleOperate<TK,MK,V>
     void add(TK tableKey, MK mapKey, Object value);
     void replace(TK tableKey, MK mapKey,Object value);
     void del(TK tableKey, MK mapKey);
+    <#if packageName?? >
     void modify(TK tableKey, MK mapKey, meta.common.io.Octets octets);
-
+    <#else>
+    void modify(TK tableKey, MK mapKey, common.Octets octets);
+    </#if>
 }

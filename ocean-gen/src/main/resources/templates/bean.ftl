@@ -7,9 +7,14 @@ package ${packageName}.ocean.bean;
 package ocean.bean;
 </#if>
 
+<#if packageName?? >
 import meta.common.io.Octets;
-import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Bean;
+<#else>
+import common.Octets;
+import ocean.Bean;
+</#if>
+import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;

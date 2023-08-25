@@ -43,7 +43,11 @@ public final class ${className} extends AdapterBase<${firstMapValueType}> implem
             data.get${firstMapVariableName}().put(mapKey,createBean(value));
             return;
         }
+        <#if packageName?? >
         data.get${firstMapVariableName}().get(mapKey).modify((meta.common.io.Octets)value);
+        <#else>
+        data.get${firstMapVariableName}().get(mapKey).modify((common.Octets)value);
+        </#if>
     }
 
     @Override
@@ -58,7 +62,11 @@ public final class ${className} extends AdapterBase<${firstMapValueType}> implem
     }
 
     @Override
+    <#if packageName?? >
     public void modify(${tableKeyType} tableKey, ${firstMapKeyType} mapKey, meta.common.io.Octets octets)
+    <#else>
+    public void modify(${tableKeyType} tableKey, ${firstMapKeyType} mapKey, common.Octets octets)
+    </#if>
     {
         ${tableValueBoxingName} data = ${tableName}.get(tableKey);
         if (!data.get${firstMapVariableName}().containsKey(mapKey))

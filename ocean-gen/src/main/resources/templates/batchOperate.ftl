@@ -12,6 +12,9 @@ public interface BatchOperate<K,V>
     boolean add(K tableKey, Object value);
     boolean replace(K tableKey, Object value);
     void del(K tableKey);
+    <#if packageName?? >
     void modify(K tableKey, meta.common.io.Octets octets);
-
+    <#else>
+    void modify(K tableKey, common.Octets octets);
+    </#if>
 }

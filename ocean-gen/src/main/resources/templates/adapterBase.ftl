@@ -6,8 +6,14 @@ package ${packageName}.ocean.datasync;
 package ocean.datasync;
 </#if>
 
+<#if packageName?? >
 import meta.common.io.Octets;
 import sothoth.ocean.base.Bean;
+<#else>
+import common.Octets;
+import ocean.Bean;
+</#if>
+
 public abstract class AdapterBase<T extends Bean>
 {
 
