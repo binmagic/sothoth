@@ -17,7 +17,11 @@ import sothoth.ocean.tablemodel.Table;
 
 public final class ${tableName}
 {
+    <#if packageName?? >
     private static OceanTable<${keyType}, ${valueType}> INS;
+    <#else>
+    private static ocean.OceanTable<${keyType}, ${valueType}> INS;
+    </#if>
 
     private ${tableName}()
     {
@@ -90,7 +94,11 @@ public final class ${tableName}
         INS.lock(keys);
     }
 
+    <#if packageName?? >
     public static Table<${keyType}, ${valueType}> getTable()
+    <#else>
+    public static ocean.Table<${keyType}, ${valueType}> getTable()
+    </#if>
     {
         return INS.getTable();
     }
@@ -104,7 +112,11 @@ public final class ${tableName}
         INS = new Inner${tableName}();
     }
 
+    <#if packageName?? >
     private static final class Inner${tableName} extends sothoth.ocean.tablemodel.OceanTable<${keyType}, ${valueType}>
+    <#else>
+    private static final class Inner${tableName} extends ocean.OceanTable<${keyType}, ${valueType}>
+    </#if>
     {
         private Inner${tableName}()
         {
