@@ -3,8 +3,8 @@
 package sothoth.test.ocean.bean;
 
 import meta.common.io.Octets;
-import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Bean;
+import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
@@ -21,7 +21,8 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
     private meta.common.io.Octets value = new meta.common.io.Octets();
     private java.util.List<meta.common.io.Octets> subRecords = new java.util.ArrayList<meta.common.io.Octets>();
     private java.util.List<meta.common.io.Octets> subRecordsProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "subRecords"), subRecords);
-    private long id;
+    @org.bson.codecs.pojo.annotations.BsonProperty("_id")
+    private long tableKey__;
 
     public OctetsBean()
     {
@@ -53,9 +54,9 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
         return subRecordsProxy;
     }
 
-    public long getId()
+    public long getTableKey__()
     {
-        return id;
+        return tableKey__;
     }
 
     public void setRecordId(int v)
@@ -144,16 +145,16 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(long v)
+    public void setTableKey__(long v)
     {
-        id = v;
+        tableKey__ = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void initId(Object v)
+    public void initTableKey__(Object v)
     {
-        id = (long)v;
+        tableKey__ = (long)v;
     }
 
     @Override
@@ -171,7 +172,7 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
         {
             subRecords.add(data.subRecords.get(i).copy());
         }
-        id = data.id;
+        tableKey__ = data.tableKey__;
         return this;
     }
 
@@ -239,7 +240,7 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
         map.put("recordId", recordId);
         map.put("value", value);
         map.put("subRecords", subRecords);
-        map.put("id", id);
+        map.put("tableKey__", tableKey__);
         return map;
     }
 

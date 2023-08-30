@@ -4,6 +4,7 @@ package sothoth.test.ocean.datasync;
 
 import meta.common.io.Octets;
 import sothoth.ocean.base.Bean;
+
 public abstract class AdapterBase<T extends Bean>
 {
 

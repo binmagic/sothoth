@@ -200,15 +200,22 @@ public final class Ocean
         }
 
         LOGGER.info("start to shutdown flush executor");
-        flushExecutor.execute(() -> flush(true));
-        flushExecutor.execute(this::flushHotKeys);
-
+        try
+        {
+            flushExecutor.submit(() -> flush(true)).get();
+            flushExecutor.submit(this::flushHotKeys).get();
+        }
+        catch (Exception e)
+        {
+            LOGGER.error("shut down error: ", e);
+        }
         flushExecutor.shutdown();
         while (!flushExecutor.awaitTermination(1, TimeUnit.SECONDS))
         {
             LOGGER.info("waiting ocean flush executor shutdown ...");
         }
         LOGGER.info("shutdown flush executor success");
+        Thread.sleep(1000);
 
         oceanDb.shutdown();
     }
@@ -350,8 +357,7 @@ public final class Ocean
 
     private void flushHotKeys()
     {
-        this.tableManager.getAllTable().parallelStream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t)
-                .forEach(Flushable::flushHotKeys);
+        this.tableManager.getAllTable().parallelStream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t).forEach(Flushable::flushHotKeys);
     }
 
     /**

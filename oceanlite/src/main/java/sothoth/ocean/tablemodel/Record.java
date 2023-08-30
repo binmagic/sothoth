@@ -56,7 +56,7 @@ public final class Record<K, V> extends Bean
         }
         if (value instanceof WithID)
         {
-            ((WithID)value).initId(key);
+            ((WithID)value).initTableKey__(key);
         }
     }
 

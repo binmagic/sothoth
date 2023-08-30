@@ -27,27 +27,28 @@ public final class OctetsTestTable
 
     public static void set(Long key, sothoth.test.ocean.bean.OctetsBean value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         INS.set(key, value);
     }
 
     public static void put(Long key, sothoth.test.ocean.bean.OctetsBean value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         INS.put(key, value);
     }
 
     public static boolean add(Long key, sothoth.test.ocean.bean.OctetsBean value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         return INS.add(key, value);
     }
 
     public static boolean replace(Long key, sothoth.test.ocean.bean.OctetsBean value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         return INS.replace(key, value);
     }
+
 
     public static void modify(Long key, Octets oc)
     {
@@ -83,7 +84,7 @@ public final class OctetsTestTable
         INS = new InnerOctetsTestTable();
     }
 
-    private static final class InnerOctetsTestTable extends sothoth.ocean.tablemodel.OceanTable<Long, sothoth.test.ocean.bean.OctetsBean>
+    private static final class InnerOctetsTestTable extends OceanTable<Long, sothoth.test.ocean.bean.OctetsBean>
     {
         private InnerOctetsTestTable()
         {

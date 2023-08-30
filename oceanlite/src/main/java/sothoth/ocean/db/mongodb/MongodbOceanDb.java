@@ -342,23 +342,31 @@ public class MongodbOceanDb implements OceanDb
         tableName2WriteModel.entrySet().parallelStream().forEach(entry -> {
             String tableName = entry.getKey();
             List operations = entry.getValue();
-            if (operations.size() <= maxWriteBatchSize)
+            try
             {
-                database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
-                if (LOGGER.isDebugEnabled())
+                if (operations.size() <= maxWriteBatchSize)
                 {
-                    logWriteKeys(tableName, operations);
-                }
-            }
-            else
-            {
-                splitBatchBulk(operations, subList -> {
-                    database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(subList, new BulkWriteOptions().ordered(false));
+
+                    database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
                     if (LOGGER.isDebugEnabled())
                     {
-                        logWriteKeys(tableName, subList);
+                        logWriteKeys(tableName, operations);
                     }
-                });
+                }
+                else
+                {
+                    splitBatchBulk(operations, subList -> {
+                        database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(subList, new BulkWriteOptions().ordered(false));
+                        if (LOGGER.isDebugEnabled())
+                        {
+                            logWriteKeys(tableName, subList);
+                        }
+                    });
+                }
+            }
+            catch (Exception e)
+            {
+                LOGGER.error("write mongodb error!", e);
             }
         });
 
@@ -522,7 +530,7 @@ public class MongodbOceanDb implements OceanDb
                     collection.insertMany(values, new InsertManyOptions().ordered(false));
                     if (LOGGER.isDebugEnabled())
                     {
-                        List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("id")).collect(Collectors.toList());
+                        List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("tableKey__")).collect(Collectors.toList());
                         LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, idList);
                     }
                 }
@@ -536,7 +544,7 @@ public class MongodbOceanDb implements OceanDb
                             List<Object> idList = new ArrayList<>();
                             for (Object subItem : subList)
                             {
-                                Object id = ((ValueMap)subItem).toValueMap().get("id");
+                                Object id = ((ValueMap)subItem).toValueMap().get("tableKey__");
                                 if (id != null)
                                 {
                                     idList.add(id);
@@ -549,7 +557,7 @@ public class MongodbOceanDb implements OceanDb
             }
             catch (Exception ex)
             {
-                List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("id")).collect(Collectors.toList());
+                List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("tableKey__")).collect(Collectors.toList());
                 LOGGER.error("[Mongodb][insertMany][name={}][keys={}]", tableName, idList, ex);
             }
         });
@@ -570,7 +578,7 @@ public class MongodbOceanDb implements OceanDb
             catch (Exception e)
             {
                 List<Object> idList = values.stream().map(cr -> getId(cr.filterBson)).collect(Collectors.toList());
-                List<Object> idList2 = values.stream().map(each -> ((ValueMap)each.value).toValueMap().get("id")).collect(Collectors.toList());
+                List<Object> idList2 = values.stream().map(each -> ((ValueMap)each.value).toValueMap().get("tableKey__")).collect(Collectors.toList());
                 LOGGER.error("[Mongodb][bulkReplace][name={}][keys={}][realIds={}]", tableName, idList, idList2, e);
             }
         });

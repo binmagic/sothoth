@@ -3,8 +3,8 @@
 package sothoth.test.ocean.bean;
 
 import meta.common.io.Octets;
-import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Bean;
+import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
@@ -21,7 +21,10 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
     private int createTime;
     private java.util.List<String> friendList = new java.util.ArrayList<String>();
     private java.util.List<String> friendListProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "friendList"), friendList);
+    @org.bson.codecs.pojo.annotations.BsonProperty("id")
     private String id = "";
+    @org.bson.codecs.pojo.annotations.BsonProperty("_id")
+    private String tableKey__ = "";
 
     public AccountData()
     {
@@ -56,6 +59,11 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
     public String getId()
     {
         return id;
+    }
+
+    public String getTableKey__()
+    {
+        return tableKey__;
     }
 
     public void setRoleId(long v)
@@ -142,18 +150,56 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
         friendList.addAll(v);
     }
 
-    @Deprecated
-    // This method does not support transactions, can not be rolled back, use with caution!
     public void setId(String v)
+    {
+        if (java.util.Objects.equals(id, v))
+        {
+            return;
+        }
+        if (sothoth.ocean.tablemodel.TableManager.isLoading())
+        {
+            id = v;
+            return;
+        }
+        if (Procedure.isInProcedure())
+        {
+            Transaction.current().addLog(new Field(this, "id")
+            {
+                @Override
+                public Log createLog()
+                {
+                    return new BasicLog<String>(this, id, v)
+                    {
+                        @Override
+                        public void rollback()
+                        {
+                            id = old;
+                        }
+                    };
+                }
+            });
+        }
+    
+        id = v;
+    }
+
+    public void initId(String v)
     {
         id = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void initId(Object v)
+    public void setTableKey__(String v)
     {
-        id = (String)v;
+        tableKey__ = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initTableKey__(Object v)
+    {
+        tableKey__ = (String)v;
     }
 
     @Override
@@ -172,6 +218,7 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
             friendList.add(data.friendList.get(i));
         }
         id = data.id;
+        tableKey__ = data.tableKey__;
         return this;
     }
 
@@ -185,6 +232,7 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
         {
             oc.push(v);
         }
+        oc.push(id);
         return oc;
     }
 
@@ -199,6 +247,7 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
             v = oc.popString();
             friendList.add(v);
         }
+        id = oc.popString();
         return oc;
     }
 
@@ -229,6 +278,7 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
                 friendListProxy.remove(size);
             }
         }
+        setId(oc.popString());
         return oc;
     }
 
@@ -240,16 +290,18 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
         map.put("createTime", createTime);
         map.put("friendList", friendList);
         map.put("id", id);
+        map.put("tableKey__", tableKey__);
         return map;
     }
 
     @Override
-    public java.util.Map<String, Change> initChanges()
+    public Map<String, Change> initChanges()
     {
-        java.util.Map<String, Change> changesMap = new java.util.HashMap<>();
+        Map<String, Change> changesMap = new HashMap<>();
         changesMap.put("roleId", new sothoth.ocean.base.change.BasicChange<Long>());
         changesMap.put("createTime", new sothoth.ocean.base.change.BasicChange<Integer>());
-        changesMap.put("friendList", new sothoth.ocean.base.Change());
+        changesMap.put("friendList", new Change());
+        changesMap.put("id", new sothoth.ocean.base.change.BasicChange<String>());
         return changesMap;
     }
 }

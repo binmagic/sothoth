@@ -40,7 +40,7 @@ public final class ${tableName}
     public static void set(${keyType} key, ${valueType} value)
     {
         <#if isValueBeanType == "true">
-        value.setId(key);
+        value.setTableKey__(key);
         </#if>
         INS.set(key, value);
     }
@@ -48,7 +48,7 @@ public final class ${tableName}
     public static void put(${keyType} key, ${valueType} value)
     {
         <#if isValueBeanType == "true">
-        value.setId(key);
+        value.setTableKey__(key);
         </#if>
         INS.put(key, value);
     }
@@ -56,7 +56,7 @@ public final class ${tableName}
     public static boolean add(${keyType} key, ${valueType} value)
     {
         <#if isValueBeanType == "true">
-        value.setId(key);
+        value.setTableKey__(key);
         </#if>
         return INS.add(key, value);
     }
@@ -64,10 +64,17 @@ public final class ${tableName}
     public static boolean replace(${keyType} key, ${valueType} value)
     {
         <#if isValueBeanType == "true">
-        value.setId(key);
+        value.setTableKey__(key);
         </#if>
         return INS.replace(key, value);
     }
+
+    <#if isIncrement>
+    public static ${keyType} insert(${valueType} value)
+    {
+        return INS.insert(value);
+    }
+    </#if>
 
     public static void modify(${keyType} key, Octets oc)
     {

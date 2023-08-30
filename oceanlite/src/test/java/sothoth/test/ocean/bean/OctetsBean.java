@@ -3,8 +3,8 @@
 package sothoth.test.ocean.bean;
 
 import meta.common.io.Octets;
-import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Bean;
+import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
@@ -18,10 +18,11 @@ import java.util.Map;
 public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.base.WithID
 {
     private int recordId;
-    private meta.common.io.Octets value = new meta.common.io.Octets();
-    private java.util.List<meta.common.io.Octets> subRecords = new java.util.ArrayList<meta.common.io.Octets>();
-    private java.util.List<meta.common.io.Octets> subRecordsProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "subRecords"), subRecords);
-    private long id;
+    private Octets value = new Octets();
+    private java.util.List<Octets> subRecords = new java.util.ArrayList<Octets>();
+    private java.util.List<Octets> subRecordsProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "subRecords"), subRecords);
+    @org.bson.codecs.pojo.annotations.BsonProperty("_id")
+    private long tableKey__;
 
     public OctetsBean()
     {
@@ -43,19 +44,19 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
         return recordId;
     }
 
-    public meta.common.io.Octets getValue()
+    public Octets getValue()
     {
         return value;
     }
 
-    public java.util.List<meta.common.io.Octets> getSubRecords()
+    public java.util.List<Octets> getSubRecords()
     {
         return subRecordsProxy;
     }
 
-    public long getId()
+    public long getTableKey__()
     {
-        return id;
+        return tableKey__;
     }
 
     public void setRecordId(int v)
@@ -96,7 +97,7 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
         recordId = v;
     }
 
-    public void setValue(meta.common.io.Octets v)
+    public void setValue(Octets v)
     {
         if (java.util.Objects.equals(value, v))
         {
@@ -114,7 +115,7 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<meta.common.io.Octets>(this, value, v)
+                    return new BasicLog<Octets>(this, value, v)
                     {
                         @Override
                         public void rollback()
@@ -129,14 +130,14 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
         value = v;
     }
 
-    public void initValue(meta.common.io.Octets v)
+    public void initValue(Octets v)
     {
         value = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setSubRecords(java.util.ArrayList<meta.common.io.Octets> v)
+    public void setSubRecords(java.util.ArrayList<Octets> v)
     {
         subRecords.clear();
         subRecords.addAll(v);
@@ -144,16 +145,16 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(long v)
+    public void setTableKey__(long v)
     {
-        id = v;
+        tableKey__ = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void initId(Object v)
+    public void initTableKey__(Object v)
     {
-        id = (long)v;
+        tableKey__ = (long)v;
     }
 
     @Override
@@ -171,7 +172,7 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
         {
             subRecords.add(data.subRecords.get(i).copy());
         }
-        id = data.id;
+        tableKey__ = data.tableKey__;
         return this;
     }
 
@@ -181,7 +182,7 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
         oc.push(recordId);
         oc.push(value);
         oc.push(subRecords.size());
-        for (meta.common.io.Octets  v : subRecords)
+        for (Octets  v : subRecords)
         {
             oc.push(v);
         }
@@ -195,7 +196,7 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
         value = oc.popOctets();
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            meta.common.io.Octets v = new meta.common.io.Octets();
+            Octets v = new Octets();
             v = oc.popOctets();
             subRecords.add(v);
         }
@@ -210,7 +211,7 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
             int size = oc.popInt();
             for (int i = 0; i < size; ++i)
             {
-                meta.common.io.Octets v = new meta.common.io.Octets();
+                Octets v = new Octets();
                 v = oc.popOctets();
                 if (subRecordsProxy.size() > i)
                 {
@@ -239,17 +240,17 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
         map.put("recordId", recordId);
         map.put("value", value);
         map.put("subRecords", subRecords);
-        map.put("id", id);
+        map.put("tableKey__", tableKey__);
         return map;
     }
 
     @Override
-    public java.util.Map<String, Change> initChanges()
+    public Map<String, Change> initChanges()
     {
-        java.util.Map<String, Change> changesMap = new java.util.HashMap<>();
+        Map<String, Change> changesMap = new HashMap<>();
         changesMap.put("recordId", new sothoth.ocean.base.change.BasicChange<Integer>());
-        changesMap.put("value", new sothoth.ocean.base.Change());
-        changesMap.put("subRecords", new sothoth.ocean.base.Change());
+        changesMap.put("value", new Change());
+        changesMap.put("subRecords", new Change());
         return changesMap;
     }
 }

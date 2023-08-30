@@ -1,8 +1,5 @@
 package oceangen.visitor;
 
-import java.io.PrintStream;
-import java.util.List;
-
 import oceangen.OceanGenManager;
 import oceangen.types.Bean;
 import oceangen.types.Type;
@@ -19,6 +16,9 @@ import oceangen.types.TypeOctets;
 import oceangen.types.TypeSet;
 import oceangen.types.TypeShort;
 import oceangen.types.TypeString;
+
+import java.io.PrintStream;
+import java.util.List;
 
 public class Define implements Visitor
 {
@@ -83,6 +83,7 @@ public class Define implements Visitor
     public void visit(TypeString type)
     {
         StringBuilder sb = new StringBuilder();
+        tryAddBsonProperty(sb);
         sb.append(this.prefix + TypeName.get(type) + " " + this.varName);
         if (this.initValue != null)
         {
@@ -118,9 +119,8 @@ public class Define implements Visitor
         ps.println(String.format("%sjava.util.List<%s> %s = new %s();", this.prefix, valueBoxingName, this.varName, typeName));
         if (log)
         {
-            ps.println(
-                String.format("%sjava.util.List<%s> %sProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, \"%s\"), %3$s);", this.prefix, valueBoxingName,
-                    this.varName, varName));
+            ps.println(String.format("%sjava.util.List<%s> %sProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, \"%s\"), %3$s);", this.prefix,
+                    valueBoxingName, this.varName, varName));
         }
     }
 
@@ -133,9 +133,8 @@ public class Define implements Visitor
 
         if (log)
         {
-            ps.println(
-                String.format("%sjava.util.Set<%s> %sProxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, \"%s\"), %3$s);", this.prefix, valueBoxingName,
-                    this.varName, varName));
+            ps.println(String.format("%sjava.util.Set<%s> %sProxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, \"%s\"), %3$s);", this.prefix,
+                    valueBoxingName, this.varName, varName));
         }
     }
 
@@ -148,8 +147,9 @@ public class Define implements Visitor
         ps.println(String.format("%sjava.util.Map<%s, %s> %s = new %s();", this.prefix, keyBoxingName, valueBoxingName, this.varName, typeName));
         if (log)
         {
-            ps.println(String.format("%sjava.util.Map<%s, %s> %sProxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, \"%4$s\"), %4$s);", this.prefix,
-                keyBoxingName, valueBoxingName, this.varName));
+            ps.println(
+                    String.format("%sjava.util.Map<%s, %s> %sProxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, \"%4$s\"), %4$s);", this.prefix,
+                            keyBoxingName, valueBoxingName, this.varName));
         }
     }
 
@@ -207,6 +207,7 @@ public class Define implements Visitor
     private void defineBasic(Type type)
     {
         StringBuilder sb = new StringBuilder();
+        tryAddBsonProperty(sb);
         sb.append(this.prefix + getTypeName(type) + " " + this.varName);
         if (this.initValue != null)
         {
@@ -214,6 +215,18 @@ public class Define implements Visitor
         }
         sb.append(";");
         ps.println(sb);
+    }
+
+    private void tryAddBsonProperty(StringBuilder sb)
+    {
+        if (this.varName.equals("tableKey__"))
+        {
+            sb.append("@org.bson.codecs.pojo.annotations.BsonProperty(\"").append("_id").append("\")").append(System.lineSeparator());
+        }
+        if (this.varName.equalsIgnoreCase("id"))
+        {
+            sb.append("@org.bson.codecs.pojo.annotations.BsonProperty(\"").append(this.varName).append("\")").append(System.lineSeparator());
+        }
     }
 
     private void defineNoBasic(Type type)

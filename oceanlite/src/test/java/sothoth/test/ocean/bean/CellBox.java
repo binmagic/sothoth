@@ -3,8 +3,8 @@
 package sothoth.test.ocean.bean;
 
 import meta.common.io.Octets;
-import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Bean;
+import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
@@ -17,12 +17,13 @@ import java.util.Map;
 
 public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.WithID
 {
-    private java.util.Map<Integer, sothoth.test.ocean.bean.Cell> cellInfo = new java.util.HashMap<Integer, sothoth.test.ocean.bean.Cell>();
-    private java.util.Map<Integer, sothoth.test.ocean.bean.Cell> cellInfoProxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "cellInfo"), cellInfo);
+    private Map<Integer, Cell> cellInfo = new HashMap<Integer, Cell>();
+    private Map<Integer, Cell> cellInfoProxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "cellInfo"), cellInfo);
     private long version;
     private java.util.List<Long> numberList = new java.util.ArrayList<Long>();
     private java.util.List<Long> numberListProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "numberList"), numberList);
-    private long id;
+    @org.bson.codecs.pojo.annotations.BsonProperty("_id")
+    private long tableKey__;
 
     public CellBox()
     {
@@ -39,7 +40,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         assign(data);
     }
 
-    public java.util.Map<Integer, sothoth.test.ocean.bean.Cell> getCellInfo()
+    public Map<Integer, Cell> getCellInfo()
     {
         return cellInfoProxy;
     }
@@ -54,14 +55,14 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         return numberListProxy;
     }
 
-    public long getId()
+    public long getTableKey__()
     {
-        return id;
+        return tableKey__;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setCellInfo(java.util.HashMap<Integer, sothoth.test.ocean.bean.Cell> v)
+    public void setCellInfo(HashMap<Integer, Cell> v)
     {
         cellInfo.clear();
         cellInfo.putAll(v);
@@ -115,16 +116,16 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(long v)
+    public void setTableKey__(long v)
     {
-        id = v;
+        tableKey__ = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void initId(Object v)
+    public void initTableKey__(Object v)
     {
-        id = (long)v;
+        tableKey__ = (long)v;
     }
 
     @Override
@@ -136,7 +137,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
 
     public CellBox assign(CellBox data)
     {
-        for (java.util.Map.Entry<Integer, sothoth.test.ocean.bean.Cell> entry : data.cellInfo.entrySet())
+        for (Map.Entry<Integer, Cell> entry : data.cellInfo.entrySet())
         {
             cellInfo.put(entry.getKey(), new Cell(entry.getValue(), this, "cellInfo", entry.getKey()));
         }
@@ -145,7 +146,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         {
             numberList.add(data.numberList.get(i));
         }
-        id = data.id;
+        tableKey__ = data.tableKey__;
         return this;
     }
 
@@ -153,7 +154,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
     public Octets marshal(Octets oc)
     {
         oc.push(cellInfo.size());
-        for (java.util.Map.Entry<Integer, sothoth.test.ocean.bean.Cell> entry : cellInfo.entrySet())
+        for (Map.Entry<Integer, Cell> entry : cellInfo.entrySet())
         {
             oc.push(entry.getKey());
             oc.push(entry.getValue());
@@ -174,7 +175,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         {
             int k;
             k = oc.popInt();
-            sothoth.test.ocean.bean.Cell v = new sothoth.test.ocean.bean.Cell(this, "cellInfo", k);
+            Cell v = new Cell(this, "cellInfo", k);
             oc.pop(v);
             cellInfo.put(k, v);
         }
@@ -202,7 +203,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
                 }
                 else
                 {
-                    sothoth.test.ocean.bean.Cell v = new sothoth.test.ocean.bean.Cell();
+                    Cell v = new Cell();
                     oc.pop(v);
                     cellInfoProxy.put(k, v);
                 }
@@ -211,7 +212,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
             }
             if (cellInfoProxy.size() > keys.size())
             {
-                java.util.Iterator<Map.Entry<Integer, sothoth.test.ocean.bean.Cell>> iterator = cellInfoProxy.entrySet().iterator();
+                java.util.Iterator<Map.Entry<Integer, Cell>> iterator = cellInfoProxy.entrySet().iterator();
                 while (iterator.hasNext())
                 {
                     if (!keys.contains(iterator.next().getKey()))
@@ -255,17 +256,17 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         map.put("cellInfo", cellInfo);
         map.put("version", version);
         map.put("numberList", numberList);
-        map.put("id", id);
+        map.put("tableKey__", tableKey__);
         return map;
     }
 
     @Override
-    public java.util.Map<String, Change> initChanges()
+    public Map<String, Change> initChanges()
     {
-        java.util.Map<String, Change> changesMap = new java.util.HashMap<>();
-        changesMap.put("cellInfo", new sothoth.ocean.base.change.MapChange<Integer, sothoth.test.ocean.bean.Cell>());
+        Map<String, Change> changesMap = new HashMap<>();
+        changesMap.put("cellInfo", new sothoth.ocean.base.change.MapChange<Integer, Cell>());
         changesMap.put("version", new sothoth.ocean.base.change.BasicChange<Long>());
-        changesMap.put("numberList", new sothoth.ocean.base.Change());
+        changesMap.put("numberList", new Change());
         return changesMap;
     }
 }

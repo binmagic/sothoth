@@ -45,6 +45,7 @@ public final class LongLongTable
         return INS.replace(key, value);
     }
 
+
     public static void modify(Long key, Octets oc)
     {
         Long value = INS.unmarshalValue(oc);

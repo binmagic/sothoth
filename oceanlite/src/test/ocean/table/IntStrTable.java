@@ -45,6 +45,7 @@ public final class IntStrTable
         return INS.replace(key, value);
     }
 
+
     public static void modify(Integer key, Octets oc)
     {
         String value = INS.unmarshalValue(oc);

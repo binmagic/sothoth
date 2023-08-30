@@ -1,16 +1,15 @@
 package oceangen.types;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 import oceangen.Utils;
 import oceangen.visitor.MetaXmlNode;
 import oceangen.visitor.Visitor;
-
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class Bean extends Type
 {
@@ -30,7 +29,7 @@ public class Bean extends Type
         return use;
     }
 
-    public Bean(Element root,String use)
+    public Bean(Element root, String use)
     {
         try
         {
@@ -38,7 +37,7 @@ public class Bean extends Type
             this.use = use;
             if (!Utils.checkName(this.name))
             {
-                throw new RuntimeException("bean name : " + this.name + " is reserverd");
+                throw new RuntimeException("bean name : " + this.name + " is reserved");
             }
 
             if (root.hasAttribute("any"))
@@ -60,11 +59,21 @@ public class Bean extends Type
                 {
                     Variable variable = new Variable(element);
 
+                    if (variable.getName().equals("tableKey__"))
+                    {
+                        throw new RuntimeException("\"tableKey__\" is a reserved var name, do not use it!");
+                    }
+
                     if (this.variables.put(variable.getName(), variable) != null)
                     {
                         throw new RuntimeException("duplicate variable name : " + variable.getName() + " in bean " + this.name);
                     }
 
+                    char firstChar = variable.getName().charAt(0);
+                    if (!(firstChar >= 'a' && firstChar <= 'z'))
+                    {
+                        throw new RuntimeException("variable name : " + variable.getName() + " in bean " + this.name + " should begin with a English letter");
+                    }
                     if (any && !Type.existType(variable.getValueType()))
                     {
                         Type.add(new TypeAny(variable.getValueType()));

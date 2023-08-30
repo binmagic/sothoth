@@ -3,8 +3,8 @@
 package sothoth.test.ocean.bean;
 
 import meta.common.io.Octets;
-import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Bean;
+import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
@@ -168,9 +168,9 @@ public final class InnerBean extends Bean implements ValueMap
     }
 
     @Override
-    public java.util.Map<String, Change> initChanges()
+    public Map<String, Change> initChanges()
     {
-        java.util.Map<String, Change> changesMap = new java.util.HashMap<>();
+        Map<String, Change> changesMap = new HashMap<>();
         changesMap.put("number1", new sothoth.ocean.base.change.BasicChange<Integer>());
         changesMap.put("number2", new sothoth.ocean.base.change.BasicChange<Integer>());
         return changesMap;

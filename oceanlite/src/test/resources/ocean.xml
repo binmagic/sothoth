@@ -20,6 +20,7 @@
         <variable name="roleId" type="long"/>
         <variable name="createTime" type="int"/>
         <variable name="friendList" type="list" value="string"/>
+        <variable name="id" type="string"/>
     </bean>
     
     <table cache="10000" key="string" lock="accountlock" name="AccountFileTable" persist="file" value="AccountData"/>

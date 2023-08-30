@@ -3,8 +3,8 @@
 package sothoth.test.ocean.bean;
 
 import meta.common.io.Octets;
-import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Bean;
+import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
@@ -42,7 +42,8 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
     private java.util.Set<sothoth.test.ocean.bean.ItemBean> beanSet = new java.util.HashSet<sothoth.test.ocean.bean.ItemBean>();
     private java.util.Set<sothoth.test.ocean.bean.ItemBean> beanSetProxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, "beanSet"), beanSet);
     private sothoth.test.ocean.bean.ItemBean mainBean = new sothoth.test.ocean.bean.ItemBean(this, "mainBean", null);
-    private long id;
+    @org.bson.codecs.pojo.annotations.BsonProperty("_id")
+    private long tableKey__;
 
     public ComplexTestBean()
     {
@@ -134,9 +135,9 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         return mainBean;
     }
 
-    public long getId()
+    public long getTableKey__()
     {
-        return id;
+        return tableKey__;
     }
 
     public void setIntNumber(int v)
@@ -380,16 +381,16 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(long v)
+    public void setTableKey__(long v)
     {
-        id = v;
+        tableKey__ = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void initId(Object v)
+    public void initTableKey__(Object v)
     {
-        id = (long)v;
+        tableKey__ = (long)v;
     }
 
     @Override
@@ -446,7 +447,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
             beanSet.add(new ItemBean(v, this, "beanSet", null));
         }
         mainBean = new ItemBean(data.mainBean, this, "mainBean", null);
-        id = data.id;
+        tableKey__ = data.tableKey__;
         return this;
     }
 
@@ -568,7 +569,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            sothoth.test.ocean.bean.ItemBean v = new sothoth.test.ocean.bean.ItemBean(this, "beanList", null);
+            sothoth.test.ocean.bean.ItemBean v = new sothoth.test.ocean.bean.ItemBean(this, "beanList", i);
             oc.pop(v);
             beanList.add(v);
         }
@@ -586,7 +587,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            sothoth.test.ocean.bean.ItemBean v = new sothoth.test.ocean.bean.ItemBean(this, "beanSet", null);
+            sothoth.test.ocean.bean.ItemBean v = new sothoth.test.ocean.bean.ItemBean(this, "beanSet", i);
             oc.pop(v);
             beanSet.add(v);
         }
@@ -860,7 +861,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         map.put("strSet", strSet);
         map.put("beanSet", beanSet);
         map.put("mainBean", mainBean);
-        map.put("id", id);
+        map.put("tableKey__", tableKey__);
         return map;
     }
 

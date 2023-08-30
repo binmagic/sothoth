@@ -24,7 +24,7 @@ public class ProcedureTest extends AbstractOceanTest
         TestBean resultBean = TestMemoryTable.getNoLock(tableKey);
 
         Assert.assertEquals(bean, resultBean);
-        Assert.assertEquals(tableKey, resultBean.getId());
+        Assert.assertEquals(tableKey, resultBean.getTableKey__());
     }
 
     /**
@@ -160,11 +160,11 @@ public class ProcedureTest extends AbstractOceanTest
             protected boolean process()
             {
                 long key = TestMemoryTable.insert(bean);
-                bean.setId(key);
+                bean.setTableKey__(key);
                 return true;
             }
         }.call();
-        TestBean result = TestMemoryTable.getNoLock(bean.getId());
+        TestBean result = TestMemoryTable.getNoLock(bean.getTableKey__());
         Assert.assertSame(bean, result);
     }
 

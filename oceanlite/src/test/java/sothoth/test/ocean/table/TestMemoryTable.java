@@ -27,25 +27,25 @@ public final class TestMemoryTable
 
     public static void set(Long key, sothoth.test.ocean.bean.TestBean value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         INS.set(key, value);
     }
 
     public static void put(Long key, sothoth.test.ocean.bean.TestBean value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         INS.put(key, value);
     }
 
     public static boolean add(Long key, sothoth.test.ocean.bean.TestBean value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         return INS.add(key, value);
     }
 
     public static boolean replace(Long key, sothoth.test.ocean.bean.TestBean value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         return INS.replace(key, value);
     }
 
@@ -88,7 +88,7 @@ public final class TestMemoryTable
         INS = new InnerTestMemoryTable();
     }
 
-    private static final class InnerTestMemoryTable extends sothoth.ocean.tablemodel.OceanTable<Long, sothoth.test.ocean.bean.TestBean>
+    private static final class InnerTestMemoryTable extends OceanTable<Long, sothoth.test.ocean.bean.TestBean>
     {
         private InnerTestMemoryTable()
         {

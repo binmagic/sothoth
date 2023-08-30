@@ -45,6 +45,7 @@ public final class StrIntTable
         return INS.replace(key, value);
     }
 
+
     public static void modify(String key, Octets oc)
     {
         Integer value = INS.unmarshalValue(oc);
@@ -80,7 +81,7 @@ public final class StrIntTable
         INS = new InnerStrIntTable();
     }
 
-    private static final class InnerStrIntTable extends sothoth.ocean.tablemodel.OceanTable<String, Integer>
+    private static final class InnerStrIntTable extends OceanTable<String, Integer>
     {
         private InnerStrIntTable()
         {

@@ -27,27 +27,28 @@ public final class NumberMongodbTable
 
     public static void set(Long key, sothoth.test.ocean.bean.NumberBox value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         INS.set(key, value);
     }
 
     public static void put(Long key, sothoth.test.ocean.bean.NumberBox value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         INS.put(key, value);
     }
 
     public static boolean add(Long key, sothoth.test.ocean.bean.NumberBox value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         return INS.add(key, value);
     }
 
     public static boolean replace(Long key, sothoth.test.ocean.bean.NumberBox value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         return INS.replace(key, value);
     }
+
 
     public static void modify(Long key, Octets oc)
     {
@@ -83,7 +84,7 @@ public final class NumberMongodbTable
         INS = new InnerNumberMongodbTable();
     }
 
-    private static final class InnerNumberMongodbTable extends sothoth.ocean.tablemodel.OceanTable<Long, sothoth.test.ocean.bean.NumberBox>
+    private static final class InnerNumberMongodbTable extends OceanTable<Long, sothoth.test.ocean.bean.NumberBox>
     {
         private InnerNumberMongodbTable()
         {

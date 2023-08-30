@@ -22,12 +22,12 @@ public class RecordTest extends AbstractOceanTest
         final long tableKey = 19L;
         final int userId = 200;
         TestBean bean = new TestBean();
-        bean.setId(tableKey);
+        bean.setTableKey__(tableKey);
         bean.setUserId(userId);
         Record<Long, TestBean> record = new Record<>(TestMongodbTable.getTable(), tableKey, bean, DbState.UNKNOWN);
         TestBean duplicateBean = record.duplicate().getValue();
 
-        Assert.assertEquals(tableKey, duplicateBean.getId());
+        Assert.assertEquals(tableKey, duplicateBean.getTableKey__());
         Assert.assertEquals(userId, duplicateBean.getUserId());
     }
 

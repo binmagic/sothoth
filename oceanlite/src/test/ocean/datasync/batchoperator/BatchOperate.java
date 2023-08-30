@@ -9,5 +9,4 @@ public interface BatchOperate<K,V>
     boolean replace(K tableKey, Object value);
     void del(K tableKey);
     void modify(K tableKey, meta.common.io.Octets octets);
-
 }

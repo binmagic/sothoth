@@ -27,27 +27,28 @@ public final class AccountFileTable
 
     public static void set(String key, sothoth.test.ocean.bean.AccountData value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         INS.set(key, value);
     }
 
     public static void put(String key, sothoth.test.ocean.bean.AccountData value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         INS.put(key, value);
     }
 
     public static boolean add(String key, sothoth.test.ocean.bean.AccountData value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         return INS.add(key, value);
     }
 
     public static boolean replace(String key, sothoth.test.ocean.bean.AccountData value)
     {
-        value.setId(key);
+        value.setTableKey__(key);
         return INS.replace(key, value);
     }
+
 
     public static void modify(String key, Octets oc)
     {
@@ -83,7 +84,7 @@ public final class AccountFileTable
         INS = new InnerAccountFileTable();
     }
 
-    private static final class InnerAccountFileTable extends sothoth.ocean.tablemodel.OceanTable<String, sothoth.test.ocean.bean.AccountData>
+    private static final class InnerAccountFileTable extends OceanTable<String, sothoth.test.ocean.bean.AccountData>
     {
         private InnerAccountFileTable()
         {

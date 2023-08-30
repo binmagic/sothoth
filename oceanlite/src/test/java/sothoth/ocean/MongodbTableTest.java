@@ -8,20 +8,21 @@ import org.junit.Before;
 import org.junit.Test;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.db.mongodb.MongodbOceanDb;
+import sothoth.test.ocean.bean.AccountData;
 import sothoth.test.ocean.bean.Cell;
 import sothoth.test.ocean.bean.CellBox;
 import sothoth.test.ocean.bean.ComplexTestBean;
-import sothoth.test.ocean.bean.Int2StringTestBean;
 import sothoth.test.ocean.bean.ItemBean;
 import sothoth.test.ocean.bean.OctetsBean;
 import sothoth.test.ocean.bean.TestBean;
+import sothoth.test.ocean.table.AccountMongodbTable;
 import sothoth.test.ocean.table.CellMongodbTable;
 import sothoth.test.ocean.table.ComplexMongodbTable;
-import sothoth.test.ocean.table.Int2StringMongodbTable;
 import sothoth.test.ocean.table.OctetsTestTable;
 import sothoth.test.ocean.table.TestMongodbTable;
 
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -105,6 +106,27 @@ public class MongodbTableTest extends AbstractOceanTest
         Assert.assertEquals(2, queryBean.getBeanList().get(0).getConfigId());
         Assert.assertFalse(queryBean.getBeanSet().isEmpty());
         Assert.assertEquals(4, queryBean.getBeanMap().get(4).getConfigId());
+    }
+    @Test
+    public void testId()
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                String key = new Random().nextInt(9999999)+"";
+                AccountData teamInfo = AccountMongodbTable.get(key);
+                if (teamInfo == null)
+                {
+                    AccountData value = new AccountData();
+                    value.setId("sss");
+                    AccountMongodbTable.add(key, value);
+                }
+
+                return true;
+            }
+        }.call();
     }
 
     @Test
@@ -201,7 +223,7 @@ public class MongodbTableTest extends AbstractOceanTest
         TestBean result = TestMongodbTable.getNoLock(tableKey);
 
         Assert.assertNotNull(result);
-        Assert.assertEquals(tableKey, result.getId());
+        Assert.assertEquals(tableKey, result.getTableKey__());
         Assert.assertEquals(100, result.getUserId());
     }
 
@@ -296,8 +318,8 @@ public class MongodbTableTest extends AbstractOceanTest
 
         Assert.assertNotSame(bean1, bean2);
         Assert.assertNotSame(bean2, result);
-        Assert.assertEquals(bean1.getId(), result.getId());
-        Assert.assertEquals(bean2.getId(), result.getId());
+        Assert.assertEquals(bean1.getTableKey__(), result.getTableKey__());
+        Assert.assertEquals(bean2.getTableKey__(), result.getTableKey__());
         Assert.assertNotEquals(bean1.getUserId(), result.getUserId());
         Assert.assertEquals(bean2.getUserId(), result.getUserId());
     }
@@ -320,7 +342,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 TestBean bean1 = new TestBean();
                 bean1.setUserId(100);
                 addBean(tableKey, bean1);
-                bean1Id.set(bean1.getId());
+                bean1Id.set(bean1.getTableKey__());
                 bean1UserId.set(bean1.getUserId());
                 return true;
             }
@@ -338,7 +360,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 TestBean bean2 = TestMongodbTable.get(tableKey);
                 bean2.setUserId(200);
                 replaceBean(tableKey, bean2);
-                bean2Id.set(bean2.getId());
+                bean2Id.set(bean2.getTableKey__());
                 bean2UserId.set(bean2.getUserId());
                 return true;
             }
@@ -354,7 +376,7 @@ public class MongodbTableTest extends AbstractOceanTest
             protected boolean process() throws Exception
             {
                 TestBean result = TestMongodbTable.getNoLock(tableKey);
-                resultId.set(result.getId());
+                resultId.set(result.getTableKey__());
                 resultUserId.set(result.getUserId());
                 return true;
             }
@@ -391,7 +413,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 itemBean1.setConfigId(100);
                 bean1.getBeanList().add(itemBean1);
                 ComplexMongodbTable.add(tableKey, bean1);
-                bean1Id.set(bean1.getId());
+                bean1Id.set(bean1.getTableKey__());
                 bean1UserId.set(itemBean1.getConfigId());
                 return true;
             }
@@ -410,7 +432,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 ItemBean itemBean = bean2.getBeanList().get(0);
                 itemBean.setConfigId(200);
                 ComplexMongodbTable.replace(tableKey, bean2);
-                bean2Id.set(bean2.getId());
+                bean2Id.set(bean2.getTableKey__());
                 bean2UserId.set(itemBean.getConfigId());
                 return true;
             }
@@ -426,7 +448,7 @@ public class MongodbTableTest extends AbstractOceanTest
             protected boolean process() throws Exception
             {
                 ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
-                resultId.set(result.getId());
+                resultId.set(result.getTableKey__());
                 ItemBean itemBean = result.getBeanList().get(0);
                 resultUserId.set(itemBean.getConfigId());
                 return true;
@@ -464,7 +486,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 itemBean1.setConfigId(100);
                 bean1.getBeanList().add(itemBean1);
                 ComplexMongodbTable.add(tableKey, bean1);
-                bean1Id.set(bean1.getId());
+                bean1Id.set(bean1.getTableKey__());
                 bean1UserId.set(itemBean1.getConfigId());
                 return true;
             }
@@ -484,7 +506,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 itemBean.setConfigId(200);
                 bean2.getBeanList().add(itemBean);
                 ComplexMongodbTable.replace(tableKey, bean2);
-                bean2Id.set(bean2.getId());
+                bean2Id.set(bean2.getTableKey__());
                 bean2UserId.set(itemBean.getConfigId());
                 return true;
             }
@@ -501,7 +523,7 @@ public class MongodbTableTest extends AbstractOceanTest
             protected boolean process() throws Exception
             {
                 ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
-                resultId.set(result.getId());
+                resultId.set(result.getTableKey__());
                 ItemBean itemBean = result.getBeanList().get(0);
                 resultUserId.set(itemBean.getConfigId());
 
@@ -550,7 +572,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 bean1.setStrValue(aaa);
                 ComplexMongodbTable.add(tableKey, bean1);
 
-                bean1Id.set(bean1.getId());
+                bean1Id.set(bean1.getTableKey__());
                 bean1UserId.set(itemBean1.getConfigId());
                 bean1Int.set(bean1.getIntNumber());
                 bean1Str.set(bean1.getStrValue());
@@ -585,7 +607,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 bean2.setStrValue(ccc);
                 bean2.setStrValue(ddd);
 
-                bean2Id.set(bean2.getId());
+                bean2Id.set(bean2.getTableKey__());
                 bean2UserId.set(itemBean.getConfigId());
                 bean2Int.set(bean2.getIntNumber());
                 bean2Str.set(bean2.getStrValue());
@@ -606,7 +628,7 @@ public class MongodbTableTest extends AbstractOceanTest
             protected boolean process() throws Exception
             {
                 ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
-                resultId.set(result.getId());
+                resultId.set(result.getTableKey__());
                 ItemBean itemBean = result.getBeanList().get(0);
                 resultUserId.set(itemBean.getConfigId());
 
@@ -659,7 +681,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 itemBean1.setConfigId(100);
                 bean1.getBeanMap().put(0, itemBean1);
                 ComplexMongodbTable.add(tableKey, bean1);
-                bean1Id.set(bean1.getId());
+                bean1Id.set(bean1.getTableKey__());
                 bean1UserId.set(itemBean1.getConfigId());
                 return true;
             }
@@ -680,7 +702,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 itemBean.setConfigId(300);
                 itemBean.setConfigId(400);
                 ComplexMongodbTable.replace(tableKey, bean2);
-                bean2Id.set(bean2.getId());
+                bean2Id.set(bean2.getTableKey__());
                 bean2UserId.set(itemBean.getConfigId());
 
                 bean2.setIntNumber(1000);
@@ -703,7 +725,7 @@ public class MongodbTableTest extends AbstractOceanTest
             protected boolean process() throws Exception
             {
                 ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
-                resultId.set(result.getId());
+                resultId.set(result.getTableKey__());
                 ItemBean itemBean = result.getBeanMap().get(0);
                 resultUserId.set(itemBean.getConfigId());
                 return true;
@@ -736,7 +758,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 itemBean1.setConfigId(100);
                 bean1.getBeanMap().put(0, itemBean1);
                 ComplexMongodbTable.add(tableKey, bean1);
-                bean1Id.set(bean1.getId());
+                bean1Id.set(bean1.getTableKey__());
                 bean1UserId.set(itemBean1.getConfigId());
                 return true;
             }
@@ -762,7 +784,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 itemBean.setConfigId(400);
 
                 ComplexMongodbTable.replace(tableKey, bean2);
-                bean2Id.set(bean2.getId());
+                bean2Id.set(bean2.getTableKey__());
                 bean2UserId.set(itemBean.getConfigId());
 
                 bean2.setIntNumber(1000);
@@ -785,7 +807,7 @@ public class MongodbTableTest extends AbstractOceanTest
             protected boolean process() throws Exception
             {
                 ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
-                resultId.set(result.getId());
+                resultId.set(result.getTableKey__());
                 ItemBean itemBean = result.getBeanMap().get(0);
                 resultUserId.set(itemBean.getConfigId());
                 return true;
@@ -818,7 +840,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 itemBean1.setConfigId(100);
                 bean1.getBeanMap().put(0, itemBean1);
                 ComplexMongodbTable.add(tableKey, bean1);
-                bean1Id.set(bean1.getId());
+                bean1Id.set(bean1.getTableKey__());
                 bean1UserId.set(itemBean1.getConfigId());
                 return true;
             }
@@ -845,7 +867,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 bean2.getBeanMap().put(0, itemBean);
                 itemBean.setConfigId(400);
 
-                bean2Id.set(bean2.getId());
+                bean2Id.set(bean2.getTableKey__());
                 bean2UserId.set(itemBean.getConfigId());
 
                 bean2.setIntNumber(1000);
@@ -876,7 +898,7 @@ public class MongodbTableTest extends AbstractOceanTest
             protected boolean process() throws Exception
             {
                 ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
-                resultId.set(result.getId());
+                resultId.set(result.getTableKey__());
                 ItemBean itemBean = result.getBeanMap().get(0);
                 resultUserId.set(itemBean.getConfigId());
                 resultInt.set(result.getIntNumber());
@@ -916,7 +938,7 @@ public class MongodbTableTest extends AbstractOceanTest
 
                 ComplexMongodbTable.add(tableKey, bean1);
 
-                bean1Id.set(bean1.getId());
+                bean1Id.set(bean1.getTableKey__());
                 bean1UserId.set(itemBean1.getConfigId());
                 bean1MapSize.set(bean1.getBeanMap().size());
                 return true;
@@ -951,7 +973,7 @@ public class MongodbTableTest extends AbstractOceanTest
 
                 bean2.getBeanMap().clear();
 
-                bean2Id.set(bean2.getId());
+                bean2Id.set(bean2.getTableKey__());
                 bean2MapSize.set(bean2.getBeanMap().size());
 
                 bean2.setIntNumber(1000);
@@ -982,7 +1004,7 @@ public class MongodbTableTest extends AbstractOceanTest
             protected boolean process() throws Exception
             {
                 ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
-                resultId.set(result.getId());
+                resultId.set(result.getTableKey__());
                 resultMapSize.set(result.getBeanMap().size());
                 resultInt.set(result.getIntNumber());
                 resultStr.set(result.getStrValue());
@@ -1031,7 +1053,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 bean1StrSet.add(aaa);
 
                 ComplexMongodbTable.add(tableKey, bean1);
-                bean1Id.set(bean1.getId());
+                bean1Id.set(bean1.getTableKey__());
                 return true;
             }
         }.call();
@@ -1065,7 +1087,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 bean2.getStrSet().add(ddd);
 
                 ComplexMongodbTable.replace(tableKey, bean2);
-                bean2Id.set(bean2.getId());
+                bean2Id.set(bean2.getTableKey__());
                 return true;
             }
         }.call();
@@ -1081,7 +1103,7 @@ public class MongodbTableTest extends AbstractOceanTest
             protected boolean process() throws Exception
             {
                 ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
-                resultId.set(result.getId());
+                resultId.set(result.getTableKey__());
                 resultLongSet.addAll(result.getLongSet());
                 resultStrSet.addAll(result.getStrSet());
                 return true;
@@ -1122,7 +1144,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 bean1.getStrSet().add(aaa);
 
                 ComplexMongodbTable.add(tableKey, bean1);
-                bean1Id.set(bean1.getId());
+                bean1Id.set(bean1.getTableKey__());
                 return true;
             }
         }.call();
@@ -1160,7 +1182,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 bean2.getStrSet().clear();
 
                 ComplexMongodbTable.replace(tableKey, bean2);
-                bean2Id.set(bean2.getId());
+                bean2Id.set(bean2.getTableKey__());
                 bean2LongSetSize.set(bean2.getLongSet().size());
                 bean2StrSetSize.set(bean2.getStrSet().size());
                 return true;
@@ -1178,7 +1200,7 @@ public class MongodbTableTest extends AbstractOceanTest
             protected boolean process() throws Exception
             {
                 ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
-                resultId.set(result.getId());
+                resultId.set(result.getTableKey__());
                 resultLongSetSize.set(result.getLongSet().size());
                 resultStrSetSize.set(result.getStrSet().size());
                 return true;
@@ -1225,7 +1247,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 bean1.setStrValue(aaa);
                 ComplexMongodbTable.add(tableKey, bean1);
 
-                bean1Id.set(bean1.getId());
+                bean1Id.set(bean1.getTableKey__());
                 bean1Int.set(bean1.getIntNumber());
                 bean1Str.set(bean1.getStrValue());
                 return true;
@@ -1270,7 +1292,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 bean2.setStrValue(ccc);
                 bean2.setStrValue(ddd);
 
-                bean2Id.set(bean2.getId());
+                bean2Id.set(bean2.getTableKey__());
                 bean2Int.set(bean2.getIntNumber());
                 bean2Str.set(bean2.getStrValue());
                 return true;
@@ -1290,7 +1312,7 @@ public class MongodbTableTest extends AbstractOceanTest
             protected boolean process() throws Exception
             {
                 ComplexTestBean result = ComplexMongodbTable.getNoLock(tableKey);
-                resultId.set(result.getId());
+                resultId.set(result.getTableKey__());
                 resultLongSet.addAll(result.getLongSet());
                 resultStrSet.addAll(result.getStrSet());
                 resultInt.set(result.getIntNumber());
@@ -1361,8 +1383,8 @@ public class MongodbTableTest extends AbstractOceanTest
         addBean(tableKey, bean);
         this.ocean.flush();
 
-        Int2StringTestBean queryResult = Int2StringMongodbTable.getNoLock(tableKey);
-        Assert.assertEquals(Integer.toString(userId), queryResult.getUserId());
+        //        Int2StringTestBean queryResult = Int2StringMongodbTable.getNoLock(tableKey);
+        //        Assert.assertEquals(Integer.toString(userId), queryResult.getUserId());
     }
 
     @Test
@@ -1401,7 +1423,7 @@ public class MongodbTableTest extends AbstractOceanTest
         MongodbOceanDb mongodbOceanDb = (MongodbOceanDb)OceanDbEnum.MONGODB.getOceanDb();
         String tableName = TestMongodbTable.getTable().getName();
         List<TestBean> testBeanList = mongodbOceanDb.findAllBeanNoLock(tableName, TestBean.class);
-        testBeanList.forEach(bean -> delBean(bean.getId()));
+        testBeanList.forEach(bean -> delBean(bean.getTableKey__()));
 
         // 添加两个新的TestBean
         long tableKey1 = ThreadLocalRandom.current().nextLong();
@@ -1421,8 +1443,8 @@ public class MongodbTableTest extends AbstractOceanTest
         // 验证数据库里只有新添加的两个TestBean
         testBeanList = mongodbOceanDb.findAllBeanNoLock(tableName, TestBean.class);
         Assert.assertEquals(2, testBeanList.size());
-        Assert.assertTrue(testBeanList.stream().anyMatch(bean -> bean.getId() == tableKey1 && bean.getUserId() == userId1));
-        Assert.assertTrue(testBeanList.stream().anyMatch(bean -> bean.getId() == tableKey2 && bean.getUserId() == userId2));
+        Assert.assertTrue(testBeanList.stream().anyMatch(bean -> bean.getTableKey__() == tableKey1 && bean.getUserId() == userId1));
+        Assert.assertTrue(testBeanList.stream().anyMatch(bean -> bean.getTableKey__() == tableKey2 && bean.getUserId() == userId2));
     }
 
     private static void addBean(long beanKey, TestBean bean)

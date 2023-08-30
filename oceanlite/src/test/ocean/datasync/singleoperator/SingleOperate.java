@@ -9,5 +9,4 @@ public interface SingleOperate<TK,MK,V>
     void replace(TK tableKey, MK mapKey,Object value);
     void del(TK tableKey, MK mapKey);
     void modify(TK tableKey, MK mapKey, meta.common.io.Octets octets);
-
 }

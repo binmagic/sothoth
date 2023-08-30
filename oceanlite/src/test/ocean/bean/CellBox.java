@@ -3,8 +3,8 @@
 package sothoth.test.ocean.bean;
 
 import meta.common.io.Octets;
-import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Bean;
+import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
@@ -22,7 +22,8 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
     private long version;
     private java.util.List<Long> numberList = new java.util.ArrayList<Long>();
     private java.util.List<Long> numberListProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "numberList"), numberList);
-    private long id;
+    @org.bson.codecs.pojo.annotations.BsonProperty("_id")
+    private long tableKey__;
 
     public CellBox()
     {
@@ -54,9 +55,9 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         return numberListProxy;
     }
 
-    public long getId()
+    public long getTableKey__()
     {
-        return id;
+        return tableKey__;
     }
 
     @Deprecated
@@ -115,16 +116,16 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(long v)
+    public void setTableKey__(long v)
     {
-        id = v;
+        tableKey__ = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void initId(Object v)
+    public void initTableKey__(Object v)
     {
-        id = (long)v;
+        tableKey__ = (long)v;
     }
 
     @Override
@@ -145,7 +146,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         {
             numberList.add(data.numberList.get(i));
         }
-        id = data.id;
+        tableKey__ = data.tableKey__;
         return this;
     }
 
@@ -255,7 +256,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         map.put("cellInfo", cellInfo);
         map.put("version", version);
         map.put("numberList", numberList);
-        map.put("id", id);
+        map.put("tableKey__", tableKey__);
         return map;
     }
 

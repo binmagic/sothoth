@@ -3,8 +3,8 @@
 package sothoth.test.ocean.bean;
 
 import meta.common.io.Octets;
-import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Bean;
+import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
@@ -33,7 +33,8 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
     private java.util.Map<Integer, Integer> beans5Proxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "beans5"), beans5);
     private java.util.Map<Integer, sothoth.test.ocean.bean.InnerBean> beans6 = new java.util.HashMap<Integer, sothoth.test.ocean.bean.InnerBean>();
     private java.util.Map<Integer, sothoth.test.ocean.bean.InnerBean> beans6Proxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "beans6"), beans6);
-    private long id;
+    @org.bson.codecs.pojo.annotations.BsonProperty("_id")
+    private long tableKey__;
 
     public NumberBox()
     {
@@ -95,9 +96,9 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         return beans6Proxy;
     }
 
-    public long getId()
+    public long getTableKey__()
     {
-        return id;
+        return tableKey__;
     }
 
     @Deprecated
@@ -203,16 +204,16 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setId(long v)
+    public void setTableKey__(long v)
     {
-        id = v;
+        tableKey__ = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void initId(Object v)
+    public void initTableKey__(Object v)
     {
-        id = (long)v;
+        tableKey__ = (long)v;
     }
 
     @Override
@@ -254,7 +255,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         {
             beans6.put(entry.getKey(), new InnerBean(entry.getValue(), this, "beans6", entry.getKey()));
         }
-        id = data.id;
+        tableKey__ = data.tableKey__;
         return this;
     }
 
@@ -322,7 +323,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans2", null);
+            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans2", i);
             oc.pop(v);
             beans2.add(v);
         }
@@ -334,7 +335,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans4", null);
+            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans4", i);
             oc.pop(v);
             beans4.add(v);
         }
@@ -537,7 +538,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         map.put("beans4", beans4);
         map.put("beans5", beans5);
         map.put("beans6", beans6);
-        map.put("id", id);
+        map.put("tableKey__", tableKey__);
         return map;
     }
 

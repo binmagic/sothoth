@@ -201,7 +201,7 @@ public final class OceanGenManager
             Bean bean = beans.get(table.getRawValueType());
             if (bean != null)
             {
-                bean.getVariables().put("id", new Variable("id", keyType, true));
+                bean.getVariables().put("tableKey__", new Variable("tableKey__", keyType, true));
             }
         });
 
@@ -484,6 +484,7 @@ public final class OceanGenManager
         tableMetaData.put("valueType", BoxingName.get(table.getValueType()));
         tableMetaData.put("keyType", BoxingName.get(table.getKeyType()));
         tableMetaData.put("isValueBeanType", String.valueOf(table.getValueType().isBean()));
+        tableMetaData.put("isIncrement", table.isIncrement());
         {
             SimpleGenerator gen = new SimpleGenerator();
             table.getKeyType().accept(new Unmarshal("key", gen));
