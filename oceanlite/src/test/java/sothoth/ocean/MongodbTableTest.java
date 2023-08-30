@@ -107,6 +107,7 @@ public class MongodbTableTest extends AbstractOceanTest
         Assert.assertFalse(queryBean.getBeanSet().isEmpty());
         Assert.assertEquals(4, queryBean.getBeanMap().get(4).getConfigId());
     }
+
     @Test
     public void testId()
     {
@@ -115,7 +116,7 @@ public class MongodbTableTest extends AbstractOceanTest
             @Override
             protected boolean process() throws Exception
             {
-                String key = new Random().nextInt(9999999)+"";
+                String key = new Random().nextInt(9999999) + "";
                 AccountData teamInfo = AccountMongodbTable.get(key);
                 if (teamInfo == null)
                 {
