@@ -29,7 +29,7 @@ public abstract class Procedure extends Task
     private static final List<Result> LISTENERS = new CopyOnWriteArrayList<>();
 
     private static final boolean ID_GEN_OPT = true;
-    protected long id = ID_GEN_OPT ? 0 : NEXT_ID.getAndIncrement();
+    private long id = ID_GEN_OPT ? 0 : NEXT_ID.getAndIncrement();
     private int redoNum = 0;
     private int maxRedoNum = 8;
     private Ocean ocean;

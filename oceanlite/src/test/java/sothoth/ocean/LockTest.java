@@ -59,7 +59,7 @@ public class LockTest extends AbstractOceanTest
             protected boolean process()
             {
                 TestMemoryTable.getNoLock(recordId);
-                Assert.assertEquals(LockStatus.UNLOCK, recordLocks.getLockStatus(recordKey, id));
+                Assert.assertEquals(LockStatus.UNLOCK, recordLocks.getLockStatus(recordKey, getId()));
                 return true;
             }
         }.call();
@@ -77,7 +77,7 @@ public class LockTest extends AbstractOceanTest
             protected boolean process()
             {
                 TestMemoryTable.get(recordId);
-                Assert.assertEquals(LockStatus.LOCK, recordLocks.getLockStatus(recordKey, id));
+                Assert.assertEquals(LockStatus.LOCK, recordLocks.getLockStatus(recordKey, getId()));
                 return true;
             }
         };
