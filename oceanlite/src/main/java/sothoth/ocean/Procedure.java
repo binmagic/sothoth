@@ -57,7 +57,7 @@ public abstract class Procedure extends Task
 
     public final void submit()
     {
-        this.ocean.getSerializedExecutor().addQueueTask(key, this);
+        this.ocean.getSerializedExecutor().addQueueTask(getKey(), this);
     }
 
     public final void submit(int maxRedoNum)
