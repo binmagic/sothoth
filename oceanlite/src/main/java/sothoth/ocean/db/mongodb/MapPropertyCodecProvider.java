@@ -41,6 +41,14 @@ final class MapPropertyCodecProvider implements PropertyCodecProvider
             {
                 return new LongMapCodec(tClass, codec);
             }
+            if (keyType.equals(Byte.class))
+            {
+                return new ByteMapCodec(tClass, codec);
+            }
+            if (keyType.equals(Short.class))
+            {
+                return new ShortMapCodec(tClass, codec);
+            }
         }
         return null;
     }
@@ -194,6 +202,174 @@ final class MapPropertyCodecProvider implements PropertyCodecProvider
         }
 
         private Map<Long, T> getInstance()
+        {
+            if (this.encoderClass.isInterface())
+            {
+                return new HashMap<>();
+            }
+            else
+            {
+                try
+                {
+                    return this.encoderClass.getDeclaredConstructor().newInstance();
+                }
+                catch (Exception e)
+                {
+                    throw new CodecConfigurationException(e.getMessage(), e);
+                }
+            }
+        }
+    }
+
+    /**
+     * 主键是Byte的Map编解码器
+     */
+    private static class ByteMapCodec<T> implements Codec<Map<Byte, T>>
+    {
+        private final Class<Map<Byte, T>> encoderClass;
+        private final Codec<T> codec;
+
+        ByteMapCodec(Class<Map<Byte, T>> encoderClass, Codec<T> codec)
+        {
+            this.encoderClass = encoderClass;
+            this.codec = codec;
+        }
+
+        @Override
+        public void encode(BsonWriter writer, Map<Byte, T> map, EncoderContext encoderContext)
+        {
+            writer.writeStartDocument();
+
+            for (Map.Entry<Byte, T> entry : map.entrySet())
+            {
+                writer.writeName(Byte.toString(entry.getKey()));
+                if (entry.getValue() == null)
+                {
+                    writer.writeNull();
+                }
+                else
+                {
+                    this.codec.encode(writer, entry.getValue(), encoderContext);
+                }
+            }
+
+            writer.writeEndDocument();
+        }
+
+        @Override
+        public Map<Byte, T> decode(BsonReader reader, DecoderContext context)
+        {
+            reader.readStartDocument();
+            Map<Byte, T> map = this.getInstance();
+
+            while (reader.readBsonType() != BsonType.END_OF_DOCUMENT)
+            {
+                if (reader.getCurrentBsonType() == BsonType.NULL)
+                {
+                    map.put(Byte.parseByte(reader.readName()), null);
+                    reader.readNull();
+                }
+                else
+                {
+                    map.put(Byte.parseByte(reader.readName()), this.codec.decode(reader, context));
+                }
+            }
+
+            reader.readEndDocument();
+            return map;
+        }
+
+        @Override
+        public Class<Map<Byte, T>> getEncoderClass()
+        {
+            return this.encoderClass;
+        }
+
+        private Map<Byte, T> getInstance()
+        {
+            if (this.encoderClass.isInterface())
+            {
+                return new HashMap<>();
+            }
+            else
+            {
+                try
+                {
+                    return this.encoderClass.getDeclaredConstructor().newInstance();
+                }
+                catch (Exception e)
+                {
+                    throw new CodecConfigurationException(e.getMessage(), e);
+                }
+            }
+        }
+    }
+
+    /**
+     * 主键是Short的Map编解码器
+     */
+    private static class ShortMapCodec<T> implements Codec<Map<Short, T>>
+    {
+        private final Class<Map<Short, T>> encoderClass;
+        private final Codec<T> codec;
+
+        ShortMapCodec(Class<Map<Short, T>> encoderClass, Codec<T> codec)
+        {
+            this.encoderClass = encoderClass;
+            this.codec = codec;
+        }
+
+        @Override
+        public void encode(BsonWriter writer, Map<Short, T> map, EncoderContext encoderContext)
+        {
+            writer.writeStartDocument();
+
+            for (Map.Entry<Short, T> entry : map.entrySet())
+            {
+                writer.writeName(Short.toString(entry.getKey()));
+                if (entry.getValue() == null)
+                {
+                    writer.writeNull();
+                }
+                else
+                {
+                    this.codec.encode(writer, entry.getValue(), encoderContext);
+                }
+            }
+
+            writer.writeEndDocument();
+        }
+
+        @Override
+        public Map<Short, T> decode(BsonReader reader, DecoderContext context)
+        {
+            reader.readStartDocument();
+            Map<Short, T> map = this.getInstance();
+
+            while (reader.readBsonType() != BsonType.END_OF_DOCUMENT)
+            {
+                if (reader.getCurrentBsonType() == BsonType.NULL)
+                {
+                    map.put(Short.parseShort(reader.readName()), null);
+                    reader.readNull();
+                }
+                else
+                {
+                    map.put(Short.parseShort(reader.readName()), this.codec.decode(reader, context));
+                }
+            }
+
+            reader.readEndDocument();
+            return map;
+        }
+
+        @Override
+        public Class<Map<Short, T>> getEncoderClass()
+        {
+            return this.encoderClass;
+        }
+
+        private Map<Short, T> getInstance()
         {
             if (this.encoderClass.isInterface())
             {
