@@ -104,6 +104,21 @@ public class ValueTranslator
                 value = new StringLongValue((String)key, (Long)value);
             }
         }
+        else if (value instanceof Boolean)
+        {
+            if (key instanceof Integer)
+            {
+                value = new IntBoolValue((Integer)key, (Boolean)value);
+            }
+            else if (key instanceof Long)
+            {
+                value = new LongBoolValue((Long)key, (Boolean)value);
+            }
+            else if (key instanceof String)
+            {
+                value = new StringBoolValue((String)key, (Boolean)value);
+            }
+        }
         return value;
     }
 }
