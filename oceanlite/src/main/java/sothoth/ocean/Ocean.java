@@ -185,17 +185,23 @@ public final class Ocean
     public void stop() throws Exception
     {
         LOGGER.info("ocean stop begin");
-        LOGGER.info("start to shutdown procedure executor");
         if (serializedExecutor != null)
         {
+            LOGGER.info("start to shutdown procedure executor");
             serializedExecutor.shutdown();
         }
+
         if (scheduleExecutor != null)
         {
+            LOGGER.info("start to shutdown schedule executor");
             scheduleExecutor.shutdown();
             if (scheduleExecutor.awaitTermination(1, TimeUnit.SECONDS))
             {
-                LOGGER.info("shutdown procedure executor success");
+                LOGGER.info("shutdown schedule executor success");
+            }
+            else
+            {
+                LOGGER.error("shutdown schedule executor fail");
             }
         }
 
@@ -217,7 +223,9 @@ public final class Ocean
         LOGGER.info("shutdown flush executor success");
         Thread.sleep(1000);
 
+        LOGGER.info("start shutdown ocean db");
         oceanDb.shutdown();
+        LOGGER.info("shutdown ocean db success");
     }
 
     public SerializedRunnableExecutor getSerializedExecutor()

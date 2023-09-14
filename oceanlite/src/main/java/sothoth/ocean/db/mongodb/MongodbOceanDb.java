@@ -346,27 +346,26 @@ public class MongodbOceanDb implements OceanDb
             {
                 if (operations.size() <= maxWriteBatchSize)
                 {
-
-                    database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
                     if (LOGGER.isDebugEnabled())
                     {
                         logWriteKeys(tableName, operations);
                     }
+                    database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
                 }
                 else
                 {
                     splitBatchBulk(operations, subList -> {
-                        database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(subList, new BulkWriteOptions().ordered(false));
                         if (LOGGER.isDebugEnabled())
                         {
                             logWriteKeys(tableName, subList);
                         }
+                        database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(subList, new BulkWriteOptions().ordered(false));
                     });
                 }
             }
             catch (Exception e)
             {
-                LOGGER.error("write mongodb error!", e);
+                LOGGER.error("write mongodb error!tableName=" + tableName, e);
             }
         });
 
