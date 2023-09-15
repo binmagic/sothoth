@@ -7,6 +7,7 @@ public class ValueTranslator
         return clazz.equals(String.class) || clazz.equals(Integer.class) || clazz.equals(Long.class);
     }
 
+    @SuppressWarnings("checkstyle:ReturnCount")
     public static Class<? extends Value<?, ?>> translateClass(Class<?> keyClass, Class<?> clazz)
     {
         if (keyClass.equals(String.class))
