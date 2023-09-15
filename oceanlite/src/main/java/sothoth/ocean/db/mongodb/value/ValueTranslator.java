@@ -23,6 +23,10 @@ public class ValueTranslator
             {
                 return StringLongValue.class;
             }
+            if (clazz.equals(Boolean.class))
+            {
+                return StringBoolValue.class;
+            }
         }
         if (keyClass.equals(Integer.class))
         {
@@ -38,6 +42,10 @@ public class ValueTranslator
             {
                 return IntLongValue.class;
             }
+            if (clazz.equals(Boolean.class))
+            {
+                return IntBoolValue.class;
+            }
         }
         if (keyClass.equals(Long.class))
         {
@@ -52,6 +60,10 @@ public class ValueTranslator
             if (clazz.equals(Long.class))
             {
                 return LongLongValue.class;
+            }
+            if (clazz.equals(Boolean.class))
+            {
+                return LongBoolValue.class;
             }
         }
         return null;
