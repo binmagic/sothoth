@@ -48,13 +48,13 @@ public final class ItemBean extends Bean implements ValueMap
 
     public void setConfigId(int v)
     {
-        if (java.util.Objects.equals(configId, v))
+        if (java.util.Objects.equals(this.configId, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            configId = v;
+            this.configId = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -64,32 +64,32 @@ public final class ItemBean extends Bean implements ValueMap
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, configId, v)
+                    return new BasicLog<Integer>(this, ItemBean.this.configId, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            configId = old;
+                            ItemBean.this.configId = old;
                         }
                     };
                 }
             });
         }
     
-        configId = v;
+        this.configId = v;
     }
 
     public void initConfigId(int v)
     {
-        configId = v;
+        this.configId = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setProperties(java.util.ArrayList<String> v)
     {
-        properties.clear();
-        properties.addAll(v);
+        this.properties.clear();
+        this.properties.addAll(v);
     }
 
     @Override
@@ -101,10 +101,10 @@ public final class ItemBean extends Bean implements ValueMap
 
     public ItemBean assign(ItemBean data)
     {
-        configId = data.configId;
+        this.configId = data.configId;
         for (int i = 0; i < data.properties.size(); i++)
         {
-            properties.add(data.properties.get(i));
+            this.properties.add(data.properties.get(i));
         }
         return this;
     }
@@ -112,9 +112,9 @@ public final class ItemBean extends Bean implements ValueMap
     @Override
     public Octets marshal(Octets oc)
     {
-        oc.push(configId);
-        oc.push(properties.size());
-        for (String  v : properties)
+        oc.push(this.configId);
+        oc.push(this.properties.size());
+        for (String  v : this.properties)
         {
             oc.push(v);
         }
@@ -124,12 +124,12 @@ public final class ItemBean extends Bean implements ValueMap
     @Override
     public Octets unmarshal(Octets oc)
     {
-        configId = oc.popInt();
+        this.configId = oc.popInt();
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             String v = "";
             v = oc.popString();
-            properties.add(v);
+            this.properties.add(v);
         }
         return oc;
     }
@@ -143,21 +143,21 @@ public final class ItemBean extends Bean implements ValueMap
             {
                 String v = "";
                 v = oc.popString();
-                if (propertiesProxy.size() > i)
+                if (this.propertiesProxy.size() > i)
                 {
-                    if (!propertiesProxy.get(i).equals(v))
+                    if (!this.propertiesProxy.get(i).equals(v))
                     {
-                        propertiesProxy.set(i, v);
+                        this.propertiesProxy.set(i, v);
                     }
                 }
                 else
                 {
-                    propertiesProxy.add(v);
+                    this.propertiesProxy.add(v);
                 }
             }
-            for (int i = 0, limit = propertiesProxy.size() - size; i < limit; i++)
+            for (int i = 0, limit = this.propertiesProxy.size() - size; i < limit; i++)
             {
-                propertiesProxy.remove(size);
+                this.propertiesProxy.remove(size);
             }
         }
         return oc;

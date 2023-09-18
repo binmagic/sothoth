@@ -60,13 +60,13 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
 
     public void setVersion(int v)
     {
-        if (java.util.Objects.equals(version, v))
+        if (java.util.Objects.equals(this.version, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            version = v;
+            this.version = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -76,35 +76,35 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, version, v)
+                    return new BasicLog<Integer>(this, Int2StringTestBean.this.version, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            version = old;
+                            Int2StringTestBean.this.version = old;
                         }
                     };
                 }
             });
         }
     
-        version = v;
+        this.version = v;
     }
 
     public void initVersion(int v)
     {
-        version = v;
+        this.version = v;
     }
 
     public void setUserId(String v)
     {
-        if (java.util.Objects.equals(userId, v))
+        if (java.util.Objects.equals(this.userId, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            userId = v;
+            this.userId = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -114,35 +114,35 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<String>(this, userId, v)
+                    return new BasicLog<String>(this, Int2StringTestBean.this.userId, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            userId = old;
+                            Int2StringTestBean.this.userId = old;
                         }
                     };
                 }
             });
         }
     
-        userId = v;
+        this.userId = v;
     }
 
     public void initUserId(String v)
     {
-        userId = v;
+        this.userId = v;
     }
 
     public void setSessionKey(String v)
     {
-        if (java.util.Objects.equals(sessionKey, v))
+        if (java.util.Objects.equals(this.sessionKey, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            sessionKey = v;
+            this.sessionKey = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -152,38 +152,38 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<String>(this, sessionKey, v)
+                    return new BasicLog<String>(this, Int2StringTestBean.this.sessionKey, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            sessionKey = old;
+                            Int2StringTestBean.this.sessionKey = old;
                         }
                     };
                 }
             });
         }
     
-        sessionKey = v;
+        this.sessionKey = v;
     }
 
     public void initSessionKey(String v)
     {
-        sessionKey = v;
+        this.sessionKey = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(long v)
     {
-        tableKey__ = v;
+        this.tableKey__ = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void initTableKey__(Object v)
     {
-        tableKey__ = (long)v;
+        this.tableKey__ = (long)v;
     }
 
     @Override
@@ -195,28 +195,28 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
 
     public Int2StringTestBean assign(Int2StringTestBean data)
     {
-        version = data.version;
-        userId = data.userId;
-        sessionKey = data.sessionKey;
-        tableKey__ = data.tableKey__;
+        this.version = data.version;
+        this.userId = data.userId;
+        this.sessionKey = data.sessionKey;
+        this.tableKey__ = data.tableKey__;
         return this;
     }
 
     @Override
     public Octets marshal(Octets oc)
     {
-        oc.push(version);
-        oc.push(userId);
-        oc.push(sessionKey);
+        oc.push(this.version);
+        oc.push(this.userId);
+        oc.push(this.sessionKey);
         return oc;
     }
 
     @Override
     public Octets unmarshal(Octets oc)
     {
-        version = oc.popInt();
-        userId = oc.popString();
-        sessionKey = oc.popString();
+        this.version = oc.popInt();
+        this.userId = oc.popString();
+        this.sessionKey = oc.popString();
         return oc;
     }
 

@@ -68,13 +68,13 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
 
     public void setRoleId(long v)
     {
-        if (java.util.Objects.equals(roleId, v))
+        if (java.util.Objects.equals(this.roleId, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            roleId = v;
+            this.roleId = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -84,35 +84,35 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Long>(this, roleId, v)
+                    return new BasicLog<Long>(this, AccountData.this.roleId, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            roleId = old;
+                            AccountData.this.roleId = old;
                         }
                     };
                 }
             });
         }
     
-        roleId = v;
+        this.roleId = v;
     }
 
     public void initRoleId(long v)
     {
-        roleId = v;
+        this.roleId = v;
     }
 
     public void setCreateTime(int v)
     {
-        if (java.util.Objects.equals(createTime, v))
+        if (java.util.Objects.equals(this.createTime, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            createTime = v;
+            this.createTime = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -122,43 +122,43 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, createTime, v)
+                    return new BasicLog<Integer>(this, AccountData.this.createTime, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            createTime = old;
+                            AccountData.this.createTime = old;
                         }
                     };
                 }
             });
         }
     
-        createTime = v;
+        this.createTime = v;
     }
 
     public void initCreateTime(int v)
     {
-        createTime = v;
+        this.createTime = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setFriendList(java.util.ArrayList<String> v)
     {
-        friendList.clear();
-        friendList.addAll(v);
+        this.friendList.clear();
+        this.friendList.addAll(v);
     }
 
     public void setId(String v)
     {
-        if (java.util.Objects.equals(id, v))
+        if (java.util.Objects.equals(this.id, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            id = v;
+            this.id = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -168,38 +168,38 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<String>(this, id, v)
+                    return new BasicLog<String>(this, AccountData.this.id, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            id = old;
+                            AccountData.this.id = old;
                         }
                     };
                 }
             });
         }
     
-        id = v;
+        this.id = v;
     }
 
     public void initId(String v)
     {
-        id = v;
+        this.id = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(String v)
     {
-        tableKey__ = v;
+        this.tableKey__ = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void initTableKey__(Object v)
     {
-        tableKey__ = (String)v;
+        this.tableKey__ = (String)v;
     }
 
     @Override
@@ -211,43 +211,43 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
 
     public AccountData assign(AccountData data)
     {
-        roleId = data.roleId;
-        createTime = data.createTime;
+        this.roleId = data.roleId;
+        this.createTime = data.createTime;
         for (int i = 0; i < data.friendList.size(); i++)
         {
-            friendList.add(data.friendList.get(i));
+            this.friendList.add(data.friendList.get(i));
         }
-        id = data.id;
-        tableKey__ = data.tableKey__;
+        this.id = data.id;
+        this.tableKey__ = data.tableKey__;
         return this;
     }
 
     @Override
     public Octets marshal(Octets oc)
     {
-        oc.push(roleId);
-        oc.push(createTime);
-        oc.push(friendList.size());
-        for (String  v : friendList)
+        oc.push(this.roleId);
+        oc.push(this.createTime);
+        oc.push(this.friendList.size());
+        for (String  v : this.friendList)
         {
             oc.push(v);
         }
-        oc.push(id);
+        oc.push(this.id);
         return oc;
     }
 
     @Override
     public Octets unmarshal(Octets oc)
     {
-        roleId = oc.popLong();
-        createTime = oc.popInt();
+        this.roleId = oc.popLong();
+        this.createTime = oc.popInt();
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             String v = "";
             v = oc.popString();
-            friendList.add(v);
+            this.friendList.add(v);
         }
-        id = oc.popString();
+        this.id = oc.popString();
         return oc;
     }
 
@@ -261,21 +261,21 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
             {
                 String v = "";
                 v = oc.popString();
-                if (friendListProxy.size() > i)
+                if (this.friendListProxy.size() > i)
                 {
-                    if (!friendListProxy.get(i).equals(v))
+                    if (!this.friendListProxy.get(i).equals(v))
                     {
-                        friendListProxy.set(i, v);
+                        this.friendListProxy.set(i, v);
                     }
                 }
                 else
                 {
-                    friendListProxy.add(v);
+                    this.friendListProxy.add(v);
                 }
             }
-            for (int i = 0, limit = friendListProxy.size() - size; i < limit; i++)
+            for (int i = 0, limit = this.friendListProxy.size() - size; i < limit; i++)
             {
-                friendListProxy.remove(size);
+                this.friendListProxy.remove(size);
             }
         }
         setId(oc.popString());

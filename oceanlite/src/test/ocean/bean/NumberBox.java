@@ -105,19 +105,19 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setNumbers(java.util.HashSet<Integer> v)
     {
-        numbers.clear();
-        numbers.addAll(v);
+        this.numbers.clear();
+        this.numbers.addAll(v);
     }
 
     public void setNum(int v)
     {
-        if (java.util.Objects.equals(num, v))
+        if (java.util.Objects.equals(this.num, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            num = v;
+            this.num = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -127,93 +127,93 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, num, v)
+                    return new BasicLog<Integer>(this, NumberBox.this.num, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            num = old;
+                            NumberBox.this.num = old;
                         }
                     };
                 }
             });
         }
     
-        num = v;
+        this.num = v;
     }
 
     public void initNum(int v)
     {
-        num = v;
+        this.num = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setBean(sothoth.test.ocean.bean.InnerBean v)
     {
-        bean = v;
+        this.bean = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setBeans1(java.util.ArrayList<Integer> v)
     {
-        beans1.clear();
-        beans1.addAll(v);
+        this.beans1.clear();
+        this.beans1.addAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setBeans2(java.util.ArrayList<sothoth.test.ocean.bean.InnerBean> v)
     {
-        beans2.clear();
-        beans2.addAll(v);
+        this.beans2.clear();
+        this.beans2.addAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setBeans3(java.util.HashSet<Integer> v)
     {
-        beans3.clear();
-        beans3.addAll(v);
+        this.beans3.clear();
+        this.beans3.addAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setBeans4(java.util.HashSet<sothoth.test.ocean.bean.InnerBean> v)
     {
-        beans4.clear();
-        beans4.addAll(v);
+        this.beans4.clear();
+        this.beans4.addAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setBeans5(java.util.HashMap<Integer, Integer> v)
     {
-        beans5.clear();
-        beans5.putAll(v);
+        this.beans5.clear();
+        this.beans5.putAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setBeans6(java.util.HashMap<Integer, sothoth.test.ocean.bean.InnerBean> v)
     {
-        beans6.clear();
-        beans6.putAll(v);
+        this.beans6.clear();
+        this.beans6.putAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(long v)
     {
-        tableKey__ = v;
+        this.tableKey__ = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void initTableKey__(Object v)
     {
-        tableKey__ = (long)v;
+        this.tableKey__ = (long)v;
     }
 
     @Override
@@ -227,76 +227,76 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
     {
         for (Integer v : data.numbers)
         {
-            numbers.add(v);
+            this.numbers.add(v);
         }
-        num = data.num;
-        bean = new InnerBean(data.bean, this, "bean", null);
+        this.num = data.num;
+        this.bean = new InnerBean(data.bean, this, "bean", null);
         for (int i = 0; i < data.beans1.size(); i++)
         {
-            beans1.add(data.beans1.get(i));
+            this.beans1.add(data.beans1.get(i));
         }
         for (int i = 0; i < data.beans2.size(); i++)
         {
-            beans2.add(new InnerBean(data.beans2.get(i), this, "beans2", i));
+            this.beans2.add(new InnerBean(data.beans2.get(i), this, "this.beans2", i));
         }
         for (Integer v : data.beans3)
         {
-            beans3.add(v);
+            this.beans3.add(v);
         }
         for (sothoth.test.ocean.bean.InnerBean v : data.beans4)
         {
-            beans4.add(new InnerBean(v, this, "beans4", null));
+            this.beans4.add(new InnerBean(v, this, "this.beans4", null));
         }
         for (java.util.Map.Entry<Integer, Integer> entry : data.beans5.entrySet())
         {
-            beans5.put(entry.getKey(), entry.getValue());
+            this.beans5.put(entry.getKey(), entry.getValue());
         }
         for (java.util.Map.Entry<Integer, sothoth.test.ocean.bean.InnerBean> entry : data.beans6.entrySet())
         {
-            beans6.put(entry.getKey(), new InnerBean(entry.getValue(), this, "beans6", entry.getKey()));
+            this.beans6.put(entry.getKey(), new InnerBean(entry.getValue(), this, "this.beans6", entry.getKey()));
         }
-        tableKey__ = data.tableKey__;
+        this.tableKey__ = data.tableKey__;
         return this;
     }
 
     @Override
     public Octets marshal(Octets oc)
     {
-        oc.push(numbers.size());
-        for (int  v : numbers)
+        oc.push(this.numbers.size());
+        for (int  v : this.numbers)
         {
             oc.push(v);
         }
-        oc.push(num);
-        oc.push(bean);
-        oc.push(beans1.size());
-        for (int  v : beans1)
+        oc.push(this.num);
+        oc.push(this.bean);
+        oc.push(this.beans1.size());
+        for (int  v : this.beans1)
         {
             oc.push(v);
         }
-        oc.push(beans2.size());
-        for (sothoth.test.ocean.bean.InnerBean  v : beans2)
+        oc.push(this.beans2.size());
+        for (sothoth.test.ocean.bean.InnerBean  v : this.beans2)
         {
             oc.push(v);
         }
-        oc.push(beans3.size());
-        for (int  v : beans3)
+        oc.push(this.beans3.size());
+        for (int  v : this.beans3)
         {
             oc.push(v);
         }
-        oc.push(beans4.size());
-        for (sothoth.test.ocean.bean.InnerBean  v : beans4)
+        oc.push(this.beans4.size());
+        for (sothoth.test.ocean.bean.InnerBean  v : this.beans4)
         {
             oc.push(v);
         }
-        oc.push(beans5.size());
-        for (java.util.Map.Entry<Integer, Integer> entry : beans5.entrySet())
+        oc.push(this.beans5.size());
+        for (java.util.Map.Entry<Integer, Integer> entry : this.beans5.entrySet())
         {
             oc.push(entry.getKey());
             oc.push(entry.getValue());
         }
-        oc.push(beans6.size());
-        for (java.util.Map.Entry<Integer, sothoth.test.ocean.bean.InnerBean> entry : beans6.entrySet())
+        oc.push(this.beans6.size());
+        for (java.util.Map.Entry<Integer, sothoth.test.ocean.bean.InnerBean> entry : this.beans6.entrySet())
         {
             oc.push(entry.getKey());
             oc.push(entry.getValue());
@@ -311,33 +311,33 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         {
             int v;
             v = oc.popInt();
-            numbers.add(v);
+            this.numbers.add(v);
         }
-        num = oc.popInt();
-        oc.pop(bean);
+        this.num = oc.popInt();
+        oc.pop(this.bean);
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             int v;
             v = oc.popInt();
-            beans1.add(v);
+            this.beans1.add(v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans2", i);
+            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "this.beans2", i);
             oc.pop(v);
-            beans2.add(v);
+            this.beans2.add(v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             int v;
             v = oc.popInt();
-            beans3.add(v);
+            this.beans3.add(v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans4", i);
+            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "this.beans4", i);
             oc.pop(v);
-            beans4.add(v);
+            this.beans4.add(v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
@@ -345,15 +345,15 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
             k = oc.popInt();
             int v;
             v = oc.popInt();
-            beans5.put(k, v);
+            this.beans5.put(k, v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             int k;
             k = oc.popInt();
-            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans6", k);
+            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "this.beans6", k);
             oc.pop(v);
-            beans6.put(k, v);
+            this.beans6.put(k, v);
         }
         return oc;
     }
@@ -366,16 +366,16 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
             {
                 int v;
                 v = oc.popInt();
-                if (!numbersProxy.contains(v))
+                if (!this.numbersProxy.contains(v))
                 {
-                    numbersProxy.add(v);
+                    this.numbersProxy.add(v);
                 }
                 s = s.isEmpty() ? new java.util.HashSet<>(size) : s;
                 s.add(v);
             }
-            if (numbersProxy.size() > s.size())
+            if (this.numbersProxy.size() > s.size())
             {
-                java.util.Iterator<Integer> iterator = numbersProxy.iterator();
+                java.util.Iterator<Integer> iterator = this.numbersProxy.iterator();
                 while (iterator.hasNext())
                 {
                     if (!s.contains(iterator.next()))
@@ -386,48 +386,48 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
             }
         }
         setNum(oc.popInt());
-        bean.modify(oc);
+        this.bean.modify(oc);
         {
             int size = oc.popInt();
             for (int i = 0; i < size; ++i)
             {
                 int v;
                 v = oc.popInt();
-                if (beans1Proxy.size() > i)
+                if (this.beans1Proxy.size() > i)
                 {
-                    if (!beans1Proxy.get(i).equals(v))
+                    if (!this.beans1Proxy.get(i).equals(v))
                     {
-                        beans1Proxy.set(i, v);
+                        this.beans1Proxy.set(i, v);
                     }
                 }
                 else
                 {
-                    beans1Proxy.add(v);
+                    this.beans1Proxy.add(v);
                 }
             }
-            for (int i = 0, limit = beans1Proxy.size() - size; i < limit; i++)
+            for (int i = 0, limit = this.beans1Proxy.size() - size; i < limit; i++)
             {
-                beans1Proxy.remove(size);
+                this.beans1Proxy.remove(size);
             }
         }
         {
             int size = oc.popInt();
             for (int i = 0; i < size; ++i)
             {
-                if (beans2Proxy.size() > i)
+                if (this.beans2Proxy.size() > i)
                 {
-                    beans2Proxy.get(i).modify(oc);
+                    this.beans2Proxy.get(i).modify(oc);
                 }
                 else
                 {
                     sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean();
                     oc.pop(v);
-                    beans2Proxy.add(v);
+                    this.beans2Proxy.add(v);
                 }
             }
-            for (int i = 0, limit = beans2Proxy.size() - size; i < limit; i++)
+            for (int i = 0, limit = this.beans2Proxy.size() - size; i < limit; i++)
             {
-                beans2Proxy.remove(size);
+                this.beans2Proxy.remove(size);
             }
         }
         {
@@ -436,16 +436,16 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
             {
                 int v;
                 v = oc.popInt();
-                if (!beans3Proxy.contains(v))
+                if (!this.beans3Proxy.contains(v))
                 {
-                    beans3Proxy.add(v);
+                    this.beans3Proxy.add(v);
                 }
                 s = s.isEmpty() ? new java.util.HashSet<>(size) : s;
                 s.add(v);
             }
-            if (beans3Proxy.size() > s.size())
+            if (this.beans3Proxy.size() > s.size())
             {
-                java.util.Iterator<Integer> iterator = beans3Proxy.iterator();
+                java.util.Iterator<Integer> iterator = this.beans3Proxy.iterator();
                 while (iterator.hasNext())
                 {
                     if (!s.contains(iterator.next()))
@@ -456,12 +456,12 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
             }
         }
         {
-            beans4Proxy.clear();
+            this.beans4Proxy.clear();
             for (int i = 0, size = oc.popInt(); i < size; ++i)
             {
                 sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean();
                 oc.pop(v);
-                beans4Proxy.add(v);
+                this.beans4Proxy.add(v);
             }
         }
         {
@@ -472,16 +472,16 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
                 k = oc.popInt();
                 int v;
                 v = oc.popInt();
-                if (!java.util.Objects.equals(beans5Proxy.get(k), v))
+                if (!java.util.Objects.equals(this.beans5Proxy.get(k), v))
                 {
-                    beans5Proxy.put(k, v);
+                    this.beans5Proxy.put(k, v);
                 }
                 keys = keys.isEmpty() ? new java.util.HashSet<>(size) : keys;
                 keys.add(k);
             }
-            if (beans5Proxy.size() > keys.size())
+            if (this.beans5Proxy.size() > keys.size())
             {
-                java.util.Iterator<Map.Entry<Integer, Integer>> iterator = beans5Proxy.entrySet().iterator();
+                java.util.Iterator<Map.Entry<Integer, Integer>> iterator = this.beans5Proxy.entrySet().iterator();
                 while (iterator.hasNext())
                 {
                     if (!keys.contains(iterator.next().getKey()))
@@ -497,22 +497,22 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
             {
                 int k;
                 k = oc.popInt();
-                if (beans6Proxy.containsKey(k))
+                if (this.beans6Proxy.containsKey(k))
                 {
-                    beans6Proxy.get(k).modify(oc);
+                    this.beans6Proxy.get(k).modify(oc);
                 }
                 else
                 {
                     sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean();
                     oc.pop(v);
-                    beans6Proxy.put(k, v);
+                    this.beans6Proxy.put(k, v);
                 }
                 keys = keys.isEmpty() ? new java.util.HashSet<>(size) : keys;
                 keys.add(k);
             }
-            if (beans6Proxy.size() > keys.size())
+            if (this.beans6Proxy.size() > keys.size())
             {
-                java.util.Iterator<Map.Entry<Integer, sothoth.test.ocean.bean.InnerBean>> iterator = beans6Proxy.entrySet().iterator();
+                java.util.Iterator<Map.Entry<Integer, sothoth.test.ocean.bean.InnerBean>> iterator = this.beans6Proxy.entrySet().iterator();
                 while (iterator.hasNext())
                 {
                     if (!keys.contains(iterator.next().getKey()))
@@ -546,13 +546,13 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
     public java.util.Map<String, Change> initChanges()
     {
         java.util.Map<String, Change> changesMap = new java.util.HashMap<>();
-        changesMap.put("numbers", new sothoth.ocean.base.change.BasicChange<Integer>());
+        changesMap.put("numbers", new sothoth.ocean.base.change.SetChange<Integer>());
         changesMap.put("num", new sothoth.ocean.base.change.BasicChange<Integer>());
         changesMap.put("bean", new sothoth.ocean.base.Change());
         changesMap.put("beans1", new sothoth.ocean.base.Change());
         changesMap.put("beans2", new sothoth.ocean.base.Change());
-        changesMap.put("beans3", new sothoth.ocean.base.change.BasicChange<Integer>());
-        changesMap.put("beans4", new sothoth.ocean.base.change.BasicChange<sothoth.test.ocean.bean.InnerBean>());
+        changesMap.put("beans3", new sothoth.ocean.base.change.SetChange<Integer>());
+        changesMap.put("beans4", new sothoth.ocean.base.change.SetChange<sothoth.test.ocean.bean.InnerBean>());
         changesMap.put("beans5", new sothoth.ocean.base.change.MapChange<Integer, Integer>());
         changesMap.put("beans6", new sothoth.ocean.base.change.MapChange<Integer, sothoth.test.ocean.bean.InnerBean>());
         return changesMap;

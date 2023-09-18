@@ -61,13 +61,13 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
 
     public void setRecordId(int v)
     {
-        if (java.util.Objects.equals(recordId, v))
+        if (java.util.Objects.equals(this.recordId, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            recordId = v;
+            this.recordId = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -77,35 +77,35 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, recordId, v)
+                    return new BasicLog<Integer>(this, OctetsBean.this.recordId, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            recordId = old;
+                            OctetsBean.this.recordId = old;
                         }
                     };
                 }
             });
         }
     
-        recordId = v;
+        this.recordId = v;
     }
 
     public void initRecordId(int v)
     {
-        recordId = v;
+        this.recordId = v;
     }
 
     public void setValue(meta.common.io.Octets v)
     {
-        if (java.util.Objects.equals(value, v))
+        if (java.util.Objects.equals(this.value, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            value = v;
+            this.value = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -115,46 +115,46 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<meta.common.io.Octets>(this, value, v)
+                    return new BasicLog<meta.common.io.Octets>(this, OctetsBean.this.value, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            value = old;
+                            OctetsBean.this.value = old;
                         }
                     };
                 }
             });
         }
     
-        value = v;
+        this.value = v;
     }
 
     public void initValue(meta.common.io.Octets v)
     {
-        value = v;
+        this.value = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setSubRecords(java.util.ArrayList<meta.common.io.Octets> v)
     {
-        subRecords.clear();
-        subRecords.addAll(v);
+        this.subRecords.clear();
+        this.subRecords.addAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(long v)
     {
-        tableKey__ = v;
+        this.tableKey__ = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void initTableKey__(Object v)
     {
-        tableKey__ = (long)v;
+        this.tableKey__ = (long)v;
     }
 
     @Override
@@ -166,23 +166,23 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
 
     public OctetsBean assign(OctetsBean data)
     {
-        recordId = data.recordId;
-        value = data.value.copy();
+        this.recordId = data.recordId;
+        this.value = data.value.copy();
         for (int i = 0; i < data.subRecords.size(); i++)
         {
-            subRecords.add(data.subRecords.get(i).copy());
+            this.subRecords.add(data.subRecords.get(i).copy());
         }
-        tableKey__ = data.tableKey__;
+        this.tableKey__ = data.tableKey__;
         return this;
     }
 
     @Override
     public Octets marshal(Octets oc)
     {
-        oc.push(recordId);
-        oc.push(value);
-        oc.push(subRecords.size());
-        for (meta.common.io.Octets  v : subRecords)
+        oc.push(this.recordId);
+        oc.push(this.value);
+        oc.push(this.subRecords.size());
+        for (meta.common.io.Octets  v : this.subRecords)
         {
             oc.push(v);
         }
@@ -192,13 +192,13 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
     @Override
     public Octets unmarshal(Octets oc)
     {
-        recordId = oc.popInt();
-        value = oc.popOctets();
+        this.recordId = oc.popInt();
+        this.value = oc.popOctets();
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             meta.common.io.Octets v = new meta.common.io.Octets();
             v = oc.popOctets();
-            subRecords.add(v);
+            this.subRecords.add(v);
         }
         return oc;
     }
@@ -213,21 +213,21 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
             {
                 meta.common.io.Octets v = new meta.common.io.Octets();
                 v = oc.popOctets();
-                if (subRecordsProxy.size() > i)
+                if (this.subRecordsProxy.size() > i)
                 {
-                    if (!subRecordsProxy.get(i).equals(v))
+                    if (!this.subRecordsProxy.get(i).equals(v))
                     {
-                        subRecordsProxy.set(i, v);
+                        this.subRecordsProxy.set(i, v);
                     }
                 }
                 else
                 {
-                    subRecordsProxy.add(v);
+                    this.subRecordsProxy.add(v);
                 }
             }
-            for (int i = 0, limit = subRecordsProxy.size() - size; i < limit; i++)
+            for (int i = 0, limit = this.subRecordsProxy.size() - size; i < limit; i++)
             {
-                subRecordsProxy.remove(size);
+                this.subRecordsProxy.remove(size);
             }
         }
         return oc;

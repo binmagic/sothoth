@@ -47,13 +47,13 @@ public final class InnerBean extends Bean implements ValueMap
 
     public void setNumber1(int v)
     {
-        if (java.util.Objects.equals(number1, v))
+        if (java.util.Objects.equals(this.number1, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            number1 = v;
+            this.number1 = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -63,35 +63,35 @@ public final class InnerBean extends Bean implements ValueMap
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, number1, v)
+                    return new BasicLog<Integer>(this, InnerBean.this.number1, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            number1 = old;
+                            InnerBean.this.number1 = old;
                         }
                     };
                 }
             });
         }
     
-        number1 = v;
+        this.number1 = v;
     }
 
     public void initNumber1(int v)
     {
-        number1 = v;
+        this.number1 = v;
     }
 
     public void setNumber2(int v)
     {
-        if (java.util.Objects.equals(number2, v))
+        if (java.util.Objects.equals(this.number2, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            number2 = v;
+            this.number2 = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -101,24 +101,24 @@ public final class InnerBean extends Bean implements ValueMap
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, number2, v)
+                    return new BasicLog<Integer>(this, InnerBean.this.number2, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            number2 = old;
+                            InnerBean.this.number2 = old;
                         }
                     };
                 }
             });
         }
     
-        number2 = v;
+        this.number2 = v;
     }
 
     public void initNumber2(int v)
     {
-        number2 = v;
+        this.number2 = v;
     }
 
     @Override
@@ -130,24 +130,24 @@ public final class InnerBean extends Bean implements ValueMap
 
     public InnerBean assign(InnerBean data)
     {
-        number1 = data.number1;
-        number2 = data.number2;
+        this.number1 = data.number1;
+        this.number2 = data.number2;
         return this;
     }
 
     @Override
     public Octets marshal(Octets oc)
     {
-        oc.push(number1);
-        oc.push(number2);
+        oc.push(this.number1);
+        oc.push(this.number2);
         return oc;
     }
 
     @Override
     public Octets unmarshal(Octets oc)
     {
-        number1 = oc.popInt();
-        number2 = oc.popInt();
+        this.number1 = oc.popInt();
+        this.number2 = oc.popInt();
         return oc;
     }
 

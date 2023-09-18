@@ -64,19 +64,19 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setCellInfo(HashMap<Integer, Cell> v)
     {
-        cellInfo.clear();
-        cellInfo.putAll(v);
+        this.cellInfo.clear();
+        this.cellInfo.putAll(v);
     }
 
     public void setVersion(long v)
     {
-        if (java.util.Objects.equals(version, v))
+        if (java.util.Objects.equals(this.version, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            version = v;
+            this.version = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -86,46 +86,46 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Long>(this, version, v)
+                    return new BasicLog<Long>(this, CellBox.this.version, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            version = old;
+                            CellBox.this.version = old;
                         }
                     };
                 }
             });
         }
     
-        version = v;
+        this.version = v;
     }
 
     public void initVersion(long v)
     {
-        version = v;
+        this.version = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setNumberList(java.util.ArrayList<Long> v)
     {
-        numberList.clear();
-        numberList.addAll(v);
+        this.numberList.clear();
+        this.numberList.addAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(long v)
     {
-        tableKey__ = v;
+        this.tableKey__ = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void initTableKey__(Object v)
     {
-        tableKey__ = (long)v;
+        this.tableKey__ = (long)v;
     }
 
     @Override
@@ -139,29 +139,29 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
     {
         for (Map.Entry<Integer, Cell> entry : data.cellInfo.entrySet())
         {
-            cellInfo.put(entry.getKey(), new Cell(entry.getValue(), this, "cellInfo", entry.getKey()));
+            this.cellInfo.put(entry.getKey(), new Cell(entry.getValue(), this, "this.cellInfo", entry.getKey()));
         }
-        version = data.version;
+        this.version = data.version;
         for (int i = 0; i < data.numberList.size(); i++)
         {
-            numberList.add(data.numberList.get(i));
+            this.numberList.add(data.numberList.get(i));
         }
-        tableKey__ = data.tableKey__;
+        this.tableKey__ = data.tableKey__;
         return this;
     }
 
     @Override
     public Octets marshal(Octets oc)
     {
-        oc.push(cellInfo.size());
-        for (Map.Entry<Integer, Cell> entry : cellInfo.entrySet())
+        oc.push(this.cellInfo.size());
+        for (Map.Entry<Integer, Cell> entry : this.cellInfo.entrySet())
         {
             oc.push(entry.getKey());
             oc.push(entry.getValue());
         }
-        oc.push(version);
-        oc.push(numberList.size());
-        for (long  v : numberList)
+        oc.push(this.version);
+        oc.push(this.numberList.size());
+        for (long  v : this.numberList)
         {
             oc.push(v);
         }
@@ -175,16 +175,16 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         {
             int k;
             k = oc.popInt();
-            Cell v = new Cell(this, "cellInfo", k);
+            Cell v = new Cell(this, "this.cellInfo", k);
             oc.pop(v);
-            cellInfo.put(k, v);
+            this.cellInfo.put(k, v);
         }
-        version = oc.popLong();
+        this.version = oc.popLong();
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             long v;
             v = oc.popLong();
-            numberList.add(v);
+            this.numberList.add(v);
         }
         return oc;
     }
@@ -197,22 +197,22 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
             {
                 int k;
                 k = oc.popInt();
-                if (cellInfoProxy.containsKey(k))
+                if (this.cellInfoProxy.containsKey(k))
                 {
-                    cellInfoProxy.get(k).modify(oc);
+                    this.cellInfoProxy.get(k).modify(oc);
                 }
                 else
                 {
                     Cell v = new Cell();
                     oc.pop(v);
-                    cellInfoProxy.put(k, v);
+                    this.cellInfoProxy.put(k, v);
                 }
                 keys = keys.isEmpty() ? new java.util.HashSet<>(size) : keys;
                 keys.add(k);
             }
-            if (cellInfoProxy.size() > keys.size())
+            if (this.cellInfoProxy.size() > keys.size())
             {
-                java.util.Iterator<Map.Entry<Integer, Cell>> iterator = cellInfoProxy.entrySet().iterator();
+                java.util.Iterator<Map.Entry<Integer, Cell>> iterator = this.cellInfoProxy.entrySet().iterator();
                 while (iterator.hasNext())
                 {
                     if (!keys.contains(iterator.next().getKey()))
@@ -229,21 +229,21 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
             {
                 long v;
                 v = oc.popLong();
-                if (numberListProxy.size() > i)
+                if (this.numberListProxy.size() > i)
                 {
-                    if (!numberListProxy.get(i).equals(v))
+                    if (!this.numberListProxy.get(i).equals(v))
                     {
-                        numberListProxy.set(i, v);
+                        this.numberListProxy.set(i, v);
                     }
                 }
                 else
                 {
-                    numberListProxy.add(v);
+                    this.numberListProxy.add(v);
                 }
             }
-            for (int i = 0, limit = numberListProxy.size() - size; i < limit; i++)
+            for (int i = 0, limit = this.numberListProxy.size() - size; i < limit; i++)
             {
-                numberListProxy.remove(size);
+                this.numberListProxy.remove(size);
             }
         }
         return oc;

@@ -53,13 +53,13 @@ public final class Cell extends Bean implements ValueMap
 
     public void setCellId(int v)
     {
-        if (java.util.Objects.equals(cellId, v))
+        if (java.util.Objects.equals(this.cellId, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            cellId = v;
+            this.cellId = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -69,35 +69,35 @@ public final class Cell extends Bean implements ValueMap
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, cellId, v)
+                    return new BasicLog<Integer>(this, Cell.this.cellId, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            cellId = old;
+                            Cell.this.cellId = old;
                         }
                     };
                 }
             });
         }
     
-        cellId = v;
+        this.cellId = v;
     }
 
     public void initCellId(int v)
     {
-        cellId = v;
+        this.cellId = v;
     }
 
     public void setSchematicId(int v)
     {
-        if (java.util.Objects.equals(schematicId, v))
+        if (java.util.Objects.equals(this.schematicId, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            schematicId = v;
+            this.schematicId = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -107,35 +107,35 @@ public final class Cell extends Bean implements ValueMap
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, schematicId, v)
+                    return new BasicLog<Integer>(this, Cell.this.schematicId, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            schematicId = old;
+                            Cell.this.schematicId = old;
                         }
                     };
                 }
             });
         }
     
-        schematicId = v;
+        this.schematicId = v;
     }
 
     public void initSchematicId(int v)
     {
-        schematicId = v;
+        this.schematicId = v;
     }
 
     public void setNeedTime(float v)
     {
-        if (java.util.Objects.equals(needTime, v))
+        if (java.util.Objects.equals(this.needTime, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            needTime = v;
+            this.needTime = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -145,24 +145,24 @@ public final class Cell extends Bean implements ValueMap
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Float>(this, needTime, v)
+                    return new BasicLog<Float>(this, Cell.this.needTime, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            needTime = old;
+                            Cell.this.needTime = old;
                         }
                     };
                 }
             });
         }
     
-        needTime = v;
+        this.needTime = v;
     }
 
     public void initNeedTime(float v)
     {
-        needTime = v;
+        this.needTime = v;
     }
 
     @Override
@@ -174,27 +174,27 @@ public final class Cell extends Bean implements ValueMap
 
     public Cell assign(Cell data)
     {
-        cellId = data.cellId;
-        schematicId = data.schematicId;
-        needTime = data.needTime;
+        this.cellId = data.cellId;
+        this.schematicId = data.schematicId;
+        this.needTime = data.needTime;
         return this;
     }
 
     @Override
     public Octets marshal(Octets oc)
     {
-        oc.push(cellId);
-        oc.push(schematicId);
-        oc.push(needTime);
+        oc.push(this.cellId);
+        oc.push(this.schematicId);
+        oc.push(this.needTime);
         return oc;
     }
 
     @Override
     public Octets unmarshal(Octets oc)
     {
-        cellId = oc.popInt();
-        schematicId = oc.popInt();
-        needTime = oc.popFloat();
+        this.cellId = oc.popInt();
+        this.schematicId = oc.popInt();
+        this.needTime = oc.popFloat();
         return oc;
     }
 

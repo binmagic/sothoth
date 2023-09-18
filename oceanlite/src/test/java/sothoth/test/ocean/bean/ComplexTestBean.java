@@ -142,13 +142,13 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
 
     public void setIntNumber(int v)
     {
-        if (java.util.Objects.equals(intNumber, v))
+        if (java.util.Objects.equals(this.intNumber, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            intNumber = v;
+            this.intNumber = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -158,35 +158,35 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Integer>(this, intNumber, v)
+                    return new BasicLog<Integer>(this, ComplexTestBean.this.intNumber, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            intNumber = old;
+                            ComplexTestBean.this.intNumber = old;
                         }
                     };
                 }
             });
         }
     
-        intNumber = v;
+        this.intNumber = v;
     }
 
     public void initIntNumber(int v)
     {
-        intNumber = v;
+        this.intNumber = v;
     }
 
     public void setFloatNumber(float v)
     {
-        if (java.util.Objects.equals(floatNumber, v))
+        if (java.util.Objects.equals(this.floatNumber, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            floatNumber = v;
+            this.floatNumber = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -196,35 +196,35 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Float>(this, floatNumber, v)
+                    return new BasicLog<Float>(this, ComplexTestBean.this.floatNumber, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            floatNumber = old;
+                            ComplexTestBean.this.floatNumber = old;
                         }
                     };
                 }
             });
         }
     
-        floatNumber = v;
+        this.floatNumber = v;
     }
 
     public void initFloatNumber(float v)
     {
-        floatNumber = v;
+        this.floatNumber = v;
     }
 
     public void setLongNumber(long v)
     {
-        if (java.util.Objects.equals(longNumber, v))
+        if (java.util.Objects.equals(this.longNumber, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            longNumber = v;
+            this.longNumber = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -234,35 +234,35 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<Long>(this, longNumber, v)
+                    return new BasicLog<Long>(this, ComplexTestBean.this.longNumber, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            longNumber = old;
+                            ComplexTestBean.this.longNumber = old;
                         }
                     };
                 }
             });
         }
     
-        longNumber = v;
+        this.longNumber = v;
     }
 
     public void initLongNumber(long v)
     {
-        longNumber = v;
+        this.longNumber = v;
     }
 
     public void setStrValue(String v)
     {
-        if (java.util.Objects.equals(strValue, v))
+        if (java.util.Objects.equals(this.strValue, v))
         {
             return;
         }
         if (sothoth.ocean.tablemodel.TableManager.isLoading())
         {
-            strValue = v;
+            this.strValue = v;
             return;
         }
         if (Procedure.isInProcedure())
@@ -272,125 +272,125 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
                 @Override
                 public Log createLog()
                 {
-                    return new BasicLog<String>(this, strValue, v)
+                    return new BasicLog<String>(this, ComplexTestBean.this.strValue, v)
                     {
                         @Override
                         public void rollback()
                         {
-                            strValue = old;
+                            ComplexTestBean.this.strValue = old;
                         }
                     };
                 }
             });
         }
     
-        strValue = v;
+        this.strValue = v;
     }
 
     public void initStrValue(String v)
     {
-        strValue = v;
+        this.strValue = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setStrMap(HashMap<String, Integer> v)
     {
-        strMap.clear();
-        strMap.putAll(v);
+        this.strMap.clear();
+        this.strMap.putAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setIntMap(HashMap<Integer, Long> v)
     {
-        intMap.clear();
-        intMap.putAll(v);
+        this.intMap.clear();
+        this.intMap.putAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setLongMap(HashMap<Long, String> v)
     {
-        longMap.clear();
-        longMap.putAll(v);
+        this.longMap.clear();
+        this.longMap.putAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setBeanMap(HashMap<Integer, ItemBean> v)
     {
-        beanMap.clear();
-        beanMap.putAll(v);
+        this.beanMap.clear();
+        this.beanMap.putAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setIntList(java.util.ArrayList<Integer> v)
     {
-        intList.clear();
-        intList.addAll(v);
+        this.intList.clear();
+        this.intList.addAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setStringList(java.util.ArrayList<String> v)
     {
-        stringList.clear();
-        stringList.addAll(v);
+        this.stringList.clear();
+        this.stringList.addAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setBeanList(java.util.ArrayList<ItemBean> v)
     {
-        beanList.clear();
-        beanList.addAll(v);
+        this.beanList.clear();
+        this.beanList.addAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setLongSet(java.util.HashSet<Long> v)
     {
-        longSet.clear();
-        longSet.addAll(v);
+        this.longSet.clear();
+        this.longSet.addAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setStrSet(java.util.HashSet<String> v)
     {
-        strSet.clear();
-        strSet.addAll(v);
+        this.strSet.clear();
+        this.strSet.addAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setBeanSet(java.util.HashSet<ItemBean> v)
     {
-        beanSet.clear();
-        beanSet.addAll(v);
+        this.beanSet.clear();
+        this.beanSet.addAll(v);
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setMainBean(ItemBean v)
     {
-        mainBean = v;
+        this.mainBean = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(long v)
     {
-        tableKey__ = v;
+        this.tableKey__ = v;
     }
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
     public void initTableKey__(Object v)
     {
-        tableKey__ = (long)v;
+        this.tableKey__ = (long)v;
     }
 
     @Override
@@ -402,134 +402,134 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
 
     public ComplexTestBean assign(ComplexTestBean data)
     {
-        intNumber = data.intNumber;
-        floatNumber = data.floatNumber;
-        longNumber = data.longNumber;
-        strValue = data.strValue;
+        this.intNumber = data.intNumber;
+        this.floatNumber = data.floatNumber;
+        this.longNumber = data.longNumber;
+        this.strValue = data.strValue;
         for (Map.Entry<String, Integer> entry : data.strMap.entrySet())
         {
-            strMap.put(entry.getKey(), entry.getValue());
+            this.strMap.put(entry.getKey(), entry.getValue());
         }
         for (Map.Entry<Integer, Long> entry : data.intMap.entrySet())
         {
-            intMap.put(entry.getKey(), entry.getValue());
+            this.intMap.put(entry.getKey(), entry.getValue());
         }
         for (Map.Entry<Long, String> entry : data.longMap.entrySet())
         {
-            longMap.put(entry.getKey(), entry.getValue());
+            this.longMap.put(entry.getKey(), entry.getValue());
         }
         for (Map.Entry<Integer, ItemBean> entry : data.beanMap.entrySet())
         {
-            beanMap.put(entry.getKey(), new ItemBean(entry.getValue(), this, "beanMap", entry.getKey()));
+            this.beanMap.put(entry.getKey(), new ItemBean(entry.getValue(), this, "this.beanMap", entry.getKey()));
         }
         for (int i = 0; i < data.intList.size(); i++)
         {
-            intList.add(data.intList.get(i));
+            this.intList.add(data.intList.get(i));
         }
         for (int i = 0; i < data.stringList.size(); i++)
         {
-            stringList.add(data.stringList.get(i));
+            this.stringList.add(data.stringList.get(i));
         }
         for (int i = 0; i < data.beanList.size(); i++)
         {
-            beanList.add(new ItemBean(data.beanList.get(i), this, "beanList", i));
+            this.beanList.add(new ItemBean(data.beanList.get(i), this, "this.beanList", i));
         }
         for (Long v : data.longSet)
         {
-            longSet.add(v);
+            this.longSet.add(v);
         }
         for (String v : data.strSet)
         {
-            strSet.add(v);
+            this.strSet.add(v);
         }
         for (ItemBean v : data.beanSet)
         {
-            beanSet.add(new ItemBean(v, this, "beanSet", null));
+            this.beanSet.add(new ItemBean(v, this, "this.beanSet", null));
         }
-        mainBean = new ItemBean(data.mainBean, this, "mainBean", null);
-        tableKey__ = data.tableKey__;
+        this.mainBean = new ItemBean(data.mainBean, this, "mainBean", null);
+        this.tableKey__ = data.tableKey__;
         return this;
     }
 
     @Override
     public Octets marshal(Octets oc)
     {
-        oc.push(intNumber);
-        oc.push(floatNumber);
-        oc.push(longNumber);
-        oc.push(strValue);
-        oc.push(strMap.size());
-        for (Map.Entry<String, Integer> entry : strMap.entrySet())
+        oc.push(this.intNumber);
+        oc.push(this.floatNumber);
+        oc.push(this.longNumber);
+        oc.push(this.strValue);
+        oc.push(this.strMap.size());
+        for (Map.Entry<String, Integer> entry : this.strMap.entrySet())
         {
             oc.push(entry.getKey());
             oc.push(entry.getValue());
         }
-        oc.push(intMap.size());
-        for (Map.Entry<Integer, Long> entry : intMap.entrySet())
+        oc.push(this.intMap.size());
+        for (Map.Entry<Integer, Long> entry : this.intMap.entrySet())
         {
             oc.push(entry.getKey());
             oc.push(entry.getValue());
         }
-        oc.push(longMap.size());
-        for (Map.Entry<Long, String> entry : longMap.entrySet())
+        oc.push(this.longMap.size());
+        for (Map.Entry<Long, String> entry : this.longMap.entrySet())
         {
             oc.push(entry.getKey());
             oc.push(entry.getValue());
         }
-        oc.push(beanMap.size());
-        for (Map.Entry<Integer, ItemBean> entry : beanMap.entrySet())
+        oc.push(this.beanMap.size());
+        for (Map.Entry<Integer, ItemBean> entry : this.beanMap.entrySet())
         {
             oc.push(entry.getKey());
             oc.push(entry.getValue());
         }
-        oc.push(intList.size());
-        for (int  v : intList)
+        oc.push(this.intList.size());
+        for (int  v : this.intList)
         {
             oc.push(v);
         }
-        oc.push(stringList.size());
-        for (String  v : stringList)
+        oc.push(this.stringList.size());
+        for (String  v : this.stringList)
         {
             oc.push(v);
         }
-        oc.push(beanList.size());
-        for (ItemBean  v : beanList)
+        oc.push(this.beanList.size());
+        for (ItemBean  v : this.beanList)
         {
             oc.push(v);
         }
-        oc.push(longSet.size());
-        for (long  v : longSet)
+        oc.push(this.longSet.size());
+        for (long  v : this.longSet)
         {
             oc.push(v);
         }
-        oc.push(strSet.size());
-        for (String  v : strSet)
+        oc.push(this.strSet.size());
+        for (String  v : this.strSet)
         {
             oc.push(v);
         }
-        oc.push(beanSet.size());
-        for (ItemBean  v : beanSet)
+        oc.push(this.beanSet.size());
+        for (ItemBean  v : this.beanSet)
         {
             oc.push(v);
         }
-        oc.push(mainBean);
+        oc.push(this.mainBean);
         return oc;
     }
 
     @Override
     public Octets unmarshal(Octets oc)
     {
-        intNumber = oc.popInt();
-        floatNumber = oc.popFloat();
-        longNumber = oc.popLong();
-        strValue = oc.popString();
+        this.intNumber = oc.popInt();
+        this.floatNumber = oc.popFloat();
+        this.longNumber = oc.popLong();
+        this.strValue = oc.popString();
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             String k = "";
             k = oc.popString();
             int v;
             v = oc.popInt();
-            strMap.put(k, v);
+            this.strMap.put(k, v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
@@ -537,7 +537,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
             k = oc.popInt();
             long v;
             v = oc.popLong();
-            intMap.put(k, v);
+            this.intMap.put(k, v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
@@ -545,53 +545,53 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
             k = oc.popLong();
             String v = "";
             v = oc.popString();
-            longMap.put(k, v);
+            this.longMap.put(k, v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             int k;
             k = oc.popInt();
-            ItemBean v = new ItemBean(this, "beanMap", k);
+            ItemBean v = new ItemBean(this, "this.beanMap", k);
             oc.pop(v);
-            beanMap.put(k, v);
+            this.beanMap.put(k, v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             int v;
             v = oc.popInt();
-            intList.add(v);
+            this.intList.add(v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             String v = "";
             v = oc.popString();
-            stringList.add(v);
+            this.stringList.add(v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            ItemBean v = new ItemBean(this, "beanList", i);
+            ItemBean v = new ItemBean(this, "this.beanList", i);
             oc.pop(v);
-            beanList.add(v);
+            this.beanList.add(v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             long v;
             v = oc.popLong();
-            longSet.add(v);
+            this.longSet.add(v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
             String v = "";
             v = oc.popString();
-            strSet.add(v);
+            this.strSet.add(v);
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            ItemBean v = new ItemBean(this, "beanSet", i);
+            ItemBean v = new ItemBean(this, "this.beanSet", i);
             oc.pop(v);
-            beanSet.add(v);
+            this.beanSet.add(v);
         }
-        oc.pop(mainBean);
+        oc.pop(this.mainBean);
         return oc;
     }
 
@@ -609,16 +609,16 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
                 k = oc.popString();
                 int v;
                 v = oc.popInt();
-                if (!java.util.Objects.equals(strMapProxy.get(k), v))
+                if (!java.util.Objects.equals(this.strMapProxy.get(k), v))
                 {
-                    strMapProxy.put(k, v);
+                    this.strMapProxy.put(k, v);
                 }
                 keys = keys.isEmpty() ? new java.util.HashSet<>(size) : keys;
                 keys.add(k);
             }
-            if (strMapProxy.size() > keys.size())
+            if (this.strMapProxy.size() > keys.size())
             {
-                java.util.Iterator<Map.Entry<String, Integer>> iterator = strMapProxy.entrySet().iterator();
+                java.util.Iterator<Map.Entry<String, Integer>> iterator = this.strMapProxy.entrySet().iterator();
                 while (iterator.hasNext())
                 {
                     if (!keys.contains(iterator.next().getKey()))
@@ -636,16 +636,16 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
                 k = oc.popInt();
                 long v;
                 v = oc.popLong();
-                if (!java.util.Objects.equals(intMapProxy.get(k), v))
+                if (!java.util.Objects.equals(this.intMapProxy.get(k), v))
                 {
-                    intMapProxy.put(k, v);
+                    this.intMapProxy.put(k, v);
                 }
                 keys = keys.isEmpty() ? new java.util.HashSet<>(size) : keys;
                 keys.add(k);
             }
-            if (intMapProxy.size() > keys.size())
+            if (this.intMapProxy.size() > keys.size())
             {
-                java.util.Iterator<Map.Entry<Integer, Long>> iterator = intMapProxy.entrySet().iterator();
+                java.util.Iterator<Map.Entry<Integer, Long>> iterator = this.intMapProxy.entrySet().iterator();
                 while (iterator.hasNext())
                 {
                     if (!keys.contains(iterator.next().getKey()))
@@ -663,16 +663,16 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
                 k = oc.popLong();
                 String v = "";
                 v = oc.popString();
-                if (!java.util.Objects.equals(longMapProxy.get(k), v))
+                if (!java.util.Objects.equals(this.longMapProxy.get(k), v))
                 {
-                    longMapProxy.put(k, v);
+                    this.longMapProxy.put(k, v);
                 }
                 keys = keys.isEmpty() ? new java.util.HashSet<>(size) : keys;
                 keys.add(k);
             }
-            if (longMapProxy.size() > keys.size())
+            if (this.longMapProxy.size() > keys.size())
             {
-                java.util.Iterator<Map.Entry<Long, String>> iterator = longMapProxy.entrySet().iterator();
+                java.util.Iterator<Map.Entry<Long, String>> iterator = this.longMapProxy.entrySet().iterator();
                 while (iterator.hasNext())
                 {
                     if (!keys.contains(iterator.next().getKey()))
@@ -688,22 +688,22 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
             {
                 int k;
                 k = oc.popInt();
-                if (beanMapProxy.containsKey(k))
+                if (this.beanMapProxy.containsKey(k))
                 {
-                    beanMapProxy.get(k).modify(oc);
+                    this.beanMapProxy.get(k).modify(oc);
                 }
                 else
                 {
                     ItemBean v = new ItemBean();
                     oc.pop(v);
-                    beanMapProxy.put(k, v);
+                    this.beanMapProxy.put(k, v);
                 }
                 keys = keys.isEmpty() ? new java.util.HashSet<>(size) : keys;
                 keys.add(k);
             }
-            if (beanMapProxy.size() > keys.size())
+            if (this.beanMapProxy.size() > keys.size())
             {
-                java.util.Iterator<Map.Entry<Integer, ItemBean>> iterator = beanMapProxy.entrySet().iterator();
+                java.util.Iterator<Map.Entry<Integer, ItemBean>> iterator = this.beanMapProxy.entrySet().iterator();
                 while (iterator.hasNext())
                 {
                     if (!keys.contains(iterator.next().getKey()))
@@ -719,21 +719,21 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
             {
                 int v;
                 v = oc.popInt();
-                if (intListProxy.size() > i)
+                if (this.intListProxy.size() > i)
                 {
-                    if (!intListProxy.get(i).equals(v))
+                    if (!this.intListProxy.get(i).equals(v))
                     {
-                        intListProxy.set(i, v);
+                        this.intListProxy.set(i, v);
                     }
                 }
                 else
                 {
-                    intListProxy.add(v);
+                    this.intListProxy.add(v);
                 }
             }
-            for (int i = 0, limit = intListProxy.size() - size; i < limit; i++)
+            for (int i = 0, limit = this.intListProxy.size() - size; i < limit; i++)
             {
-                intListProxy.remove(size);
+                this.intListProxy.remove(size);
             }
         }
         {
@@ -742,41 +742,41 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
             {
                 String v = "";
                 v = oc.popString();
-                if (stringListProxy.size() > i)
+                if (this.stringListProxy.size() > i)
                 {
-                    if (!stringListProxy.get(i).equals(v))
+                    if (!this.stringListProxy.get(i).equals(v))
                     {
-                        stringListProxy.set(i, v);
+                        this.stringListProxy.set(i, v);
                     }
                 }
                 else
                 {
-                    stringListProxy.add(v);
+                    this.stringListProxy.add(v);
                 }
             }
-            for (int i = 0, limit = stringListProxy.size() - size; i < limit; i++)
+            for (int i = 0, limit = this.stringListProxy.size() - size; i < limit; i++)
             {
-                stringListProxy.remove(size);
+                this.stringListProxy.remove(size);
             }
         }
         {
             int size = oc.popInt();
             for (int i = 0; i < size; ++i)
             {
-                if (beanListProxy.size() > i)
+                if (this.beanListProxy.size() > i)
                 {
-                    beanListProxy.get(i).modify(oc);
+                    this.beanListProxy.get(i).modify(oc);
                 }
                 else
                 {
                     ItemBean v = new ItemBean();
                     oc.pop(v);
-                    beanListProxy.add(v);
+                    this.beanListProxy.add(v);
                 }
             }
-            for (int i = 0, limit = beanListProxy.size() - size; i < limit; i++)
+            for (int i = 0, limit = this.beanListProxy.size() - size; i < limit; i++)
             {
-                beanListProxy.remove(size);
+                this.beanListProxy.remove(size);
             }
         }
         {
@@ -785,16 +785,16 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
             {
                 long v;
                 v = oc.popLong();
-                if (!longSetProxy.contains(v))
+                if (!this.longSetProxy.contains(v))
                 {
-                    longSetProxy.add(v);
+                    this.longSetProxy.add(v);
                 }
                 s = s.isEmpty() ? new java.util.HashSet<>(size) : s;
                 s.add(v);
             }
-            if (longSetProxy.size() > s.size())
+            if (this.longSetProxy.size() > s.size())
             {
-                java.util.Iterator<Long> iterator = longSetProxy.iterator();
+                java.util.Iterator<Long> iterator = this.longSetProxy.iterator();
                 while (iterator.hasNext())
                 {
                     if (!s.contains(iterator.next()))
@@ -810,16 +810,16 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
             {
                 String v = "";
                 v = oc.popString();
-                if (!strSetProxy.contains(v))
+                if (!this.strSetProxy.contains(v))
                 {
-                    strSetProxy.add(v);
+                    this.strSetProxy.add(v);
                 }
                 s = s.isEmpty() ? new java.util.HashSet<>(size) : s;
                 s.add(v);
             }
-            if (strSetProxy.size() > s.size())
+            if (this.strSetProxy.size() > s.size())
             {
-                java.util.Iterator<String> iterator = strSetProxy.iterator();
+                java.util.Iterator<String> iterator = this.strSetProxy.iterator();
                 while (iterator.hasNext())
                 {
                     if (!s.contains(iterator.next()))
@@ -830,15 +830,15 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
             }
         }
         {
-            beanSetProxy.clear();
+            this.beanSetProxy.clear();
             for (int i = 0, size = oc.popInt(); i < size; ++i)
             {
                 ItemBean v = new ItemBean();
                 oc.pop(v);
-                beanSetProxy.add(v);
+                this.beanSetProxy.add(v);
             }
         }
-        mainBean.modify(oc);
+        this.mainBean.modify(oc);
         return oc;
     }
 
@@ -880,9 +880,9 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         changesMap.put("intList", new Change());
         changesMap.put("stringList", new Change());
         changesMap.put("beanList", new Change());
-        changesMap.put("longSet", new sothoth.ocean.base.change.BasicChange<Long>());
-        changesMap.put("strSet", new sothoth.ocean.base.change.BasicChange<String>());
-        changesMap.put("beanSet", new sothoth.ocean.base.change.BasicChange<ItemBean>());
+        changesMap.put("longSet", new sothoth.ocean.base.change.SetChange<Long>());
+        changesMap.put("strSet", new sothoth.ocean.base.change.SetChange<String>());
+        changesMap.put("beanSet", new sothoth.ocean.base.change.SetChange<ItemBean>());
         changesMap.put("mainBean", new Change());
         return changesMap;
     }
