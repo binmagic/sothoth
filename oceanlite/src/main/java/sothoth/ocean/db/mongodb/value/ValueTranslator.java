@@ -4,7 +4,7 @@ public class ValueTranslator
 {
     public static boolean isNeedTranslate(Class<?> clazz)
     {
-        return clazz.equals(String.class) || clazz.equals(Integer.class) || clazz.equals(Long.class);
+        return clazz.equals(String.class) || clazz.equals(Integer.class) || clazz.equals(Long.class) || clazz.equals(Boolean.class);
     }
 
     @SuppressWarnings("checkstyle:ReturnCount")
