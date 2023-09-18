@@ -17,7 +17,7 @@ public class InitSetter extends AbstractSetter
         gen.printfln("public void %s(%s v)", funName, TypeName.get(type));
         gen.println("{");
         gen.addIndent();
-        gen.println(varName + " = v;");
+        gen.println("this." + varName + " = v;");
         gen.reduceIndent();
         gen.println("}");
     }

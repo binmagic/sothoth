@@ -383,7 +383,7 @@ public final class OceanGenManager
                 {
                     {
                         SimpleGenerator gen = new SimpleGenerator();
-                        type.accept(new Setter(k, gen));
+                        type.accept(new Setter(k, bean.getName(), gen));
                         setters.addAll(Utils.splitGenCode(gen.genCode()));
                     }
                     {
@@ -409,7 +409,7 @@ public final class OceanGenManager
                 if (!value.isId())
                 {
                     SimpleGenerator generator = new SimpleGenerator();
-                    value.getType().accept(new Marshal(key, generator));
+                    value.getType().accept(new Marshal("this." + key, generator));
                     marshals.addAll(Utils.splitGenCode(generator.genCode()));
                 }
             });
@@ -421,7 +421,7 @@ public final class OceanGenManager
             if (!value.isId())
             {
                 SimpleGenerator simpleGenerator = new SimpleGenerator();
-                value.getType().accept(new Unmarshal(key, simpleGenerator));
+                value.getType().accept(new Unmarshal("this." + key, simpleGenerator));
                 unmarshalList.addAll(Utils.splitGenCode(simpleGenerator.genCode()));
             }
         });
@@ -456,7 +456,7 @@ public final class OceanGenManager
         List<String> assigns = new ArrayList<>();
         bean.getVariables().forEach((key, value) -> {
             SimpleGenerator gen = new SimpleGenerator();
-            value.getType().accept(new Assign("data." + key, key, key, "null", gen));
+            value.getType().accept(new Assign("data." + key, "this." + key, key, "null", gen));
             assigns.addAll(Utils.splitGenCode(gen.genCode()));
         });
         beanMetaData.put("assigns", assigns);

@@ -23,8 +23,8 @@ public class SetterWithoutTransaction extends AbstractSetter
         gen.printfln("public void %s(%s v)", funName, TypeName.get(type));
         gen.println("{");
         gen.addIndent();
-        gen.println(varName + ".clear();");
-        gen.println(varName + ".addAll(v);");
+        gen.println("this." + varName + ".clear();");
+        gen.println("this." + varName + ".addAll(v);");
         gen.reduceIndent();
         gen.println("}");
     }
@@ -38,8 +38,8 @@ public class SetterWithoutTransaction extends AbstractSetter
         gen.printfln("public void %s(%s v)", funName, TypeName.get(type));
         gen.println("{");
         gen.addIndent();
-        gen.println(varName + ".clear();");
-        gen.println(varName + ".addAll(v);");
+        gen.println("this." + varName + ".clear();");
+        gen.println("this." + varName + ".addAll(v);");
         gen.reduceIndent();
         gen.println("}");
     }
@@ -53,8 +53,8 @@ public class SetterWithoutTransaction extends AbstractSetter
         gen.printfln("public void %s(%s v)", funName, TypeName.get(type));
         gen.println("{");
         gen.addIndent();
-        gen.println(varName + ".clear();");
-        gen.println(varName + ".putAll(v);");
+        gen.println("this." + varName + ".clear();");
+        gen.println("this." + varName + ".putAll(v);");
         gen.reduceIndent();
         gen.println("}");
     }
@@ -68,7 +68,7 @@ public class SetterWithoutTransaction extends AbstractSetter
         gen.printfln("public void %s(%s v)", funName, TypeName.get(type));
         gen.println("{");
         gen.addIndent();
-        gen.println(varName + " = v;");
+        gen.println("this." + varName + " = v;");
         gen.reduceIndent();
         gen.println("}");
     }
@@ -82,7 +82,7 @@ public class SetterWithoutTransaction extends AbstractSetter
         gen.printfln("public void %s(%s v)", funName, TypeName.get(type));
         gen.println("{");
         gen.addIndent();
-        gen.println(varName + " = v;");
+        gen.println("this." + varName + " = v;");
         gen.reduceIndent();
         gen.println("}");
     }

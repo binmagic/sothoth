@@ -1,12 +1,12 @@
 public void ${funName}(${typeName} v)
 {
-    if (java.util.Objects.equals(${varName}, v))
+    if (java.util.Objects.equals(this.${varName}, v))
     {
         return;
     }
     if (sothoth.ocean.tablemodel.TableManager.isLoading())
     {
-        ${varName} = v;
+        this.${varName} = v;
         return;
     }
     if (Procedure.isInProcedure())
@@ -16,17 +16,17 @@ public void ${funName}(${typeName} v)
             @Override
             public Log createLog()
             {
-                return new BasicLog<${boxingName}>(this, ${varName}, v)
+                return new BasicLog<${boxingName}>(this, ${beanName}.this.${varName}, v)
                 {
                     @Override
                     public void rollback()
                     {
-                        ${varName} = old;
+                        ${beanName}.this.${varName} = old;
                     }
                 };
             }
         });
     }
 
-    ${varName} = v;
+    this.${varName} = v;
 }

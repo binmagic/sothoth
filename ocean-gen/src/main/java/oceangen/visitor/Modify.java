@@ -79,7 +79,7 @@ public final class Modify implements Visitor
         simpleGenerator.reset();
         valueType.accept(new Unmarshal("v", simpleGenerator));
         beanMetaData.put("unmarshalValue", Utils.deleteLineSeparatorGenCode(simpleGenerator.genCode()));
-        beanMetaData.put("varName", varName + "Proxy");
+        beanMetaData.put("varName", "this." + varName + "Proxy");
 
         if (valueType.isBasicType())
         {
@@ -103,7 +103,7 @@ public final class Modify implements Visitor
         simpleGenerator.reset();
         valueType.accept(new Unmarshal("v", simpleGenerator));
         beanMetaData.put("unmarshalValue", Utils.deleteLineSeparatorGenCode(simpleGenerator.genCode()));
-        String varProxy = varName + "Proxy";
+        String varProxy = "this." + varName + "Proxy";
         beanMetaData.put("varName", varProxy);
         beanMetaData.put("boxingName", BoxingName.get(type.getValueType()));
 
@@ -136,7 +136,7 @@ public final class Modify implements Visitor
         simpleGenerator.reset();
         valueType.accept(new Unmarshal("v", simpleGenerator));
         beanMetaData.put("unmarshalValue", Utils.deleteLineSeparatorGenCode(simpleGenerator.genCode()));
-        String varProxy = varName + "Proxy";
+        String varProxy = "this." + varName + "Proxy";
 
         beanMetaData.put("varName", varProxy);
 
@@ -156,7 +156,7 @@ public final class Modify implements Visitor
     @Override
     public void visit(Bean type)
     {
-        gen.println(varName + ".modify(oc);");
+        gen.println("this." + varName + ".modify(oc);");
     }
 
     @Override

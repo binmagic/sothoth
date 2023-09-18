@@ -19,7 +19,7 @@ public class IdSetter extends SetterWithoutTransaction
         gen.printfln("public void initTableKey__(Object v)");
         gen.println("{");
         gen.addIndent();
-        gen.printfln("%s = (%s)v;", varName, TypeName.get(type));
+        gen.printfln("this.%s = (%s)v;", varName, TypeName.get(type));
         gen.reduceIndent();
         gen.println("}");
     }

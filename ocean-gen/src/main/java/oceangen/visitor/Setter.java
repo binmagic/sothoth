@@ -9,9 +9,18 @@ import java.util.HashMap;
 
 public final class Setter extends AbstractSetter
 {
+    private  String beanName;
+
+    @Deprecated
     public Setter(String varName, Generator gen)
     {
         super(varName, gen);
+    }
+
+    public Setter(String varName, String beanName, Generator gen)
+    {
+        super(varName, gen);
+        this.beanName = beanName;
     }
 
     @Override
@@ -23,6 +32,7 @@ public final class Setter extends AbstractSetter
         beanMetaData.put("boxingName", BoxingName.get(type));
         beanMetaData.put("funName", funName);
         beanMetaData.put("typeName", TypeName.get(type));
+        beanMetaData.put("beanName", beanName);
 
         gen.print(Utils.getStringFromFreemarker("setter.ftl", beanMetaData));
     }
