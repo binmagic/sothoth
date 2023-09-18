@@ -71,7 +71,7 @@ public class ChangeClassName implements Visitor
     @Override
     public void visit(TypeSet type)
     {
-        this.className = String.format("sothoth.ocean.base.change.BasicChange<%s>", BoxingName.get(type.getValueType()));
+        this.className = String.format("sothoth.ocean.base.change.SetChange<%s>", BoxingName.get(type.getValueType()));
     }
 
     @Override
