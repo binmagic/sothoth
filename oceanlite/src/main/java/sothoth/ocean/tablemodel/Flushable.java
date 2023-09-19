@@ -25,4 +25,9 @@ public interface Flushable
     {
 
     }
+
+    default void reset()
+    {
+
+    }
 }

@@ -347,6 +347,7 @@ public final class Ocean
             long time = System.currentTimeMillis();
             LOGGER.info("ocean flush end, use time {}ms", time - startTime);
             oceanDb.afterFlush();
+            changedTables.forEach(Flushable::reset);
             LOGGER.info("extra use time {}ms after flush", System.currentTimeMillis() - time);
         }
     }

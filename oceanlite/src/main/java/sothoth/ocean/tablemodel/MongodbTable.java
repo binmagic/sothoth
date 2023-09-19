@@ -9,6 +9,7 @@ import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.db.mongodb.MongodbOceanDb;
+import sothoth.ocean.transaction.LockOrderException;
 import sothoth.ocean.util.UnitaryCache;
 import sothoth.ocean.util.UnitaryCacheBuilder;
 
@@ -34,6 +35,8 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
      */
     private volatile boolean isFlushing = false;
     private final MongodbOceanDb oceanDb;
+
+    private volatile ConcurrentHashSet<K> flushingKeys = Utils.newConcurrentHashSet();
 
     protected MongodbTable(int id, String name, String lockName)
     {
@@ -118,6 +121,11 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         if (removed.contains(key) || isFlushing && flushingRemoved.contains(key))
         {
             return null;
+        }
+
+        if (flushingKeys.contains(key))
+        { //cache记录被逐出，脏数据还在内存未完全落盘，此时不能直接查库，因为可能查到旧值，暂且做redo逻辑
+            throw new LockOrderException();
         }
 
         V value = oceanDb.find(name, getKeyName(), key, getValueClass());
@@ -248,9 +256,17 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     @Override
     public void clearFlush()
     {
+        flushingKeys.addAll(flushingChanged.keySet());
+        flushingKeys.addAll(flushingRemoved);
         flushingChanged.clear();
         flushingRemoved.clear();
         isFlushing = false;
+    }
+
+    @Override
+    public void reset()
+    {
+        flushingKeys = Utils.newConcurrentHashSet();
     }
 
     protected String getKeyName()
