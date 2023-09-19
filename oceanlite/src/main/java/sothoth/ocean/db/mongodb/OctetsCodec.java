@@ -16,7 +16,7 @@ public class OctetsCodec implements Codec<Octets>
         Octets octets = null;
         reader.readStartDocument();
         byte[] data = reader.readBinaryData("data").getData();
-        octets = new Octets(data, data.length);
+        octets = new Octets(data, Integer.MAX_VALUE);
         reader.readEndDocument();
         return octets;
     }
