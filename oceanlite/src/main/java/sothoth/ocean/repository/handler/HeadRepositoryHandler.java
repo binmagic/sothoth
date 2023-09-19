@@ -35,6 +35,6 @@ public class HeadRepositoryHandler implements RepositoryHandler
     @Override
     public Result operate(HandlerContainer container, Invocation invocation)
     {
-        return container.invokeOperate(invocation);
+        return container.fireOperate(invocation);
     }
 }
