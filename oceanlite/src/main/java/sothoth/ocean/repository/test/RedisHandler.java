@@ -1,6 +1,7 @@
 package sothoth.ocean.repository.test;
 
 import com.google.common.collect.Lists;
+import sothoth.ocean.repository.OptInvocation;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.DeleteInvocation;
@@ -163,7 +164,7 @@ public class RedisHandler implements RepositoryHandler
     }
 
     @Override
-    public Result operate(HandlerContainer container, Invocation invocation)
+    public Result operate(HandlerContainer container, OptInvocation invocation)
     {
         if (invocation instanceof HashInvocation || invocation instanceof SAddInvocation)
         {

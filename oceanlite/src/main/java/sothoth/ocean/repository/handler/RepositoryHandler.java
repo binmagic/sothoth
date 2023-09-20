@@ -1,5 +1,7 @@
 package sothoth.ocean.repository.handler;
 
+import sothoth.ocean.repository.OptInvocation;
+
 public interface RepositoryHandler
 {
     void save(HandlerContainer container, SaveInvocation invocation);
@@ -36,5 +38,5 @@ public interface RepositoryHandler
      *
      * @return null 没有能够处理的handler
      */
-    Result operate(HandlerContainer container, Invocation invocation);
+    Result operate(HandlerContainer container, OptInvocation invocation);
 }

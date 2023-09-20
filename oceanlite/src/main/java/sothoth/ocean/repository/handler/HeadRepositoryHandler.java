@@ -1,5 +1,7 @@
 package sothoth.ocean.repository.handler;
 
+import sothoth.ocean.repository.OptInvocation;
+
 public class HeadRepositoryHandler implements RepositoryHandler
 {
     @Override
@@ -33,7 +35,7 @@ public class HeadRepositoryHandler implements RepositoryHandler
     }
 
     @Override
-    public Result operate(HandlerContainer container, Invocation invocation)
+    public Result operate(HandlerContainer container, OptInvocation invocation)
     {
         return container.fireOperate(invocation);
     }

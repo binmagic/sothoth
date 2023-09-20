@@ -1,5 +1,6 @@
 package sothoth.ocean.repository.handler;
 
+import sothoth.ocean.repository.OptInvocation;
 import sothoth.ocean.repository.SampleHandlerPipeline;
 
 public class HandlerContainer
@@ -180,7 +181,7 @@ public class HandlerContainer
         return repositoryHandler.list(this, invocation);
     }
 
-    public Result fireOperate(Invocation invocation)
+    public Result fireOperate(OptInvocation invocation)
     {
         HandlerContainer container = findNext();
         if (container == null)
@@ -191,7 +192,7 @@ public class HandlerContainer
         return container.invokeOperate(invocation);
     }
 
-    public Result invokeOperate(Invocation invocation)
+    public Result invokeOperate(OptInvocation invocation)
     {
         RepositoryHandler repositoryHandler = this.handler;
         if (repositoryHandler == null)

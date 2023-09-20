@@ -30,5 +30,5 @@ public interface HandlerPipeline
 
     ListResult list(ListInvocation invocation);
 
-    Result operate(Invocation invocation);
+    Result operate(OptInvocation invocation);
 }

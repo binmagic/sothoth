@@ -26,5 +26,5 @@ public interface RepositoryInvoker
 
     ListResult list(ListInvocation invocation);
 
-    Result operate(Invocation invocation);
+    Result operate(OptInvocation invocation);
 }
