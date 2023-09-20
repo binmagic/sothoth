@@ -5,4 +5,6 @@ public interface EntityMeta
     Class<?> getIdType();
 
     Class<?> getJavaType();
+
+    boolean isStrictMode();
 }

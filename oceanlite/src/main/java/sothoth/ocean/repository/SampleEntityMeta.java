@@ -4,6 +4,7 @@ public class SampleEntityMeta implements EntityMeta
 {
     private Class<?> idType;
     private Class<?> javaType;
+    private boolean strictMode = false;
 
     public SampleEntityMeta(Class<?> idType, Class<?> javaType)
     {
@@ -31,5 +32,17 @@ public class SampleEntityMeta implements EntityMeta
     public void setJavaType(Class<?> javaType)
     {
         this.javaType = javaType;
+    }
+
+    @Override
+    public boolean isStrictMode()
+    {
+        return strictMode;
+    }
+
+    public SampleEntityMeta setStrictMode(boolean strictMode)
+    {
+        this.strictMode = strictMode;
+        return this;
     }
 }

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import meta.common.type.ResolvableType;
 import meta.common.type.bean.BeanInfo;
 import meta.common.util.ObjectUtils;
+import meta.common.util.SpiLoader;
 import meta.common.util.debug.Validators;
 
 import java.lang.reflect.InvocationHandler;
@@ -43,8 +44,14 @@ public class RepositoryProxyFactory
         Validators.requireNotNull(idType, "targetType is not found!");
 
         EntityMeta entityMeta = new SampleEntityMeta(idType, entityType);
-        RepositoryInvoker invoker = RepositoryInvokerFactory.getInvoker(configuration);
+        List<EntityParser> parsers = SpiLoader.loadInstances(EntityParser.class);
+        for (EntityParser parser : parsers)
+        {
+            entityMeta = parser.parse(entityMeta, entityType);
+            Validators.requireNotNull(entityMeta, "entity type %s not satisfy!", entityType);
+        }
 
+        RepositoryInvoker invoker = RepositoryInvokerFactory.getInvoker(configuration);
         CommonRepository commonRepository = buildCommonRepository(interfaceType, entityMeta, invoker);
         if (commonRepository == null)
         {

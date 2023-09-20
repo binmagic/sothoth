@@ -200,7 +200,7 @@ public class SampleHandlerPipeline implements HandlerPipeline
     }
 
     @Override
-    public Result operate(Invocation invocation)
+    public Result operate(OptInvocation invocation)
     {
         return this.head.invokeOperate(invocation);
     }
