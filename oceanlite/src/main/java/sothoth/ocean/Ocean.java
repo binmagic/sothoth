@@ -129,10 +129,6 @@ public final class Ocean
         setRecordLocks(RecordLocks.getInstance());
 
         storageEngine = conf.getStorageEngine();
-        if (!storageEngine.equals("mongodb") && !storageEngine.equals("file"))
-        {
-            throw new RuntimeException("wrong storage engine: " + storageEngine);
-        }
 
         this.id = conf.getId();
         if (id < 0 || id >= 4096)
@@ -145,6 +141,10 @@ public final class Ocean
 
         oceanDb = OceanDbEnum.getOceanDb(conf.getStorageEngine());
         // 初始化落盘存储的子模块
+        if (oceanDb == null)
+        {
+            throw new RuntimeException("wrong storage engine: " + storageEngine);
+        }
 
         oceanDb.init(conf);
         if (oceanDb.isUnAvailable())

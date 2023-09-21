@@ -5,7 +5,6 @@ import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.DeleteInvocation;
 import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
-import sothoth.ocean.repository.handler.Invocation;
 import sothoth.ocean.repository.handler.ListInvocation;
 import sothoth.ocean.repository.handler.ListResult;
 import sothoth.ocean.repository.handler.RepositoryHandler;

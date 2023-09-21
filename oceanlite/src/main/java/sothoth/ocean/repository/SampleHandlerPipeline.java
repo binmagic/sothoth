@@ -9,7 +9,6 @@ import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.HandlerContainer;
 import sothoth.ocean.repository.handler.HeadRepositoryHandler;
-import sothoth.ocean.repository.handler.Invocation;
 import sothoth.ocean.repository.handler.ListInvocation;
 import sothoth.ocean.repository.handler.ListResult;
 import sothoth.ocean.repository.handler.RepositoryHandler;
