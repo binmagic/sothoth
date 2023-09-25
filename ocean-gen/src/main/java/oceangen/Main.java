@@ -25,10 +25,10 @@ public final class Main
         OceanGenManager genManager = OceanGenManager.getInstance();
 
         genManager.loadXml(oceanXmlPath, isOnlyMemory ? PersistChange.ALL_MEMORY : PersistChange.FILE_TO_MONGODB);
-        genManager.prepare();
+        genManager.prepare(false);
         System.out.println("parse xml finished");
 
-        genManager.genCode(javaCodePath, isOceanLite, isOnlyMemory);
+        genManager.genCode(javaCodePath, isOceanLite, isOnlyMemory, false);
         if (!isSkipSync)
         {
             genManager.genDataSync(javaCodePath);

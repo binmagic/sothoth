@@ -168,7 +168,7 @@ public final class OceanGenManager
         }
     }
 
-    public void prepare()
+    public void prepare(boolean isBsId)
     {
         // 给Table直接操作的Bean加上id属性
         //        tables.values().forEach(table -> {
@@ -201,7 +201,15 @@ public final class OceanGenManager
             Bean bean = beans.get(table.getRawValueType());
             if (bean != null)
             {
-                bean.getVariables().put("tableKey__", new Variable("tableKey__", keyType, true));
+                if (!isBsId)
+                {
+                    bean.getVariables().put("tableKey__", new Variable("tableKey__", keyType, true));
+                }
+                else
+                {
+                    // 拼接bsId
+                    bean.getVariables().put("tableKey__", new Variable("tableKey__", "string", true));
+                }
             }
         });
 
@@ -290,15 +298,27 @@ public final class OceanGenManager
         }
     }
 
-    public void genCode(String dir, boolean isOceanLite, boolean isOnlyMemory) throws Exception
+    public void genCode(String dir, boolean isOceanLite, boolean isOnlyMemory, boolean isBsId) throws Exception
     {
         dir = Utils.normalizeDirName(dir) + "ocean/";
         this.isOceanLite = isOceanLite;
         this.isOnlyMemory = isOnlyMemory;
 
-        Template tableModelTemplate = cfg.getTemplate("table.ftl");
-        Template beanModelTemplate = cfg.getTemplate("bean.ftl");
-        Template allTablesBeanModelTemplate = cfg.getTemplate("allTables.ftl");
+        Template tableModelTemplate = null;
+        Template beanModelTemplate = null;
+        Template allTablesBeanModelTemplate = null;
+        if (!isBsId)
+        {
+            tableModelTemplate = cfg.getTemplate("table.ftl");
+            beanModelTemplate = cfg.getTemplate("bean.ftl");
+            allTablesBeanModelTemplate = cfg.getTemplate("allTables.ftl");
+        }
+        else
+        {
+            tableModelTemplate = cfg.getTemplate("tableBs.ftl");
+            beanModelTemplate = cfg.getTemplate("beanBs.ftl");
+            allTablesBeanModelTemplate = cfg.getTemplate("allTablesBs.ftl");
+        }
 
         for (Map.Entry<String, Table> entry : this.tables.entrySet())
         {
