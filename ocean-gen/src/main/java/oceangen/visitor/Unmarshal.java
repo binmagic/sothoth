@@ -1,7 +1,5 @@
 package oceangen.visitor;
 
-import java.util.Arrays;
-
 import oceangen.Generator;
 import oceangen.types.Bean;
 import oceangen.types.TypeAny;
@@ -19,15 +17,19 @@ import oceangen.types.TypeSet;
 import oceangen.types.TypeShort;
 import oceangen.types.TypeString;
 
+import java.util.Arrays;
+
 public final class Unmarshal implements Visitor
 {
     private String varName;
+    private String varNameWithoutThis;
     private Generator gen;
 
     public Unmarshal(String varName, Generator generator)
     {
         this.varName = varName;
         this.gen = generator;
+        varNameWithoutThis = varName.contains("this.") ? varName.substring(5) : varName;
     }
 
     @Override
@@ -80,7 +82,7 @@ public final class Unmarshal implements Visitor
         gen.addIndent();
         type.getKeyType().accept(new Define(gen.indent(), "k", gen.getPrintStream()));
         type.getKeyType().accept(new Unmarshal("k", gen));
-        type.getValueType().accept(new Define(gen.indent(), "v", Arrays.asList("this", "\"" + varName + "\"", "k"), gen.getPrintStream()));
+        type.getValueType().accept(new Define(gen.indent(), "v", Arrays.asList("this", "\"" + varNameWithoutThis + "\"", "k"), gen.getPrintStream()));
         type.getValueType().accept(new Unmarshal("v", gen));
         gen.println(varName + ".put(k, v);");
         gen.reduceIndent();
@@ -98,7 +100,7 @@ public final class Unmarshal implements Visitor
     {
         throw new UnsupportedOperationException();
     }
-    
+
     @Override
     public void visit(TypeByte type)
     {
@@ -128,7 +130,7 @@ public final class Unmarshal implements Visitor
         gen.println("for (int i = 0, size = oc.popInt(); i < size; ++i)");
         gen.println("{");
         gen.addIndent();
-        type.getValueType().accept(new Define(gen.indent(), "v", Arrays.asList("this", "\"" + varName + "\"", "i"), gen.getPrintStream()));
+        type.getValueType().accept(new Define(gen.indent(), "v", Arrays.asList("this", "\"" + varNameWithoutThis + "\"", "i"), gen.getPrintStream()));
         type.getValueType().accept(new Unmarshal("v", gen));
         gen.println(varName + ".add(v);");
         gen.reduceIndent();

@@ -29,7 +29,7 @@ public class Assign implements Visitor
     {
         this.srcVarName = srcVarName;
         this.dstVarName = dstVarName;
-        this.fieldName = fieldName;
+        this.fieldName = fieldName.contains("this.") ? fieldName.substring(5) : fieldName;
         this.extra = extra;
         this.gen = gen;
     }
