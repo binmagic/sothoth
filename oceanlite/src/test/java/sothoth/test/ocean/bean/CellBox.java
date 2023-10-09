@@ -139,7 +139,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
     {
         for (Map.Entry<Integer, Cell> entry : data.cellInfo.entrySet())
         {
-            this.cellInfo.put(entry.getKey(), new Cell(entry.getValue(), this, "this.cellInfo", entry.getKey()));
+            this.cellInfo.put(entry.getKey(), new Cell(entry.getValue(), this, "cellInfo", entry.getKey()));
         }
         this.version = data.version;
         for (int i = 0; i < data.numberList.size(); i++)
@@ -175,7 +175,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         {
             int k;
             k = oc.popInt();
-            Cell v = new Cell(this, "this.cellInfo", k);
+            Cell v = new Cell(this, "cellInfo", k);
             oc.pop(v);
             this.cellInfo.put(k, v);
         }

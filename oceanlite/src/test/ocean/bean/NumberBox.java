@@ -237,7 +237,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         }
         for (int i = 0; i < data.beans2.size(); i++)
         {
-            this.beans2.add(new InnerBean(data.beans2.get(i), this, "this.beans2", i));
+            this.beans2.add(new InnerBean(data.beans2.get(i), this, "beans2", i));
         }
         for (Integer v : data.beans3)
         {
@@ -245,7 +245,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         }
         for (sothoth.test.ocean.bean.InnerBean v : data.beans4)
         {
-            this.beans4.add(new InnerBean(v, this, "this.beans4", null));
+            this.beans4.add(new InnerBean(v, this, "beans4", null));
         }
         for (java.util.Map.Entry<Integer, Integer> entry : data.beans5.entrySet())
         {
@@ -253,7 +253,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         }
         for (java.util.Map.Entry<Integer, sothoth.test.ocean.bean.InnerBean> entry : data.beans6.entrySet())
         {
-            this.beans6.put(entry.getKey(), new InnerBean(entry.getValue(), this, "this.beans6", entry.getKey()));
+            this.beans6.put(entry.getKey(), new InnerBean(entry.getValue(), this, "beans6", entry.getKey()));
         }
         this.tableKey__ = data.tableKey__;
         return this;
@@ -323,7 +323,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "this.beans2", i);
+            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans2", i);
             oc.pop(v);
             this.beans2.add(v);
         }
@@ -335,7 +335,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "this.beans4", i);
+            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans4", i);
             oc.pop(v);
             this.beans4.add(v);
         }
@@ -351,7 +351,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         {
             int k;
             k = oc.popInt();
-            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "this.beans6", k);
+            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans6", k);
             oc.pop(v);
             this.beans6.put(k, v);
         }

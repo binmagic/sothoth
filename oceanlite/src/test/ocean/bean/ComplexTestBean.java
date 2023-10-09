@@ -420,7 +420,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         }
         for (java.util.Map.Entry<Integer, sothoth.test.ocean.bean.ItemBean> entry : data.beanMap.entrySet())
         {
-            this.beanMap.put(entry.getKey(), new ItemBean(entry.getValue(), this, "this.beanMap", entry.getKey()));
+            this.beanMap.put(entry.getKey(), new ItemBean(entry.getValue(), this, "beanMap", entry.getKey()));
         }
         for (int i = 0; i < data.intList.size(); i++)
         {
@@ -432,7 +432,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         }
         for (int i = 0; i < data.beanList.size(); i++)
         {
-            this.beanList.add(new ItemBean(data.beanList.get(i), this, "this.beanList", i));
+            this.beanList.add(new ItemBean(data.beanList.get(i), this, "beanList", i));
         }
         for (Long v : data.longSet)
         {
@@ -444,7 +444,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         }
         for (sothoth.test.ocean.bean.ItemBean v : data.beanSet)
         {
-            this.beanSet.add(new ItemBean(v, this, "this.beanSet", null));
+            this.beanSet.add(new ItemBean(v, this, "beanSet", null));
         }
         this.mainBean = new ItemBean(data.mainBean, this, "mainBean", null);
         this.tableKey__ = data.tableKey__;
@@ -551,7 +551,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         {
             int k;
             k = oc.popInt();
-            sothoth.test.ocean.bean.ItemBean v = new sothoth.test.ocean.bean.ItemBean(this, "this.beanMap", k);
+            sothoth.test.ocean.bean.ItemBean v = new sothoth.test.ocean.bean.ItemBean(this, "beanMap", k);
             oc.pop(v);
             this.beanMap.put(k, v);
         }
@@ -569,7 +569,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            sothoth.test.ocean.bean.ItemBean v = new sothoth.test.ocean.bean.ItemBean(this, "this.beanList", i);
+            sothoth.test.ocean.bean.ItemBean v = new sothoth.test.ocean.bean.ItemBean(this, "beanList", i);
             oc.pop(v);
             this.beanList.add(v);
         }
@@ -587,7 +587,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            sothoth.test.ocean.bean.ItemBean v = new sothoth.test.ocean.bean.ItemBean(this, "this.beanSet", i);
+            sothoth.test.ocean.bean.ItemBean v = new sothoth.test.ocean.bean.ItemBean(this, "beanSet", i);
             oc.pop(v);
             this.beanSet.add(v);
         }
