@@ -67,7 +67,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         unitaryCacheBuilder.setNullCacheMaximumSize(localCacheSize).setNullCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES);
         cached = unitaryCacheBuilder.build();
 
-        nextKey.set(oceanDb.getNextKey(id));
+        nextKey.set(oceanDb.getNextKey(name));
         flushingNextKey = nextKey.get();
     }
 
@@ -224,9 +224,9 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     @Override
     public void flush() throws Exception
     {
-        if (flushingNextKey != oceanDb.getNextKey(id))
+        if (flushingNextKey != oceanDb.getNextKey(name))
         {
-            oceanDb.setNextKey(id, flushingNextKey);
+            oceanDb.setNextKey(name, flushingNextKey);
         }
         final String keyName = getKeyName();
         flushingRemoved.forEach(key -> oceanDb.remove(name, keyName, key));

@@ -141,11 +141,27 @@ public class MongodbOceanDb implements OceanDb
         return document.getLong("key");
     }
 
+    public long getNextKey(String tableName)
+    {
+        Document document = database.getCollection(TABLE_IDX).find(eq("id", tableName)).first();
+        if (document == null)
+        {
+            return 0;
+        }
+        return document.getLong("key");
+    }
+
     @Override
     public void setNextKey(int tableId, long flushingNextKey)
     {
         Document value = new Document().append("id", tableId).append("key", flushingNextKey);
         database.getCollection(TABLE_IDX).replaceOne(eq("id", tableId), value, new ReplaceOptions().upsert(true));
+    }
+
+    public void setNextKey(String tableName, long flushingNextKey)
+    {
+        Document value = new Document().append("id", tableName).append("key", flushingNextKey);
+        database.getCollection(TABLE_IDX).replaceOne(eq("id", tableName), value, new ReplaceOptions().upsert(true));
     }
 
     @Override
