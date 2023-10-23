@@ -216,11 +216,14 @@ public final class RecordLocks
                 waitingList.addLast(procedureId);
             }
 
-            checkLockSeq(lockKey);
-            Transaction current = Transaction.getCurrentTransaction();
-            if (current != null)
+            if (LockOrderChecker.INSTANCE.isCheckLockOrder())
             {
-                current.setLastLock(lockKey);
+                checkLockSeq(lockKey);
+                Transaction current = Transaction.getCurrentTransaction();
+                if (current != null)
+                {
+                    current.setLastLock(lockKey);
+                }
             }
 
             while (true)

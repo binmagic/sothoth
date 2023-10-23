@@ -37,6 +37,7 @@ public class LockOrderChecker
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     public static final LockOrderChecker INSTANCE = new LockOrderChecker();
     private Map<Integer, String> tableId2LockName = new HashMap<>();
+    private volatile boolean checkLockOrder = false;
 
     public void addLockNameAndTableId(String lockName, int tableId)
     {
@@ -87,6 +88,7 @@ public class LockOrderChecker
 
     public void initializeLockIdMap(Conf conf)
     {
+        setCheckLockOrder(true);
         Set<String> allLockName = new HashSet<>(tableId2LockName.values());
         InputStream is = null;
         try
@@ -211,5 +213,15 @@ public class LockOrderChecker
             }
             throw new RuntimeException(sb.toString());
         }
+    }
+
+    public boolean isCheckLockOrder()
+    {
+        return checkLockOrder;
+    }
+
+    public void setCheckLockOrder(boolean checkLockOrder)
+    {
+        this.checkLockOrder = checkLockOrder;
     }
 }

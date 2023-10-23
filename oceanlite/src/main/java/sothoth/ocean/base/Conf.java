@@ -14,6 +14,7 @@ public class Conf
     private String lockOrderUrl;
     private String hotspotUrl;
     private String storageEngine;
+    private boolean checkLockOrder;
 
     public int getId()
     {
@@ -113,5 +114,15 @@ public class Conf
     public void setStorageEngine(String storageEngine)
     {
         this.storageEngine = storageEngine;
+    }
+
+    public boolean isCheckLockOrder()
+    {
+        return checkLockOrder;
+    }
+
+    public void setCheckLockOrder(boolean checkLockOrder)
+    {
+        this.checkLockOrder = checkLockOrder;
     }
 }

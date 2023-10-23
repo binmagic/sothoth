@@ -160,7 +160,10 @@ public final class Ocean
         // 这里是为了执行一下Tables类的构建器
         Class.forName(tablesClassName).getDeclaredConstructor().newInstance();
         this.lockOrderChecker = LockOrderChecker.INSTANCE;
-        this.lockOrderChecker.initializeLockIdMap(conf);
+        if (conf.isCheckLockOrder())
+        {
+            this.lockOrderChecker.initializeLockIdMap(conf);
+        }
 
         this.tableManager.getAllTable().stream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t).forEach(Flushable::loadHotKeys);
         this.hotspotManger.doLoadHotData();
