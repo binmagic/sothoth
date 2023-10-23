@@ -11,6 +11,7 @@ import sothoth.ocean.transaction.LockStatus;
 import sothoth.ocean.transaction.RecordKey;
 import sothoth.ocean.transaction.RecordLocks;
 import sothoth.test.ocean.table.AccountFileTable;
+import sothoth.test.ocean.table.AccountMongodbTable;
 import sothoth.test.ocean.table.CellMongodbTable;
 import sothoth.test.ocean.table.IntIntTable;
 import sothoth.test.ocean.table.TestMemoryTable;
@@ -226,7 +227,7 @@ public class LockTest extends AbstractOceanTest
     }
 
     @Test
-    public void testDeadLock()
+    public void testDeadLock() throws Exception
     {
         new Procedure()
         {
@@ -234,6 +235,7 @@ public class LockTest extends AbstractOceanTest
             protected boolean process() throws Exception
             {
                 IntIntTable.get(1);
+                AccountMongodbTable.get("1");
                 Thread.sleep(1000);
                 IntIntTable.get(2);
                 return true;
@@ -251,6 +253,8 @@ public class LockTest extends AbstractOceanTest
                 return true;
             }
         }.submit();
+
+        Thread.sleep(2000L);
     }
 
     @Test
