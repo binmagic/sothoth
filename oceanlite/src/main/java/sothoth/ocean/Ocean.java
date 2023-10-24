@@ -15,6 +15,9 @@ import sothoth.ocean.transaction.LockOrderChecker;
 import sothoth.ocean.transaction.OceanLockInterrupted;
 import sothoth.ocean.transaction.RecordLocks;
 
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadInfo;
+import java.lang.management.ThreadMXBean;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +60,7 @@ public final class Ocean
      * 单线程实现的定时任务线程池。 执行flush、backup和cleanupLocks三个定时任务。 使用单线程是为了避免上述任务并发执行吗？
      */
     private ScheduledExecutorService flushExecutor;
+    private ScheduledExecutorService deadLockCheckExecutor;
     private ReadWriteLock flushLock;
     /**
      * flush任务的执行时间间隔，单位是秒
@@ -71,6 +75,7 @@ public final class Ocean
     private RecordLocks recordLocks;
     private TableManager tableManager;
     private LockOrderChecker lockOrderChecker;
+    private Conf conf;
 
     private Ocean()
     {
@@ -123,6 +128,7 @@ public final class Ocean
         {
             return;
         }
+        this.conf = conf;
 
         setHotspotManger(HotspotManger.getInstance());
         this.hotspotManger.init(conf);
@@ -171,6 +177,12 @@ public final class Ocean
         flushPeriod = conf.getFlushPeriod();
         flushExecutor = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("ocean-flush-thread"));
         flushLock = new ReentrantReadWriteLock();
+
+        if (conf.isCheckDeadLock())
+        {
+            deadLockCheckExecutor = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("ocean-deadlock-check-thread"));
+        }
+
         initFinish = true;
     }
 
@@ -179,6 +191,10 @@ public final class Ocean
         flushExecutor.scheduleAtFixedRate(this::flush, flushPeriod, flushPeriod, TimeUnit.SECONDS);
         // 每隔10分钟清理一次锁
         flushExecutor.scheduleAtFixedRate(this::cleanupLocks, 10, 10, TimeUnit.MINUTES);
+        if (conf.isCheckDeadLock())
+        {
+            deadLockCheckExecutor.scheduleAtFixedRate(this::checkDeadlock, 10, conf.getCheckDeadLockPeriod(), TimeUnit.SECONDS);
+        }
         oceanDb.start(flushExecutor);
     }
 
@@ -224,6 +240,15 @@ public final class Ocean
             LOGGER.info("waiting ocean flush executor shutdown ...");
         }
         LOGGER.info("shutdown flush executor success");
+        if (conf.isCheckDeadLock())
+        {
+            deadLockCheckExecutor.shutdown();
+            while (!deadLockCheckExecutor.awaitTermination(1, TimeUnit.SECONDS))
+            {
+                LOGGER.info("waiting ocean deadlock check executor shutdown ...");
+            }
+            LOGGER.info("shutdown deadlock check executor success");
+        }
         Thread.sleep(1000);
 
         LOGGER.info("start shutdown ocean db");
@@ -434,5 +459,73 @@ public final class Ocean
     public String getStorageEngine()
     {
         return storageEngine;
+    }
+
+    public void checkDeadlock()
+    {
+        long start = System.currentTimeMillis();
+        ThreadMXBean threadMXBean = ManagementFactory.getThreadMXBean();
+        long[] deadlockedThreadIds = threadMXBean.findDeadlockedThreads();
+        if (deadlockedThreadIds != null)
+        {
+            ThreadInfo[] infoArray = threadMXBean.getThreadInfo(deadlockedThreadIds, true, true);
+            LOGGER.warn("dead lock found: ");
+            for (ThreadInfo info : infoArray)
+            {
+                LOGGER.warn(info.toString());
+            }
+            for (ThreadInfo info : infoArray)
+            {
+                Thread thread = enumerate(getRootThreadGroup(), true).get(info.getThreadId());
+                if (null != thread)
+                {
+                    LOGGER.warn("try interrupt " + thread);
+                    thread.interrupt();
+                }
+            }
+            try
+            {
+                Thread.sleep(1000);
+            }
+            catch (InterruptedException e)
+            {
+                //ignore
+            }
+            LOGGER.warn("resolve dead lock:" + (threadMXBean.findDeadlockedThreads() == null));
+        }
+        LOGGER.info("dead lock check consume: {} ms", System.currentTimeMillis() - start);
+    }
+
+    public static Map<Long, Thread> enumerate(ThreadGroup group, boolean recurse)
+    {
+        Thread[] threads = new Thread[256];
+        while (true)
+        {
+            int size = group.enumerate(threads, recurse);
+            if (size < threads.length)
+            {
+                Map<Long, Thread> m = new HashMap<Long, Thread>();
+                for (int i = 0; i < size; ++i)
+                {
+                    Thread thread = threads[i];
+                    if (null != thread)
+                    {
+                        m.put(thread.getId(), thread);
+                    }
+                }
+                return m;
+            }
+            threads = new Thread[threads.length * 2];
+        }
+    }
+
+    public static ThreadGroup getRootThreadGroup()
+    {
+        ThreadGroup root = Thread.currentThread().getThreadGroup();
+        for (ThreadGroup p = root.getParent(); null != p; p = p.getParent())
+        {
+            root = p;
+        }
+        return root;
     }
 }

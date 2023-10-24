@@ -15,6 +15,8 @@ public class Conf
     private String hotspotUrl;
     private String storageEngine;
     private boolean checkLockOrder;
+    private boolean checkDeadLock;
+    private int checkDeadLockPeriod;
 
     public int getId()
     {
@@ -124,5 +126,25 @@ public class Conf
     public void setCheckLockOrder(boolean checkLockOrder)
     {
         this.checkLockOrder = checkLockOrder;
+    }
+
+    public boolean isCheckDeadLock()
+    {
+        return checkDeadLock;
+    }
+
+    public void setCheckDeadLock(boolean checkDeadLock)
+    {
+        this.checkDeadLock = checkDeadLock;
+    }
+
+    public int getCheckDeadLockPeriod()
+    {
+        return checkDeadLockPeriod;
+    }
+
+    public void setCheckDeadLockPeriod(int checkDeadLockPeriod)
+    {
+        this.checkDeadLockPeriod = checkDeadLockPeriod;
     }
 }

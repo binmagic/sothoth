@@ -233,8 +233,8 @@ public final class RecordLocks
                     sync.lockInterruptibly();
                 }
                 catch (InterruptedException e)
-                {
-                    throw new OceanLockInterrupted(e);
+                {   //死锁被打断，redo
+                    throw new LockOrderException();
                 }
                 synchronized (this)
                 {
@@ -265,8 +265,8 @@ public final class RecordLocks
                 sync.lockInterruptibly();
             }
             catch (InterruptedException e)
-            {
-                throw new OceanLockInterrupted(e);
+            {   //死锁被打断，redo
+                throw new LockOrderException();
             }
             synchronized (this)
             {
