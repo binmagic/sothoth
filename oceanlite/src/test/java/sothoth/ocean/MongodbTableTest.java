@@ -18,6 +18,7 @@ import sothoth.test.ocean.bean.TestBean;
 import sothoth.test.ocean.table.AccountMongodbTable;
 import sothoth.test.ocean.table.CellMongodbTable;
 import sothoth.test.ocean.table.ComplexMongodbTable;
+import sothoth.test.ocean.table.IntIntTable;
 import sothoth.test.ocean.table.OctetsTestTable;
 import sothoth.test.ocean.table.TestMongodbTable;
 
@@ -1483,5 +1484,39 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
+    }
+
+    @Test
+    public void testCheckDeadLock() throws Exception
+    {
+        Object normalLock = new Object();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                synchronized (normalLock)
+                {
+                    Thread.sleep(200);
+                    IntIntTable.put(1, 2);
+                }
+                return true;
+            }
+        }.submit();
+
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                IntIntTable.put(1, 1);
+                Thread.sleep(200);
+                synchronized (normalLock)
+                {
+                }
+                return true;
+            }
+        }.submit();
+        Thread.sleep(13000);
     }
 }

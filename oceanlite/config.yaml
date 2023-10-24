@@ -2,6 +2,8 @@ id: 1001
 threadNum: 200
 flushPeriod: 6
 checkLockOrder: true
+checkDeadLock: true
+checkDeadLockPeriod: 60
 lockOrderUrl: classpath:ocean.locks.xml #example config
 hotspotUrl: classpath:hotspot.xml  #example config
 storageEngine: mongodb  #mongodb or file
