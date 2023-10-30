@@ -35,8 +35,46 @@ public class TableFactory
         };
     }
 
-    public static <K, V> Table<K, V> createMongodbTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable)
+    @SuppressWarnings("unchecked")
+    public static <K, V> Table<K, V> createMongodbTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable,
+            boolean isDoubleKeysTable)
     {
+        if (isDoubleKeysTable)
+        {
+            return (Table<K, V>)new MongodbTableWithDoubleKeys<Object, Object, V>(id, name, lockName, localCacheSize)
+            {
+
+                @Override
+                public Octets marshalKey(String key)
+                {
+                    return oceanTable.marshalKey((K)key);
+                }
+
+                @Override
+                public Octets marshalValue(V value)
+                {
+                    return oceanTable.marshalValue(value);
+                }
+
+                @Override
+                public String unmarshalKey(Octets oc)
+                {
+                    return (String)oceanTable.unmarshalKey(oc);
+                }
+
+                @Override
+                public V unmarshalValue(Octets oc)
+                {
+                    return oceanTable.unmarshalValue(oc);
+                }
+
+                @Override
+                protected Class<V> getValueClass()
+                {
+                    return oceanTable.getValueClass();
+                }
+            };
+        }
         return new MongodbTable<K, V>(id, name, lockName, localCacheSize)
         {
             @Override

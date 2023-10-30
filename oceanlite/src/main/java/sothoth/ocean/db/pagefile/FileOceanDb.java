@@ -457,7 +457,7 @@ public class FileOceanDb implements OceanDb, TableFilePathGetter
     }
 
     @Override
-    public <K, V> Table<K, V> createTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable)
+    public <K, V> Table<K, V> createTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable, boolean isDoubleKeysTable)
     {
         return TableFactory.createFileTable(id, name, lockName, localCacheSize, oceanTable);
     }

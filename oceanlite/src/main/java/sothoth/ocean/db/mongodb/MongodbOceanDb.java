@@ -100,8 +100,8 @@ public class MongodbOceanDb implements OceanDb
     {
         MongodbConfig mongodb = conf.getMongodb();
         CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).register(new MapPropertyCodecProvider()).build();
-        CodecRegistry pojoCodecRegistry = fromRegistries(fromCodecs(new OctetsCodec(), new NumberStringCodec()), getDefaultCodecRegistry(),
-                fromProviders(pojoCodecProvider));
+        CodecRegistry pojoCodecRegistry = fromRegistries(fromCodecs(new KeyValueWrapperCodec(this), new OctetsCodec(), new NumberStringCodec()),
+                getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
         mongoClient = MongoClients.create(mongodb.getUri());
         database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
         int tmpSize = mongodb.getMaxWriteBatchSize();
@@ -416,9 +416,9 @@ public class MongodbOceanDb implements OceanDb
     }
 
     @Override
-    public <K, V> Table<K, V> createTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable)
+    public <K, V> Table<K, V> createTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable, boolean isDoubleKeysTable)
     {
-        return TableFactory.createMongodbTable(id, name, lockName, localCacheSize, oceanTable);
+        return TableFactory.createMongodbTable(id, name, lockName, localCacheSize, oceanTable, isDoubleKeysTable);
     }
 
     private void flushRemoved(Map<String, Collection<Bson>> tmpCache)
@@ -578,6 +578,7 @@ public class MongodbOceanDb implements OceanDb
             {
                 List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("tableKey__")).collect(Collectors.toList());
                 LOGGER.error("[Mongodb][insertMany][name={}][keys={}]", tableName, idList, ex);
+                throw ex;
             }
         });
     }
@@ -873,5 +874,25 @@ public class MongodbOceanDb implements OceanDb
             return Collections.emptySet();
         }
 
+    }
+
+    @SuppressWarnings("checkstyle:MethodTypeParameterName")
+    public <K1, K2, V> Map<K2, V> traverseByFirstKey(String name, String firstKeyName, Object firstKey, Class<V> clazz)
+    {
+        Map<K2, V> values = new HashMap<>();
+        try (MongoCursor<KeyValueWrapper> cursor = database.getCollection(name, KeyValueWrapper.class).find(eq(firstKeyName, firstKey)).iterator())
+        {
+            while (cursor.hasNext())
+            {
+                KeyValueWrapper<K1, K2, V> value = (KeyValueWrapper<K1, K2, V>)cursor.next();
+                values.put(value.k2, value.value);
+            }
+        }
+        return values;
+    }
+
+    public MongoDatabase getDatabase()
+    {
+        return database;
     }
 }

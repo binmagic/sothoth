@@ -51,7 +51,7 @@ public interface OceanDb
 
     void afterFlush();
 
-    <K, V> Table<K, V> createTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable);
+    <K, V> Table<K, V> createTable(int id, String name, String lockName, int localCacheSize, OceanTable<K, V> oceanTable, boolean isDoubleKeysTable);
 
 }
 

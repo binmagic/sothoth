@@ -8,14 +8,19 @@ public abstract class OceanTable<K, V> implements Storage<K, V>
 {
     private Table<K, V> innerTable;
 
-    protected OceanTable(int id, String name, String lockName, int localCacheSize, boolean isMemory)
+    protected OceanTable(int id, String name, String lockName, int localCacheSize, boolean isMemory, boolean isDoubleKeysTable)
     {
         if (isMemory)
         {
             innerTable = TableFactory.createMemoryTable(id, name, lockName, this);
             return;
         }
-        innerTable = Ocean.getInstance().getOceanDb().createTable(id, name, lockName, localCacheSize, this);
+        innerTable = Ocean.getInstance().getOceanDb().createTable(id, name, lockName, localCacheSize, this, isDoubleKeysTable);
+    }
+
+    protected OceanTable(int id, String name, String lockName, int localCacheSize, boolean isMemory)
+    {
+        this(id, name, lockName, localCacheSize, isMemory, false);
     }
 
     public abstract Class<V> getValueClass();

@@ -1,6 +1,7 @@
 package sothoth.ocean.tablemodel;
 
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
+import com.mongodb.client.model.Indexes;
 import meta.common.util.concurrent.ConcurrentHashSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,7 +35,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
      * 正在把表里被改变的数据转存到数据库层，但是不包括数据库落盘的过程
      */
     private volatile boolean isFlushing = false;
-    private final MongodbOceanDb oceanDb;
+    protected final MongodbOceanDb oceanDb;
 
     private volatile ConcurrentHashSet<K> flushingKeys = Utils.newConcurrentHashSet();
 
@@ -330,5 +331,10 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         //            hotKeys.parallelStream().forEach(this::getNoLock);
         //            LOGGER.debug("table {} load {} hot keys", name, hotKeys.size());
         //        }
+    }
+
+    void createIndex(String indexFieldName)
+    {
+        oceanDb.getDatabase().getCollection(name).createIndex(Indexes.ascending(indexFieldName));
     }
 }

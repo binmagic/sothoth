@@ -133,13 +133,20 @@ public final class Utils
 
     /**
      * 只针对FileTable mongodbTable id
-     * @see  Table#nextKey()
+     *
      * @param id table key id
      * @return database id
+     * @see Table#nextKey()
      */
     public static int getDatabaseId(final long id)
     {
         return (int)(id & 0xFFF);
+    }
+
+    @SuppressWarnings("checkstyle:MethodTypeParameterName")
+    public static <K1, K2> String combineKeys(K1 k1, K2 k2)
+    {
+        return k1.toString() + "-" + k2.toString();
     }
 
 }

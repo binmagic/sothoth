@@ -11,6 +11,7 @@ import sothoth.ocean.base.Log;
 import sothoth.ocean.base.LogNotify;
 import sothoth.ocean.base.WithID;
 import sothoth.ocean.base.change.MapChange;
+import sothoth.ocean.db.mongodb.KeyValueWrapper;
 import sothoth.ocean.transaction.Transaction;
 import sothoth.ocean.transaction.log.BasicLog;
 import sothoth.ocean.transaction.log.LogList;
@@ -311,6 +312,10 @@ public final class Record<K, V> extends Bean
         if (table.initialChanges == null && value instanceof Bean)
         {
             table.initialChanges = ((Bean)value).initChanges();
+        }
+        if (table.initialChanges == null && value instanceof KeyValueWrapper && ((KeyValueWrapper<?, ?, ?>)value).value instanceof Bean)
+        {
+            table.initialChanges = ((Bean)((KeyValueWrapper<?, ?, ?>)value).value).initChanges();
         }
         return table.initialChanges;
     }
