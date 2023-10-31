@@ -306,11 +306,13 @@ public final class OceanGenManager
         this.isOnlyMemory = isOnlyMemory;
 
         Template tableModelTemplate = null;
+        Template doubleKeyTableModelTemplate = null;
         Template beanModelTemplate = null;
         Template allTablesBeanModelTemplate = null;
         if (!isBsId)
         {
             tableModelTemplate = cfg.getTemplate("table.ftl");
+            doubleKeyTableModelTemplate = cfg.getTemplate("doubleKeysTable.ftl");
             beanModelTemplate = cfg.getTemplate("bean.ftl");
             allTablesBeanModelTemplate = cfg.getTemplate("allTables.ftl");
         }
@@ -324,7 +326,7 @@ public final class OceanGenManager
         for (Map.Entry<String, Table> entry : this.tables.entrySet())
         {
             Table table = entry.getValue();
-            genTable(dir, tableModelTemplate, table);
+            genTable(dir, table.isDoubleKeys() ? doubleKeyTableModelTemplate : tableModelTemplate, table);
         }
 
         for (Map.Entry<String, Bean> entry : this.beans.entrySet())
@@ -531,6 +533,31 @@ public final class OceanGenManager
             SimpleGenerator gen = new SimpleGenerator();
             table.getValueType().accept(new Define("", "value", gen.ps));
             tableMetaData.put("defineValue", Utils.splitGenCode(gen.genCode()));
+        }
+        if (table.isDoubleKeys())
+        {
+            tableMetaData.put("firstKeyType", BoxingName.get(table.getFirstKeyVariableType()));
+            tableMetaData.put("secondKeyType", BoxingName.get(table.getSecondKeyVariableType()));
+            {
+                SimpleGenerator gen = new SimpleGenerator();
+                table.getFirstKeyVariableType().accept(new Unmarshal("key1", gen));
+                tableMetaData.put("unmarshalKey1", Utils.splitGenCode(gen.genCode()));
+            }
+            {
+                SimpleGenerator gen = new SimpleGenerator();
+                table.getSecondKeyVariableType().accept(new Unmarshal("key2", gen));
+                tableMetaData.put("unmarshalKey2", Utils.splitGenCode(gen.genCode()));
+            }
+            {
+                SimpleGenerator gen = new SimpleGenerator();
+                table.getFirstKeyVariableType().accept(new Define("", "key1", gen.ps));
+                tableMetaData.put("defineKey1", Utils.splitGenCode(gen.genCode()));
+            }
+            {
+                SimpleGenerator gen = new SimpleGenerator();
+                table.getSecondKeyVariableType().accept(new Define("", "key2", gen.ps));
+                tableMetaData.put("defineKey2", Utils.splitGenCode(gen.genCode()));
+            }
         }
 
         String path = dir + "table/" + table.getName() + ".java";

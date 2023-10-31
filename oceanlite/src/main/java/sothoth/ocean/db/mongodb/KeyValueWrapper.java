@@ -1,5 +1,6 @@
 package sothoth.ocean.db.mongodb;
 
+import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Utils;
 
 import java.util.HashMap;
@@ -9,7 +10,7 @@ import java.util.Map;
  * 定义这个接口是为了方便地导出对象有哪些属性，以及它们的值
  */
 @SuppressWarnings("checkstyle:ClassTypeParameterName")
-public class KeyValueWrapper<K1, K2, V> implements ValueMap
+public class KeyValueWrapper<K1, K2, V> extends Bean implements ValueMap
 {
     public K1 k1;
     public K2 k2;

@@ -16,7 +16,10 @@ public final class Table
 
     private final String name;
     private final int id;
+    private final boolean isDoubleKeys;
     private final String keyType;
+    private final String firstKeyType;
+    private final String secondKeyType;
     private final String valueType;
     private final String persist;
     private final int recordCache = -1;
@@ -27,6 +30,8 @@ public final class Table
     private final int cacheSize;
 
     private Type keyVariableType;
+    private Type firstKeyVariableType;
+    private Type secondKeyVariableType;
     private Type valueVariableType;
 
     private final int dataSyncType;
@@ -44,7 +49,12 @@ public final class Table
         }
         this.name = Character.toUpperCase(str.charAt(0)) + str.substring(1);
         this.id = NEXT_ID++;
-        this.keyType = element.getAttribute("key");
+
+        this.isDoubleKeys = element.getAttribute("key").contains(",");
+        this.keyType = isDoubleKeys ? "string" : element.getAttribute("key");
+        this.firstKeyType = isDoubleKeys ? element.getAttribute("key").split(",")[0] : null;
+        this.secondKeyType = isDoubleKeys ? element.getAttribute("key").split(",")[1] : null;
+
         this.valueType = element.getAttribute("value");
         this.persist = persistChange.change(element.getAttribute("persist").toLowerCase());
         Set<String> persistTypeSet = Set.of("memory", "file", "session", "local", "mongodb");
@@ -75,6 +85,21 @@ public final class Table
         if (!keyVariableType.isBasicType())
         {
             throw new RuntimeException("key of table must be basic type");
+        }
+
+        if (isDoubleKeys)
+        {
+            firstKeyVariableType = Type.get(firstKeyType, null, null);
+            if (!keyVariableType.isBasicType())
+            {
+                throw new RuntimeException("first key of table must be basic type");
+            }
+
+            secondKeyVariableType = Type.get(secondKeyType, null, null);
+            if (!keyVariableType.isBasicType())
+            {
+                throw new RuntimeException("second key of table must be basic type");
+            }
         }
 
         valueVariableType = Type.get(valueType, null, null);
@@ -229,5 +254,20 @@ public final class Table
         }
 
         root.appendChild(element);
+    }
+
+    public boolean isDoubleKeys()
+    {
+        return isDoubleKeys;
+    }
+
+    public Type getFirstKeyVariableType()
+    {
+        return firstKeyVariableType;
+    }
+
+    public Type getSecondKeyVariableType()
+    {
+        return secondKeyVariableType;
     }
 }

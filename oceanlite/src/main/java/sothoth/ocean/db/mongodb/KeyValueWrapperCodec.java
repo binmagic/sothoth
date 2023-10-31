@@ -9,6 +9,8 @@ import org.bson.codecs.DecoderContext;
 import org.bson.codecs.Encoder;
 import org.bson.codecs.EncoderContext;
 import org.bson.codecs.configuration.CodecRegistry;
+import sothoth.ocean.base.Bean;
+import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.tablemodel.MongodbTableWithDoubleKeys;
 
@@ -65,6 +67,10 @@ public class KeyValueWrapperCodec implements Codec<KeyValueWrapper>
         reader.readName();
         wrapper.value = ((Decoder<Object>)oceanDb.getDatabase().getCodecRegistry().get(VALUE_CLASS.get())).decode(reader, decoderContext);
         reader.readEndDocument();
+        if (wrapper.value instanceof Bean)
+        {
+            ((Bean)wrapper.value).setField(new Field(wrapper, "value__"));
+        }
         return wrapper;
     }
 
