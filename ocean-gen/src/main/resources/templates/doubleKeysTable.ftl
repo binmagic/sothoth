@@ -48,7 +48,9 @@ public final class ${tableName}
     public static void set(${firstKeyType} key1, ${secondKeyType} key2, ${valueType} value)
     {
         String combinedKey = Utils.combineKeys(key1, key2);
+        <#if isValueBeanType == "true">
         value.setTableKey__(combinedKey);
+        </#if>
         KeyValueWrapper<${firstKeyType}, ${secondKeyType}, ${valueType}> wrapper = new KeyValueWrapper<>(key1, key2, value);
         KeyValueWrapperCodec.setParameterTypes(${firstKeyType}.class, ${secondKeyType}.class, ${valueType}.class);
         INS.set(combinedKey, wrapper);
@@ -58,7 +60,9 @@ public final class ${tableName}
     public static void put(${firstKeyType} key1, ${secondKeyType} key2, ${valueType} value)
     {
         String combinedKey = Utils.combineKeys(key1, key2);
+        <#if isValueBeanType == "true">
         value.setTableKey__(combinedKey);
+        </#if>
         KeyValueWrapper<${firstKeyType}, ${secondKeyType}, ${valueType}> wrapper = new KeyValueWrapper<>(key1, key2, value);
         INS.put(combinedKey, wrapper);
     }
@@ -66,7 +70,9 @@ public final class ${tableName}
     public static boolean add(${firstKeyType} key1, ${secondKeyType} key2, ${valueType} value)
     {
         String combinedKey = Utils.combineKeys(key1, key2);
+        <#if isValueBeanType == "true">
         value.setTableKey__(combinedKey);
+        </#if>
         KeyValueWrapperCodec.setParameterTypes(${firstKeyType}.class, ${secondKeyType}.class, ${valueType}.class);
         boolean addResult = INS.add(combinedKey, new KeyValueWrapper<>(key1, key2, value));
         KeyValueWrapperCodec.clearParameterTypes();
@@ -76,7 +82,9 @@ public final class ${tableName}
     public static boolean replace(${firstKeyType} key1, ${secondKeyType} key2, ${valueType} value)
     {
         String combinedKey = Utils.combineKeys(key1, key2);
+        <#if isValueBeanType == "true">
         value.setTableKey__(combinedKey);
+        </#if>
         KeyValueWrapperCodec.setParameterTypes(${firstKeyType}.class, ${secondKeyType}.class, ${valueType}.class);
         boolean replaceResult = INS.replace(combinedKey, new KeyValueWrapper<>(key1, key2, value));
         KeyValueWrapperCodec.clearParameterTypes();
@@ -90,8 +98,7 @@ public final class ${tableName}
         <#if isValueBeanType == "true">
         INS.get(combinedKey).value.modify(oc);
         <#else>
-        ${valueType} value = INS.unmarshalValue(oc);
-        INS.replace(combinedKey, value);
+        INS.replace(combinedKey, INS.unmarshalValue(oc));
         </#if>
         KeyValueWrapperCodec.clearParameterTypes();
     }
