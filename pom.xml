@@ -82,6 +82,20 @@
         
         <!-- dependency version related to plugin -->
         <extra-enforcer-rules.version>1.0-beta-4</extra-enforcer-rules.version>
+        
+        <!--sonar-->
+        <sonar-maven-plugin.version>3.9.1.2184</sonar-maven-plugin.version>
+        <sonar.exclusions>file:**/generated-sources/**,**/test/**</sonar.exclusions>
+        <sonar.host.url>http://10.0.81.234:9000</sonar.host.url>
+        <sonar.java.binaries>target/classes</sonar.java.binaries>
+        <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
+        <sonar.jacoco.reportPath>${jacoco.outputDir}/${jacoco.out.it.file}</sonar.jacoco.reportPath>
+        <sonar.login>ce8a99021b5cf0c763be4d5ff94f49c6d9155ae6</sonar.login>
+        
+        <!--        <sonar-maven-plugin.version>3.6.0.1398</sonar-maven-plugin.version>-->
+        <jacoco-maven-plugin.version>0.8.6</jacoco-maven-plugin.version>
+        <jacoco.outputDir>${project.basedir}/target</jacoco.outputDir>
+        <jacoco.out.it.file>jacoco-it.exec</jacoco.out.it.file>
     </properties>
     
     <!-- == -->
@@ -305,6 +319,12 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            
+            <plugin>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <version>${sonar-maven-plugin.version}</version>
             </plugin>
         
         </plugins>
