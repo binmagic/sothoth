@@ -23,6 +23,7 @@ notify_on_success:
     - dev
   script:
     - sh  ./tools/scripts/notification.sh "on_success" ${CI_COMMIT_REF_SLUG} ${CI_COMMIT_SHA:0:8} ${GITLAB_USER_EMAIL} ${CI_COMMIT_MESSAGE}
+    - sh  ./tools/scripts/sonarReport.sh
   when: on_success
 
 notify_on_failure:
