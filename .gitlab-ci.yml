@@ -1,7 +1,11 @@
 stages:
   - build
+  - sonar
   - notify
 
+variables:
+  SONAR_HOST_URL: "http://10.0.81.234:9000"
+  SONAR_TOKEN: "ce8a99021b5cf0c763be4d5ff94f49c6d9155ae6"
 
 
 build-job:
@@ -28,3 +32,10 @@ notify_on_failure:
   script:
     - sh  ./tools/scripts/notification.sh "on_failure" ${CI_COMMIT_REF_SLUG} ${CI_COMMIT_SHA:0:8} ${GITLAB_USER_EMAIL} ${CI_COMMIT_MESSAGE}
   when: on_failure
+
+sonar:
+  stage: sonar
+  image: maven:latest
+  script:
+    - mvn clean install sonar:sonar -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
+  allow_failure: true  # 允许 Sonar 失败，但不会导致整个流水线失败
