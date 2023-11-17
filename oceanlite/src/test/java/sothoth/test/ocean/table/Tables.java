@@ -25,5 +25,8 @@ public final class Tables
         IntStrTable.newInstance();
         StrLongTable.newInstance();
         StrStrTable.newInstance();
+        DoubleKeysTable.newInstance();
+        DoubleKeysTable2.newInstance();
+        DoubleKeysTable3.newInstance();
     }
 }

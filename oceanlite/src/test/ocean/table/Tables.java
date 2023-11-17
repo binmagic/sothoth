@@ -7,8 +7,11 @@ public final class Tables
     public Tables()
     {
         CellMongodbTable.newInstance();
+        DoubleKeysTable.newInstance();
         IntIntTable.newInstance();
+        DoubleKeysTable3.newInstance();
         IntLongTable.newInstance();
+        DoubleKeysTable2.newInstance();
         TestMemoryTable.newInstance();
         AccountFileTable.newInstance();
         Int2StringMongodbTable.newInstance();

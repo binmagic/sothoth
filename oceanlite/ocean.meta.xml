@@ -2,7 +2,10 @@
     <table id="1028" key="string" lock_name="accountlock" name="AccountFileTable" persist="mongodb" value="AccountData"/>
     <table id="1029" key="string" lock_name="accountlock" name="AccountMongodbTable" persist="mongodb" value="AccountData"/>
     <table id="1030" key="long" lock_name="rolelock" name="CellMongodbTable" persist="mongodb" value="CellBox"/>
-    <table id="1042" key="long" lock_name="rolelock" name="ComplexMongodbTable" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1045" key="long" lock_name="rolelock" name="ComplexMongodbTable" persist="mongodb" value="ComplexTestBean"/>
+    <table id="1042" key="string" lock_name="common" name="DoubleKeysTable" persist="mongodb" value="DoubleKeysValue"/>
+    <table id="1043" key="string" lock_name="common" name="DoubleKeysTable2" persist="mongodb" value="ItemInfo"/>
+    <table id="1044" key="string" lock_name="common" name="DoubleKeysTable3" persist="mongodb" value="int"/>
     <table id="1027" key="long" lock_name="rolelock" name="Int2StringMongodbTable" persist="mongodb" value="Int2StringTestBean"/>
     <table id="1031" key="int" lock_name="rolelock" name="IntIntTable" persist="mongodb" value="int"/>
     <table id="1032" key="int" lock_name="rolelock" name="IntLongTable" persist="mongodb" value="long"/>
@@ -40,12 +43,30 @@
         <variable name="lastUpdateTime__" type="long"/>
         <variable name="tableKey__" type="string"/>
     </bean>
+    <bean name="ItemInfo">
+        <variable name="itemId" type="int"/>
+        <variable name="itemNum" type="int"/>
+        <variable name="numbers" type="set" value="int"/>
+        <variable name="num" type="int"/>
+        <variable name="bean" type="InnerBean"/>
+        <variable name="beans1" type="list" value="int"/>
+        <variable name="beans2" type="list" value="InnerBean"/>
+        <variable name="beans3" type="set" value="int"/>
+        <variable name="beans4" type="set" value="InnerBean"/>
+        <variable key="int" name="beans5" type="map" value="int"/>
+        <variable key="int" name="beans6" type="map" value="InnerBean"/>
+        <variable name="tableKey__" type="string"/>
+    </bean>
     <bean name="CellBox">
         <variable key="int" name="cellInfo" type="map" value="Cell"/>
         <variable name="version" type="long"/>
         <variable name="numberList" type="list" value="long"/>
         <variable name="lastUpdateTime__" type="long"/>
         <variable name="tableKey__" type="long"/>
+    </bean>
+    <bean name="InnerBean">
+        <variable name="number1" type="int"/>
+        <variable name="number2" type="int"/>
     </bean>
     <bean name="ComplexTestBean">
         <variable name="intNumber" type="int"/>
@@ -79,6 +100,12 @@
         <variable name="lastUpdateTime__" type="long"/>
         <variable name="tableKey__" type="long"/>
     </bean>
+    <bean name="DoubleKeysValue">
+        <variable name="recordId" type="int"/>
+        <variable name="value" type="octets"/>
+        <variable name="subRecords" type="list" value="octets"/>
+        <variable name="tableKey__" type="string"/>
+    </bean>
     <bean name="Cell">
         <variable name="cellId" type="int"/>
         <variable name="schematicId" type="int"/>
@@ -94,9 +121,5 @@
     <bean name="ItemBean">
         <variable name="configId" type="int"/>
         <variable name="properties" type="list" value="string"/>
-    </bean>
-    <bean name="InnerBean">
-        <variable name="number1" type="int"/>
-        <variable name="number2" type="int"/>
     </bean>
 </meta>

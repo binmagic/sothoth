@@ -1,5 +1,6 @@
 package sothoth.test.junit;
 
+import meta.common.io.Octets;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -8,15 +9,23 @@ import sothoth.ocean.Procedure;
 import sothoth.ocean.tablemodel.MongodbTable;
 import sothoth.test.ocean.bean.AccountData;
 import sothoth.test.ocean.bean.CellBox;
+import sothoth.test.ocean.bean.ComplexTestBean;
+import sothoth.test.ocean.bean.DoubleKeysValue;
+import sothoth.test.ocean.bean.ItemInfo;
 import sothoth.test.ocean.table.AccountMongodbTable;
 import sothoth.test.ocean.table.CellMongodbTable;
+import sothoth.test.ocean.table.ComplexMongodbTable;
+import sothoth.test.ocean.table.DoubleKeysTable;
+import sothoth.test.ocean.table.DoubleKeysTable2;
+import sothoth.test.ocean.table.DoubleKeysTable3;
 import sothoth.test.procedure.ResultEnum;
 import sothoth.test.procedure.mongodb.AddAccountProcedure;
 import sothoth.test.procedure.mongodb.AddCellProcedure;
 import sothoth.test.procedure.mongodb.DeleteAccountProcedure;
 import sothoth.test.procedure.mongodb.UpdateAccountProcedure;
 
-import java.io.IOException;
+import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 使用Mongodb落盘存储的相关测试
@@ -106,5 +115,88 @@ public class MongodbTest extends OceanTest
             boolean b = procedure.call();
             Assert.assertTrue(b);
         }
+    }
+
+    @Test
+    public void testDoubleKeysTable()
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                DoubleKeysValue value = new DoubleKeysValue();
+                value.setRecordId(9999);
+                DoubleKeysTable.add(1L, "ggg", value);
+                Map<String, DoubleKeysValue> stringDoubleKeysValueMap = DoubleKeysTable.get(1L);
+                DoubleKeysValue ddd = DoubleKeysTable.get(1L, "ggg");
+                return true;
+            }
+        }.call();
+    }
+
+    @Test
+    public void testDoubleKeysTable1()
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+//                ComplexTestBean value = new ComplexTestBean();
+//                value.getIntMap().put(1, 1L);
+//                ComplexMongodbTable.add(ThreadLocalRandom.current().nextLong(), value);
+//                ComplexTestBean complexTestBean = ComplexMongodbTable.get(0L);
+//                Map<Long, Integer> longIntegerMap = DoubleKeysTable3.get(1);
+                DoubleKeysTable3.remove(1, 1L);
+                DoubleKeysTable3.del(1, 2L);
+                return true;
+            }
+        }.call();
+    }
+
+    @Test
+    public void testDoubleKeysTable2() throws InterruptedException
+    {
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+//                ItemInfo value = new ItemInfo();
+//                value.setItemId(1);
+//                value.setItemNum(333);
+//                DoubleKeysTable2.add(1, 2L, value);
+//                DoubleKeysTable2.add(1, 3L, value);
+//                Map<Long, ItemInfo> longItemInfoMap = DoubleKeysTable2.get(1);
+                ItemInfo itemInfo = DoubleKeysTable2.getNoLock(1, 2L);
+                return true;
+            }
+        }.call();
+        new Thread(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                ocean.flush();
+            }
+        }).start();
+        new Procedure()
+        {
+            @Override
+            protected boolean process() throws Exception
+            {
+                //                ItemInfo value = new ItemInfo();
+                //                value.setItemId(1);
+                //                value.setItemNum(333);
+                //                DoubleKeysTable2.add(1, 2L, value);
+                //                DoubleKeysTable2.add(1, 3L, value);
+                //                Map<Long, ItemInfo> longItemInfoMap = DoubleKeysTable2.get(1);
+                ItemInfo itemInfo = DoubleKeysTable2.get(1, 2L);
+                itemInfo.getBeans5().put(999, 999);
+                return true;
+            }
+        }.call();
+
     }
 }

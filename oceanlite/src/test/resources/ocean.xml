@@ -72,5 +72,32 @@
     </bean>
     <table cache="10000" key="long" lock="common" name="OctetsTestTable" persist="mongodb" value="OctetsBean"/>
     
+    
+    <bean name="DoubleKeysValue">
+        <variable name="recordId" type="int"/>
+        <variable name="value" type="octets"/>
+        <variable name="subRecords" type="list" value="octets"/>
+    </bean>
+    
+    <table cache="10000" key="long,string" lock="common" name="DoubleKeysTable" persist="mongodb" value="DoubleKeysValue"/>
+    
+    <bean name="ItemInfo">
+        <variable name="itemId" type="int"/>
+        <variable name="itemNum" type="int"/>
+        <variable name="numbers" type="set" value="int"/>
+        <variable name="num" type="int"/>
+        <variable name="bean" type="InnerBean"/>
+        <variable name="beans1" type="list" value="int"/>
+        <variable name="beans2" type="list" value="InnerBean"/>
+        <variable name="beans3" type="set" value="int"/>
+        <variable name="beans4" type="set" value="InnerBean"/>
+        <variable name="beans5" type="map" key="int" value="int"/>
+        <variable name="beans6" type="map" key="int" value="InnerBean"/>
+    </bean>
+    
+    <table cache="10000" key="int,long" lock="common" name="DoubleKeysTable2" persist="mongodb" value="ItemInfo"/>
+    
+    <table cache="10000" key="int,long" lock="common" name="DoubleKeysTable3" persist="mongodb" value="int"/>
+    
     <import file="oceanlite\src\test\resources\bag.xml"/>
 </ocean>
