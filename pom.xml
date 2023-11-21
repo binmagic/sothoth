@@ -366,6 +366,73 @@
             </properties>
         </profile>
         
+        <!-- JDK17 -->
+        <profile>
+            <id>java17</id>
+            <activation>
+                <jdk>17</jdk>
+            </activation>
+            <properties>
+                <argLine.java9.extras/>
+                <!-- Export some stuff which is used during our tests -->
+                <argLine.java9>--illegal-access=deny ${argLine.java9.extras}</argLine.java9>
+                <!-- Not use alpn agent as Java17+ supports alpn out of the box -->
+                <argLine.alpnAgent/>
+                <forbiddenapis.skip>true</forbiddenapis.skip>
+                <!-- 1.4.x does not work in Java10+ -->
+                <jboss.marshalling.version>2.0.5.Final</jboss.marshalling.version>
+                <!-- pax-exam does not work on latest Java17 build -->
+                <skipOsgiTestsuite>true</skipOsgiTestsuite>
+                <!--profiles.active是自定义的字段（名字随便起），自定义字段可以有多个-->
+                <profiles.active>jdk17</profiles.active>
+                <skip-javadoc>true</skip-javadoc>
+                <skip-source>false</skip-source>
+                <skip-tests>true</skip-tests>
+                <skip-jacoco>true</skip-jacoco>
+                <skip-sonar>true</skip-sonar>
+                <skip-checkstyle>false</skip-checkstyle>
+                <cover-original>false</cover-original>
+                <!--加install的目的是为了不执行shade-->
+                <shade.phase>install</shade.phase>
+                <skip-jar>false</skip-jar>
+                <enable-instrument>true</enable-instrument>
+            </properties>
+        </profile>
+        
+        
+        <!-- JDK23 -->
+        <profile>
+            <id>java23</id>
+            <activation>
+                <jdk>23</jdk>
+            </activation>
+            <properties>
+                <argLine.java9.extras/>
+                <!-- Export some stuff which is used during our tests -->
+                <argLine.java9>--illegal-access=deny ${argLine.java9.extras}</argLine.java9>
+                <!-- Not use alpn agent as Java23+ supports alpn out of the box -->
+                <argLine.alpnAgent/>
+                <forbiddenapis.skip>true</forbiddenapis.skip>
+                <!-- 1.4.x does not work in Java10+ -->
+                <jboss.marshalling.version>2.0.5.Final</jboss.marshalling.version>
+                <!-- pax-exam does not work on latest Java23 build -->
+                <skipOsgiTestsuite>true</skipOsgiTestsuite>
+                <!--profiles.active是自定义的字段（名字随便起），自定义字段可以有多个-->
+                <profiles.active>jdk23</profiles.active>
+                <skip-javadoc>true</skip-javadoc>
+                <skip-source>false</skip-source>
+                <skip-tests>true</skip-tests>
+                <skip-jacoco>true</skip-jacoco>
+                <skip-sonar>true</skip-sonar>
+                <skip-checkstyle>false</skip-checkstyle>
+                <cover-original>false</cover-original>
+                <!--加install的目的是为了不执行shade-->
+                <shade.phase>install</shade.phase>
+                <skip-jar>false</skip-jar>
+                <enable-instrument>true</enable-instrument>
+            </properties>
+        </profile>
+        
         <profile>
             <!--不同环境Profile的唯一id-->
             <id>dev</id>
