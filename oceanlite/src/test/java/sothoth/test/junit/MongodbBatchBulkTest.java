@@ -41,7 +41,7 @@ public class MongodbBatchBulkTest extends OceanTest
             Procedure addProcedure = new AddAccountProcedure(account, i + roleId, ResultEnum.TRUE);
             addProcedure.call();
         }
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
 
         for (int i = 0; i < loopNum; i++)
         {
@@ -51,7 +51,7 @@ public class MongodbBatchBulkTest extends OceanTest
             Procedure updateProcedure = new UpdateAccountProcedure(account, accountData, roleId2, ResultEnum.TRUE);
             updateProcedure.call();
         }
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
 
         for (int i = 0; i < loopNum; i++)
         {
@@ -59,7 +59,7 @@ public class MongodbBatchBulkTest extends OceanTest
             Procedure delProcedure = new DeleteAccountProcedure(account, ResultEnum.TRUE);
             delProcedure.call();
         }
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
     }
 
 }

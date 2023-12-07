@@ -322,6 +322,22 @@ public final class Ocean
         return lockName2Order.computeIfAbsent(lockName, k -> lockName2Order.size() + 1);
     }
 
+    /**
+     * test中用
+     */
+    public void flushInExecutor()
+    {
+        flushExecutor.submit(() -> Ocean.this.flush());
+        try
+        {
+            Thread.sleep(1000);
+        }
+        catch (InterruptedException e)
+        {
+            throw new RuntimeException(e);
+        }
+    }
+
     public void flush()
     {
         try
@@ -337,6 +353,7 @@ public final class Ocean
     private void flush(boolean stop)
     {
         LOGGER.info("ocean snapshot begin");
+        oceanDb.beforeFlush();
         Lock writeLock = getFlushWriteLock();
         List<FlushableTable<?, ?>> changedTables;
         try
@@ -376,7 +393,6 @@ public final class Ocean
             LOGGER.info("ocean flush end, use time {}ms", time - startTime);
             oceanDb.afterFlush();
             changedTables.forEach(Flushable::reset);
-            LOGGER.info("extra use time {}ms after flush", System.currentTimeMillis() - time);
         }
     }
 

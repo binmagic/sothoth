@@ -78,7 +78,7 @@ public class MongodbTest extends OceanTest
     {
         Procedure addProcedure = new AddAccountProcedure(account, roleId, ResultEnum.TRUE);
         addProcedure.call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         AccountData accountData = AccountMongodbTable.getNoLock(account);
         Assert.assertNotNull(accountData);
         Assert.assertEquals(roleId, accountData.getRoleId());

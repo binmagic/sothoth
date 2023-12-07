@@ -6,6 +6,7 @@ public class MongodbConfig
     private String database;
     private int maxWriteBatchSize;
     private boolean softRemove;
+    private int maxFlushFailCount;
 
     public String getUri()
     {
@@ -45,5 +46,15 @@ public class MongodbConfig
     public void setSoftRemove(boolean softRemove)
     {
         this.softRemove = softRemove;
+    }
+
+    public int getMaxFlushFailCount()
+    {
+        return maxFlushFailCount;
+    }
+
+    public void setMaxFlushFailCount(int maxFlushFailCount)
+    {
+        this.maxFlushFailCount = maxFlushFailCount;
     }
 }

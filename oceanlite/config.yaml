@@ -1,6 +1,6 @@
 id: 1001
 threadNum: 200
-flushPeriod: 6
+flushPeriod: 60
 checkLockOrder: true
 checkDeadLock: true
 checkDeadLockPeriod: 60
@@ -26,3 +26,4 @@ mongodb:
   database: sample
   maxWriteBatchSize: 1000
   softRemove: false
+  maxFlushFailCount: 10

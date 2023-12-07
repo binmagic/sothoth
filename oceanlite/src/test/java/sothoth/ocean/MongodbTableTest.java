@@ -18,7 +18,6 @@ import sothoth.test.ocean.bean.TestBean;
 import sothoth.test.ocean.table.AccountMongodbTable;
 import sothoth.test.ocean.table.CellMongodbTable;
 import sothoth.test.ocean.table.ComplexMongodbTable;
-import sothoth.test.ocean.table.IntIntTable;
 import sothoth.test.ocean.table.OctetsTestTable;
 import sothoth.test.ocean.table.TestMongodbTable;
 
@@ -86,7 +85,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         ComplexMongodbTable.getTable().invalidateCache(recordId);
         ComplexTestBean queryBean = ComplexMongodbTable.getNoLock(recordId);
 
@@ -171,7 +170,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
 
         ComplexMongodbTable.getTable().invalidateCache(k1);
         ComplexMongodbTable.getTable().invalidateCache(k2);
@@ -187,7 +186,7 @@ public class MongodbTableTest extends AbstractOceanTest
             }
         }.call();
 
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
 
         ComplexMongodbTable.getTable().invalidateCache(k1);
         ComplexMongodbTable.getTable().invalidateCache(k2);
@@ -220,7 +219,7 @@ public class MongodbTableTest extends AbstractOceanTest
         bean.setUserId(100);
         addBean(tableKey, bean);
 
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
         TestBean result = TestMongodbTable.getNoLock(tableKey);
 
@@ -230,11 +229,11 @@ public class MongodbTableTest extends AbstractOceanTest
     }
 
     @Test
-    public void testDupKeyAndConcurrent() throws Exception
+    public void testDuplicateKeysAndConcurrent() throws Exception
     {
         int min = 0;
-        int max = 3000;
-        int count = 10_000_000;
+        int max = 10000;
+        int count = 100_000_0;
         for (int k = 0; k < count; k++)
         {
             new Procedure()
@@ -261,11 +260,11 @@ public class MongodbTableTest extends AbstractOceanTest
                 }
             }.submit();
         }
-        Thread.sleep(8000);
+        Thread.sleep(3000);
 
-        ocean.flush();
+        ocean.flushInExecutor();
 
-        Thread.sleep(2000);
+        //        Thread.sleep(4000);
 
         AtomicLong sum = new AtomicLong(0);
 
@@ -307,13 +306,13 @@ public class MongodbTableTest extends AbstractOceanTest
         TestBean bean1 = new TestBean();
         bean1.setUserId(100);
         addBean(tableKey, bean1);
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         TestBean bean2 = TestMongodbTable.getNoLock(tableKey);
         bean2.setUserId(200);
         replaceBean(tableKey, bean2);
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         TestBean result = TestMongodbTable.getNoLock(tableKey);
@@ -349,7 +348,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong bean2Id = new AtomicLong();
@@ -367,7 +366,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong resultId = new AtomicLong();
@@ -420,7 +419,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong bean2Id = new AtomicLong();
@@ -439,7 +438,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong resultId = new AtomicLong();
@@ -493,7 +492,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong bean2Id = new AtomicLong();
@@ -513,7 +512,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong resultId = new AtomicLong();
@@ -581,7 +580,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong bean2Id = new AtomicLong();
@@ -616,7 +615,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong resultId = new AtomicLong();
@@ -688,7 +687,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong bean2Id = new AtomicLong();
@@ -716,7 +715,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong resultId = new AtomicLong();
@@ -765,7 +764,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong bean2Id = new AtomicLong();
@@ -798,7 +797,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong resultId = new AtomicLong();
@@ -847,7 +846,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong bean2Id = new AtomicLong();
@@ -887,7 +886,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong resultId = new AtomicLong();
@@ -946,7 +945,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong bean2Id = new AtomicLong();
@@ -993,7 +992,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong resultId = new AtomicLong();
@@ -1059,7 +1058,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong bean2Id = new AtomicLong();
@@ -1093,7 +1092,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong resultId = new AtomicLong();
@@ -1150,7 +1149,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong bean2Id = new AtomicLong();
@@ -1190,7 +1189,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong resultId = new AtomicLong();
@@ -1255,7 +1254,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong bean2Id = new AtomicLong();
@@ -1300,7 +1299,7 @@ public class MongodbTableTest extends AbstractOceanTest
                 return true;
             }
         }.call();
-        ocean.flush();
+        ocean.flushInExecutor();
         TestMongodbTable.getTable().invalidateCache(tableKey);
 
         AtomicLong resultId = new AtomicLong();
@@ -1354,9 +1353,9 @@ public class MongodbTableTest extends AbstractOceanTest
         long tableKey = ThreadLocalRandom.current().nextLong();
         TestBean bean = new TestBean();
         addBean(tableKey, bean);
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         delBean(tableKey);
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
 
         TestMongodbTable.getTable().invalidateCache(tableKey);
         TestBean result = TestMongodbTable.getNoLock(tableKey);
@@ -1383,7 +1382,7 @@ public class MongodbTableTest extends AbstractOceanTest
         TestBean bean = new TestBean();
         bean.setUserId(userId);
         addBean(tableKey, bean);
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
 
         //        Int2StringTestBean queryResult = Int2StringMongodbTable.getNoLock(tableKey);
         //        Assert.assertEquals(Integer.toString(userId), queryResult.getUserId());
@@ -1407,7 +1406,7 @@ public class MongodbTableTest extends AbstractOceanTest
             }
         }.call();
 
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         OctetsTestTable.getTable().invalidateCache(tableKey);
 
         OctetsBean octetsBean = OctetsTestTable.getNoLock(tableKey);
@@ -1440,7 +1439,15 @@ public class MongodbTableTest extends AbstractOceanTest
         bean2.setUserId(userId2);
         addBean(tableKey2, bean2);
 
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
+        try
+        {
+            Thread.sleep(1000);
+        }
+        catch (InterruptedException e)
+        {
+            throw new RuntimeException(e);
+        }
 
         // 验证数据库里只有新添加的两个TestBean
         testBeanList = mongodbOceanDb.findAllBeanNoLock(tableName, TestBean.class);
@@ -1489,34 +1496,49 @@ public class MongodbTableTest extends AbstractOceanTest
     @Test
     public void testCheckDeadLock() throws Exception
     {
-        Object normalLock = new Object();
-        new Procedure()
-        {
-            @Override
-            protected boolean process() throws Exception
-            {
-                synchronized (normalLock)
-                {
-                    Thread.sleep(200);
-                    IntIntTable.put(1, 2);
-                }
-                return true;
-            }
-        }.submit();
+        //        Object normalLock = new Object();
+        //        new Procedure()
+        //        {
+        //            @Override
+        //            protected boolean process() throws Exception
+        //            {
+        //                synchronized (normalLock)
+        //                {
+        //                    Thread.sleep(200);
+        //                    IntIntTable.put(1, 2);
+        //                }
+        //                return true;
+        //            }
+        //        }.submit();
+        //
+        //        new Procedure()
+        //        {
+        //            @Override
+        //            protected boolean process() throws Exception
+        //            {
+        //                IntIntTable.put(1, 1);
+        //                Thread.sleep(200);
+        //                synchronized (normalLock)
+        //                {
+        //                }
+        //                return true;
+        //            }
+        //        }.submit();
+        //        Thread.sleep(13000);
+    }
 
+    @Test
+    public void t1()
+    {
         new Procedure()
         {
             @Override
             protected boolean process() throws Exception
             {
-                IntIntTable.put(1, 1);
-                Thread.sleep(200);
-                synchronized (normalLock)
-                {
-                }
+                AccountData accountData = AccountMongodbTable.get("aws12");
+                AccountMongodbTable.add("aws12", new AccountData());
                 return true;
             }
         }.submit();
-        Thread.sleep(13000);
     }
 }

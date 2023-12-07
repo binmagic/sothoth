@@ -43,7 +43,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return IntIntTable.add(recordId, expectValue);
             }
         }.call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         IntIntTable.getTable().invalidateCache(recordId);
         int value = IntIntTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -62,7 +62,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return IntLongTable.add(recordId, expectValue);
             }
         }.call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         IntLongTable.getTable().invalidateCache(recordId);
         long value = IntLongTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -74,7 +74,7 @@ public class ValueTableTest extends AbstractOceanTest
         int recordId = 1;
         String expectValue = "value";
         new AddIntStrTableProcedure(recordId, expectValue).call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         IntStrTable.getTable().invalidateCache(recordId);
         String value = IntStrTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -93,7 +93,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return LongIntTable.add(recordId, expectValue);
             }
         }.call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         LongIntTable.getTable().invalidateCache(recordId);
         int value = LongIntTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -112,7 +112,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return LongLongTable.add(recordId, expectValue);
             }
         }.call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         LongLongTable.getTable().invalidateCache(recordId);
         long value = LongLongTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -131,7 +131,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return LongStrTable.add(recordId, expectValue);
             }
         }.call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         LongStrTable.getTable().invalidateCache(recordId);
         String value = LongStrTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -150,7 +150,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return StrIntTable.add(recordId, expectValue);
             }
         }.call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         StrIntTable.getTable().invalidateCache(recordId);
         int value = StrIntTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -169,7 +169,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return StrLongTable.add(recordId, expectValue);
             }
         }.call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         StrLongTable.getTable().invalidateCache(recordId);
         long value = StrLongTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -188,7 +188,7 @@ public class ValueTableTest extends AbstractOceanTest
                 return StrStrTable.add(recordId, expectValue);
             }
         }.call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
         StrStrTable.getTable().invalidateCache(recordId);
         String value = StrStrTable.getNoLock(recordId);
         Assert.assertEquals(expectValue, value);
@@ -211,7 +211,7 @@ public class ValueTableTest extends AbstractOceanTest
         int recordId2 = 2;
         String expectValue2 = "value_2";
         new AddIntStrTableProcedure(recordId2, expectValue2).call();
-        this.ocean.flush();
+        this.ocean.flushInExecutor();
 
         valueMap = mongodbOceanDb.findAllPrimitiveNoLock(tableName, Integer.class, String.class);
         Assert.assertEquals(2, valueMap.size());
