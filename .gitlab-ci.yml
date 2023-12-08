@@ -36,7 +36,9 @@ notify_on_failure:
 
 sonar:
   stage: sonar
+  only:
+    - dev
   image: maven:latest
   script:
-    - mvn clean install sonar:sonar -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
+    - mvn clean compile package sonar:sonar -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
   allow_failure: true  # 允许 Sonar 失败，但不会导致整个流水线失败
