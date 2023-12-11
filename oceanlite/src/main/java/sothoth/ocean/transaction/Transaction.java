@@ -2,6 +2,7 @@ package sothoth.ocean.transaction;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import sothoth.ocean.Ocean;
 import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
@@ -166,7 +167,7 @@ public class Transaction
         catch (Throwable throwable)
         {
             LOGGER.error("transaction rollback error", throwable);
-            Runtime.getRuntime().halt(1000);
+            Ocean.getInstance().triggerStopHook();
         }
     }
 

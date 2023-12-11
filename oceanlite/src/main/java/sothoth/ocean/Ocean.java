@@ -77,6 +77,8 @@ public final class Ocean
     private LockOrderChecker lockOrderChecker;
     private Conf conf;
 
+    private Runnable stopHook;
+
     private Ocean()
     {
         lockName2Order = new HashMap<>();
@@ -188,6 +190,11 @@ public final class Ocean
 
     public void start()
     {
+        start(null);
+    }
+
+    public void start(Runnable stopHook)
+    {
         flushExecutor.scheduleAtFixedRate(this::flush, flushPeriod, flushPeriod, TimeUnit.SECONDS);
         // 每隔10分钟清理一次锁
         flushExecutor.scheduleAtFixedRate(this::cleanupLocks, 10, 10, TimeUnit.MINUTES);
@@ -196,6 +203,19 @@ public final class Ocean
             deadLockCheckExecutor.scheduleAtFixedRate(this::checkDeadlock, 10, conf.getCheckDeadLockPeriod(), TimeUnit.SECONDS);
         }
         oceanDb.start(flushExecutor);
+        this.stopHook = stopHook;
+    }
+
+    public void triggerStopHook()
+    {
+        if (stopHook != null)
+        {
+            stopHook.run();
+        }
+        else
+        {
+            Runtime.getRuntime().halt(1000);
+        }
     }
 
     /**

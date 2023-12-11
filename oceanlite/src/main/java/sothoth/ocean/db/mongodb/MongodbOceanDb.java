@@ -33,6 +33,7 @@ import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import sothoth.ocean.Ocean;
 import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.DbState;
@@ -206,7 +207,7 @@ public class MongodbOceanDb implements OceanDb
         if (flushFailCount > 0)
         {   //启服flush脏数据出错不能启服
             LOGGER.error("flush existing dirty data fail");
-            Runtime.getRuntime().halt(7654);
+            Ocean.getInstance().triggerStopHook();
         }
     }
 
@@ -500,7 +501,7 @@ public class MongodbOceanDb implements OceanDb
                 if (flushFailCount > maxFlushFailCount)
                 {
                     LOGGER.error("flush fail max, stop jvm");
-                    Runtime.getRuntime().halt(7654);
+                    Ocean.getInstance().triggerStopHook();
                 }
             }
             clean();
