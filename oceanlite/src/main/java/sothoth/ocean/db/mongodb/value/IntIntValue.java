@@ -6,8 +6,8 @@ public class IntIntValue extends Value<Integer, Integer>
     {
     }
 
-    public IntIntValue(Integer id, Integer value)
+    public IntIntValue(Integer id, Integer value, long lastUpdateTime)
     {
-        super(id, value);
+        super(id, value, lastUpdateTime);
     }
 }

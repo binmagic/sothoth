@@ -64,6 +64,11 @@ public class Bean extends Type
                         throw new RuntimeException("\"tableKey__\" is a reserved var name, do not use it!");
                     }
 
+                    if (variable.getName().equals("lastUpdateTime__"))
+                    {
+                        throw new RuntimeException("\"lastUpdateTime__\" is a reserved var name, do not use it!");
+                    }
+
                     if (this.variables.put(variable.getName(), variable) != null)
                     {
                         throw new RuntimeException("duplicate variable name : " + variable.getName() + " in bean " + this.name);

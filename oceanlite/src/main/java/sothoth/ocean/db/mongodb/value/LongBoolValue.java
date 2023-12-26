@@ -6,8 +6,8 @@ public class LongBoolValue extends Value<Long, Boolean>
     {
     }
 
-    public LongBoolValue(Long id, Boolean value)
+    public LongBoolValue(Long id, Boolean value, long lastUpdateTime)
     {
-        super(id, value);
+        super(id, value, lastUpdateTime);
     }
 }

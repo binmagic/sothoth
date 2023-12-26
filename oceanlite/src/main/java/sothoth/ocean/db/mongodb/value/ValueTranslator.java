@@ -70,66 +70,66 @@ public class ValueTranslator
         return null;
     }
 
-    public static Object translateValue(Object key, Object value)
+    public static Object translateValue(Object key, Object value, long lastUptime)
     {
         if (value instanceof String)
         {
             if (key instanceof Integer)
             {
-                value = new IntStringValue((Integer)key, (String)value);
+                value = new IntStringValue((Integer)key, (String)value, lastUptime);
             }
             else if (key instanceof Long)
             {
-                value = new LongStringValue((Long)key, (String)value);
+                value = new LongStringValue((Long)key, (String)value, lastUptime);
             }
             else if (key instanceof String)
             {
-                value = new StringStringValue((String)key, (String)value);
+                value = new StringStringValue((String)key, (String)value, lastUptime);
             }
         }
         else if (value instanceof Integer)
         {
             if (key instanceof Integer)
             {
-                value = new IntIntValue((Integer)key, (Integer)value);
+                value = new IntIntValue((Integer)key, (Integer)value, lastUptime);
             }
             else if (key instanceof Long)
             {
-                value = new LongIntValue((Long)key, (Integer)value);
+                value = new LongIntValue((Long)key, (Integer)value, lastUptime);
             }
             else if (key instanceof String)
             {
-                value = new StringIntValue((String)key, (Integer)value);
+                value = new StringIntValue((String)key, (Integer)value, lastUptime);
             }
         }
         else if (value instanceof Long)
         {
             if (key instanceof Integer)
             {
-                value = new IntLongValue((Integer)key, (Long)value);
+                value = new IntLongValue((Integer)key, (Long)value, lastUptime);
             }
             else if (key instanceof Long)
             {
-                value = new LongLongValue((Long)key, (Long)value);
+                value = new LongLongValue((Long)key, (Long)value, lastUptime);
             }
             else if (key instanceof String)
             {
-                value = new StringLongValue((String)key, (Long)value);
+                value = new StringLongValue((String)key, (Long)value, lastUptime);
             }
         }
         else if (value instanceof Boolean)
         {
             if (key instanceof Integer)
             {
-                value = new IntBoolValue((Integer)key, (Boolean)value);
+                value = new IntBoolValue((Integer)key, (Boolean)value, lastUptime);
             }
             else if (key instanceof Long)
             {
-                value = new LongBoolValue((Long)key, (Boolean)value);
+                value = new LongBoolValue((Long)key, (Boolean)value, lastUptime);
             }
             else if (key instanceof String)
             {
-                value = new StringBoolValue((String)key, (Boolean)value);
+                value = new StringBoolValue((String)key, (Boolean)value, lastUptime);
             }
         }
         return value;

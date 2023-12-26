@@ -6,8 +6,8 @@ public class IntStringValue extends Value<Integer, String>
     {
     }
 
-    public IntStringValue(Integer id, String value)
+    public IntStringValue(Integer id, String value, long lastUpdateTime)
     {
-        super(id, value);
+        super(id, value, lastUpdateTime);
     }
 }

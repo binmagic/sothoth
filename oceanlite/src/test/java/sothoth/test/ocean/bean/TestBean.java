@@ -20,6 +20,7 @@ public final class TestBean extends Bean implements ValueMap, sothoth.ocean.base
     private int version;
     private int userId;
     private String sessionKey = "";
+    private long lastUpdateTime__;
     @org.bson.codecs.pojo.annotations.BsonProperty("_id")
     private long tableKey__;
 
@@ -51,6 +52,11 @@ public final class TestBean extends Bean implements ValueMap, sothoth.ocean.base
     public String getSessionKey()
     {
         return sessionKey;
+    }
+
+    public long getLastUpdateTime__()
+    {
+        return lastUpdateTime__;
     }
 
     public long getTableKey__()
@@ -174,6 +180,20 @@ public final class TestBean extends Bean implements ValueMap, sothoth.ocean.base
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
+    public void setLastUpdateTime__(long v)
+    {
+        this.lastUpdateTime__ = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initLastUpdateTime__(Object v)
+    {
+        this.lastUpdateTime__ = (long)v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(long v)
     {
         this.tableKey__ = v;
@@ -198,6 +218,7 @@ public final class TestBean extends Bean implements ValueMap, sothoth.ocean.base
         this.version = data.version;
         this.userId = data.userId;
         this.sessionKey = data.sessionKey;
+        this.lastUpdateTime__ = data.lastUpdateTime__;
         this.tableKey__ = data.tableKey__;
         return this;
     }
@@ -235,6 +256,7 @@ public final class TestBean extends Bean implements ValueMap, sothoth.ocean.base
         map.put("version", version);
         map.put("userId", userId);
         map.put("sessionKey", sessionKey);
+        map.put("lastUpdateTime__", lastUpdateTime__);
         map.put("tableKey__", tableKey__);
         return map;
     }

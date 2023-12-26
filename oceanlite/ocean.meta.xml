@@ -22,12 +22,14 @@
         <variable name="recordId" type="int"/>
         <variable name="value" type="octets"/>
         <variable name="subRecords" type="list" value="octets"/>
+        <variable name="lastUpdateTime__" type="long"/>
         <variable name="tableKey__" type="long"/>
     </bean>
     <bean name="TestBean">
         <variable name="version" type="int"/>
         <variable name="userId" type="int"/>
         <variable name="sessionKey" type="string"/>
+        <variable name="lastUpdateTime__" type="long"/>
         <variable name="tableKey__" type="long"/>
     </bean>
     <bean name="AccountData">
@@ -35,12 +37,14 @@
         <variable name="createTime" type="int"/>
         <variable name="friendList" type="list" value="string"/>
         <variable name="id" type="string"/>
+        <variable name="lastUpdateTime__" type="long"/>
         <variable name="tableKey__" type="string"/>
     </bean>
     <bean name="CellBox">
         <variable key="int" name="cellInfo" type="map" value="Cell"/>
         <variable name="version" type="long"/>
         <variable name="numberList" type="list" value="long"/>
+        <variable name="lastUpdateTime__" type="long"/>
         <variable name="tableKey__" type="long"/>
     </bean>
     <bean name="ComplexTestBean">
@@ -59,6 +63,7 @@
         <variable name="strSet" type="set" value="string"/>
         <variable name="beanSet" type="set" value="ItemBean"/>
         <variable name="mainBean" type="ItemBean"/>
+        <variable name="lastUpdateTime__" type="long"/>
         <variable name="tableKey__" type="long"/>
     </bean>
     <bean name="NumberBox">
@@ -71,6 +76,7 @@
         <variable name="beans4" type="set" value="InnerBean"/>
         <variable key="int" name="beans5" type="map" value="int"/>
         <variable key="int" name="beans6" type="map" value="InnerBean"/>
+        <variable name="lastUpdateTime__" type="long"/>
         <variable name="tableKey__" type="long"/>
     </bean>
     <bean name="Cell">
@@ -82,6 +88,7 @@
         <variable name="version" type="int"/>
         <variable name="userId" type="string"/>
         <variable name="sessionKey" type="string"/>
+        <variable name="lastUpdateTime__" type="long"/>
         <variable name="tableKey__" type="long"/>
     </bean>
     <bean name="ItemBean">

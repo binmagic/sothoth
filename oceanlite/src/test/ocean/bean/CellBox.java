@@ -22,6 +22,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
     private long version;
     private java.util.List<Long> numberList = new java.util.ArrayList<Long>();
     private java.util.List<Long> numberListProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "numberList"), numberList);
+    private long lastUpdateTime__;
     @org.bson.codecs.pojo.annotations.BsonProperty("_id")
     private long tableKey__;
 
@@ -53,6 +54,11 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
     public java.util.List<Long> getNumberList()
     {
         return numberListProxy;
+    }
+
+    public long getLastUpdateTime__()
+    {
+        return lastUpdateTime__;
     }
 
     public long getTableKey__()
@@ -116,6 +122,20 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
+    public void setLastUpdateTime__(long v)
+    {
+        this.lastUpdateTime__ = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initLastUpdateTime__(Object v)
+    {
+        this.lastUpdateTime__ = (long)v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(long v)
     {
         this.tableKey__ = v;
@@ -146,6 +166,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         {
             this.numberList.add(data.numberList.get(i));
         }
+        this.lastUpdateTime__ = data.lastUpdateTime__;
         this.tableKey__ = data.tableKey__;
         return this;
     }
@@ -256,6 +277,7 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         map.put("cellInfo", cellInfo);
         map.put("version", version);
         map.put("numberList", numberList);
+        map.put("lastUpdateTime__", lastUpdateTime__);
         map.put("tableKey__", tableKey__);
         return map;
     }

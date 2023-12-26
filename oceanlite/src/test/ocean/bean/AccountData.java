@@ -23,6 +23,7 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
     private java.util.List<String> friendListProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "friendList"), friendList);
     @org.bson.codecs.pojo.annotations.BsonProperty("id")
     private String id = "";
+    private long lastUpdateTime__;
     @org.bson.codecs.pojo.annotations.BsonProperty("_id")
     private String tableKey__ = "";
 
@@ -59,6 +60,11 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
     public String getId()
     {
         return id;
+    }
+
+    public long getLastUpdateTime__()
+    {
+        return lastUpdateTime__;
     }
 
     public String getTableKey__()
@@ -190,6 +196,20 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
+    public void setLastUpdateTime__(long v)
+    {
+        this.lastUpdateTime__ = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initLastUpdateTime__(Object v)
+    {
+        this.lastUpdateTime__ = (long)v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(String v)
     {
         this.tableKey__ = v;
@@ -218,6 +238,7 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
             this.friendList.add(data.friendList.get(i));
         }
         this.id = data.id;
+        this.lastUpdateTime__ = data.lastUpdateTime__;
         this.tableKey__ = data.tableKey__;
         return this;
     }
@@ -290,6 +311,7 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
         map.put("createTime", createTime);
         map.put("friendList", friendList);
         map.put("id", id);
+        map.put("lastUpdateTime__", lastUpdateTime__);
         map.put("tableKey__", tableKey__);
         return map;
     }

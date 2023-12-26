@@ -6,8 +6,8 @@ public class LongLongValue extends Value<Long, Long>
     {
     }
 
-    public LongLongValue(Long id, Long value)
+    public LongLongValue(Long id, Long value, long lastUpdateTime)
     {
-        super(id, value);
+        super(id, value, lastUpdateTime);
     }
 }

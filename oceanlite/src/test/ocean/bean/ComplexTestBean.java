@@ -42,6 +42,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
     private java.util.Set<sothoth.test.ocean.bean.ItemBean> beanSet = new java.util.HashSet<sothoth.test.ocean.bean.ItemBean>();
     private java.util.Set<sothoth.test.ocean.bean.ItemBean> beanSetProxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, "beanSet"), beanSet);
     private sothoth.test.ocean.bean.ItemBean mainBean = new sothoth.test.ocean.bean.ItemBean(this, "mainBean", null);
+    private long lastUpdateTime__;
     @org.bson.codecs.pojo.annotations.BsonProperty("_id")
     private long tableKey__;
 
@@ -133,6 +134,11 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
     public sothoth.test.ocean.bean.ItemBean getMainBean()
     {
         return mainBean;
+    }
+
+    public long getLastUpdateTime__()
+    {
+        return lastUpdateTime__;
     }
 
     public long getTableKey__()
@@ -381,6 +387,20 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
+    public void setLastUpdateTime__(long v)
+    {
+        this.lastUpdateTime__ = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initLastUpdateTime__(Object v)
+    {
+        this.lastUpdateTime__ = (long)v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(long v)
     {
         this.tableKey__ = v;
@@ -447,6 +467,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
             this.beanSet.add(new ItemBean(v, this, "beanSet", null));
         }
         this.mainBean = new ItemBean(data.mainBean, this, "mainBean", null);
+        this.lastUpdateTime__ = data.lastUpdateTime__;
         this.tableKey__ = data.tableKey__;
         return this;
     }
@@ -861,6 +882,7 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         map.put("strSet", strSet);
         map.put("beanSet", beanSet);
         map.put("mainBean", mainBean);
+        map.put("lastUpdateTime__", lastUpdateTime__);
         map.put("tableKey__", tableKey__);
         return map;
     }

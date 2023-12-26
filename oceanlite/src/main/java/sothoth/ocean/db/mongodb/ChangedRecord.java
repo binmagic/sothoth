@@ -18,17 +18,24 @@ public class ChangedRecord
     public final DbState dbState;
 
     public PatriciaTrie<Object> changedFields;
+    private final long lastUptime;
 
-    public ChangedRecord(Bson filterBson, Object value, DbState dbState, PatriciaTrie<Object> changedFields)
+    public ChangedRecord(Bson filterBson, Object value, DbState dbState, PatriciaTrie<Object> changedFields, long lastUptime)
     {
         this.filterBson = filterBson;
         this.value = value;
         this.dbState = dbState;
         this.changedFields = changedFields;
+        this.lastUptime = lastUptime;
     }
 
     public ReplaceOptions replaceOptions()
     {
         return new ReplaceOptions().upsert(dbState == DbState.UNKNOWN);
+    }
+
+    public long getLastUptime()
+    {
+        return lastUptime;
     }
 }
