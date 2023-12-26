@@ -474,6 +474,12 @@ public final class OceanGenManager
         });
         beanMetaData.put("changes", changes);
 
+        StringBuilder toString = new StringBuilder();
+        bean.getVariables().forEach((key, value) -> {
+            toString.append(key).append("=\" + ").append(key).append(" + \",");
+        });
+        beanMetaData.put("toString", toString.substring(0, toString.length() - 2));
+
         List<String> assigns = new ArrayList<>();
         bean.getVariables().forEach((key, value) -> {
             SimpleGenerator gen = new SimpleGenerator();

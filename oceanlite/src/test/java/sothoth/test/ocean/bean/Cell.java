@@ -225,4 +225,10 @@ public final class Cell extends Bean implements ValueMap
         changesMap.put("needTime", new sothoth.ocean.base.change.BasicChange<Float>());
         return changesMap;
     }
+
+    @Override
+    public String toString()
+    {
+        return "Cell{ +cellId=" + cellId + ",schematicId=" + schematicId + ",needTime=" + needTime +  '}';
+    }
 }

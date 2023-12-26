@@ -326,4 +326,10 @@ public final class AccountData extends Bean implements ValueMap, sothoth.ocean.b
         changesMap.put("id", new sothoth.ocean.base.change.BasicChange<String>());
         return changesMap;
     }
+
+    @Override
+    public String toString()
+    {
+        return "AccountData{ +roleId=" + roleId + ",createTime=" + createTime + ",friendList=" + friendList + ",id=" + id + ",lastUpdateTime__=" + lastUpdateTime__ + ",tableKey__=" + tableKey__ +  '}';
+    }
 }

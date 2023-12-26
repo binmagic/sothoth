@@ -291,4 +291,10 @@ public final class CellBox extends Bean implements ValueMap, sothoth.ocean.base.
         changesMap.put("numberList", new Change());
         return changesMap;
     }
+
+    @Override
+    public String toString()
+    {
+        return "CellBox{ +cellInfo=" + cellInfo + ",version=" + version + ",numberList=" + numberList + ",lastUpdateTime__=" + lastUpdateTime__ + ",tableKey__=" + tableKey__ +  '}';
+    }
 }

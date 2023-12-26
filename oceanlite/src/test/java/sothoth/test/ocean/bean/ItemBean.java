@@ -180,4 +180,10 @@ public final class ItemBean extends Bean implements ValueMap
         changesMap.put("properties", new Change());
         return changesMap;
     }
+
+    @Override
+    public String toString()
+    {
+        return "ItemBean{ +configId=" + configId + ",properties=" + properties +  '}';
+    }
 }

@@ -270,4 +270,10 @@ public final class TestBean extends Bean implements ValueMap, sothoth.ocean.base
         changesMap.put("sessionKey", new sothoth.ocean.base.change.BasicChange<String>());
         return changesMap;
     }
+
+    @Override
+    public String toString()
+    {
+        return "TestBean{ +version=" + version + ",userId=" + userId + ",sessionKey=" + sessionKey + ",lastUpdateTime__=" + lastUpdateTime__ + ",tableKey__=" + tableKey__ +  '}';
+    }
 }

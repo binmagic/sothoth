@@ -270,4 +270,10 @@ public final class Int2StringTestBean extends Bean implements ValueMap, sothoth.
         changesMap.put("sessionKey", new sothoth.ocean.base.change.BasicChange<String>());
         return changesMap;
     }
+
+    @Override
+    public String toString()
+    {
+        return "Int2StringTestBean{ +version=" + version + ",userId=" + userId + ",sessionKey=" + sessionKey + ",lastUpdateTime__=" + lastUpdateTime__ + ",tableKey__=" + tableKey__ +  '}';
+    }
 }

@@ -175,4 +175,10 @@ public final class InnerBean extends Bean implements ValueMap
         changesMap.put("number2", new sothoth.ocean.base.change.BasicChange<Integer>());
         return changesMap;
     }
+
+    @Override
+    public String toString()
+    {
+        return "InnerBean{ +number1=" + number1 + ",number2=" + number2 +  '}';
+    }
 }

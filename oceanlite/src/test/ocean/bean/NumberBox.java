@@ -579,4 +579,10 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         changesMap.put("beans6", new sothoth.ocean.base.change.MapChange<Integer, sothoth.test.ocean.bean.InnerBean>());
         return changesMap;
     }
+
+    @Override
+    public String toString()
+    {
+        return "NumberBox{ +numbers=" + numbers + ",num=" + num + ",bean=" + bean + ",beans1=" + beans1 + ",beans2=" + beans2 + ",beans3=" + beans3 + ",beans4=" + beans4 + ",beans5=" + beans5 + ",beans6=" + beans6 + ",lastUpdateTime__=" + lastUpdateTime__ + ",tableKey__=" + tableKey__ +  '}';
+    }
 }

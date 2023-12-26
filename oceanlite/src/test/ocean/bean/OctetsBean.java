@@ -275,4 +275,10 @@ public final class OctetsBean extends Bean implements ValueMap, sothoth.ocean.ba
         changesMap.put("subRecords", new sothoth.ocean.base.Change());
         return changesMap;
     }
+
+    @Override
+    public String toString()
+    {
+        return "OctetsBean{ +recordId=" + recordId + ",value=" + value + ",subRecords=" + subRecords + ",lastUpdateTime__=" + lastUpdateTime__ + ",tableKey__=" + tableKey__ +  '}';
+    }
 }

@@ -122,4 +122,10 @@ public final class ${beanName} extends Bean implements ValueMap<#if isId>, sotho
         </#list>
         return changesMap;
     }
+
+    @Override
+    public String toString()
+    {
+        return "${beanName}{ +${toString} '}';
+    }
 }

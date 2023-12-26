@@ -908,4 +908,10 @@ public final class ComplexTestBean extends Bean implements ValueMap, sothoth.oce
         changesMap.put("mainBean", new sothoth.ocean.base.Change());
         return changesMap;
     }
+
+    @Override
+    public String toString()
+    {
+        return "ComplexTestBean{ +intNumber=" + intNumber + ",floatNumber=" + floatNumber + ",longNumber=" + longNumber + ",strValue=" + strValue + ",strMap=" + strMap + ",intMap=" + intMap + ",longMap=" + longMap + ",beanMap=" + beanMap + ",intList=" + intList + ",stringList=" + stringList + ",beanList=" + beanList + ",longSet=" + longSet + ",strSet=" + strSet + ",beanSet=" + beanSet + ",mainBean=" + mainBean + ",lastUpdateTime__=" + lastUpdateTime__ + ",tableKey__=" + tableKey__ +  '}';
+    }
 }
