@@ -33,6 +33,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
     private Map<Integer, Integer> beans5Proxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "beans5"), beans5);
     private Map<Integer, InnerBean> beans6 = new HashMap<Integer, InnerBean>();
     private Map<Integer, InnerBean> beans6Proxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "beans6"), beans6);
+    private long lastUpdateTime__;
     @org.bson.codecs.pojo.annotations.BsonProperty("_id")
     private long tableKey__;
 
@@ -94,6 +95,11 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
     public Map<Integer, InnerBean> getBeans6()
     {
         return beans6Proxy;
+    }
+
+    public long getLastUpdateTime__()
+    {
+        return lastUpdateTime__;
     }
 
     public long getTableKey__()
@@ -204,6 +210,20 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
+    public void setLastUpdateTime__(long v)
+    {
+        this.lastUpdateTime__ = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initLastUpdateTime__(Object v)
+    {
+        this.lastUpdateTime__ = (long)v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(long v)
     {
         this.tableKey__ = v;
@@ -255,6 +275,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         {
             this.beans6.put(entry.getKey(), new InnerBean(entry.getValue(), this, "beans6", entry.getKey()));
         }
+        this.lastUpdateTime__ = data.lastUpdateTime__;
         this.tableKey__ = data.tableKey__;
         return this;
     }
@@ -538,6 +559,7 @@ public final class NumberBox extends Bean implements ValueMap, sothoth.ocean.bas
         map.put("beans4", beans4);
         map.put("beans5", beans5);
         map.put("beans6", beans6);
+        map.put("lastUpdateTime__", lastUpdateTime__);
         map.put("tableKey__", tableKey__);
         return map;
     }

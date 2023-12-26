@@ -10,6 +10,8 @@ public class Value<K, V> implements ValueMap
     private K id;
     private V value;
 
+    private long lastUpdateTime;
+
     public Value()
     {
     }
@@ -20,12 +22,20 @@ public class Value<K, V> implements ValueMap
         this.value = value;
     }
 
+    public Value(K id, V value, long lastUpdateTime)
+    {
+        this.id = id;
+        this.value = value;
+        this.lastUpdateTime = lastUpdateTime;
+    }
+
     @Override
     public Map<String, Object> toValueMap()
     {
         Map<String, Object> map = new HashMap<>();
         map.put("value", value);
         map.put("tableKey__", id);
+        map.put("lastUpdateTime", lastUpdateTime);
         return map;
     }
 
@@ -47,5 +57,15 @@ public class Value<K, V> implements ValueMap
     public void setValue(V value)
     {
         this.value = value;
+    }
+
+    public long getLastUpdateTime()
+    {
+        return lastUpdateTime;
+    }
+
+    public void setLastUpdateTime(long lastUpdateTime)
+    {
+        this.lastUpdateTime = lastUpdateTime;
     }
 }

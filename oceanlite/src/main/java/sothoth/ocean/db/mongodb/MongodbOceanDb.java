@@ -293,16 +293,17 @@ public class MongodbOceanDb implements OceanDb
         return Filters.or(query1, query2);
     }
 
-    public void put(String tableName, String keyName, Object key, Object value, DbState dbState, PatriciaTrie<Object> changedFields)
+    public void put(String tableName, String keyName, Object key, Object value, DbState dbState, PatriciaTrie<Object> changedFields, long lastUptime)
     {
-        Object translatedValue = ValueTranslator.translateValue(key, value);
+        Object translatedValue = ValueTranslator.translateValue(key, value, lastUptime);
         if (dbState == DbState.NOT_EXIST)
         {
             notExists.computeIfAbsent(tableName, k -> new LinkedList<>()).add(translatedValue);
         }
         else
         {
-            changed.computeIfAbsent(tableName, k -> new LinkedList<>()).add(new ChangedRecord(eq(keyName, key), translatedValue, dbState, changedFields));
+            changed.computeIfAbsent(tableName, k -> new LinkedList<>())
+                    .add(new ChangedRecord(eq(keyName, key), translatedValue, dbState, changedFields, lastUptime));
         }
         tableClassMap.computeIfAbsent(tableName, k -> translatedValue.getClass());
     }
@@ -531,6 +532,8 @@ public class MongodbOceanDb implements OceanDb
                     {
                         List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("tableKey__")).collect(Collectors.toList());
                         LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, idList);
+                        LOGGER.debug("[Mongodb][insertMany][name={}][values={}]", tableName,
+                                values.stream().map(e -> ((ValueMap)e).toValueMap()).collect(Collectors.toList()));
                     }
                 }
                 else
@@ -573,6 +576,7 @@ public class MongodbOceanDb implements OceanDb
             {
                 List operations = values.parallelStream().map(this::toReplaceModel).collect(Collectors.toList());
                 tableName2WriteModel.put(tableName, operations);
+                LOGGER.debug(operations.toString());
             }
             catch (Exception e)
             {
@@ -654,6 +658,7 @@ public class MongodbOceanDb implements OceanDb
                 updates.add(Updates.unset(fieldName));
             }
         }
+        updates.add(Updates.set("lastUpdateTime__", cr.getLastUptime()));
         Bson combine = Updates.combine(updates);
         return new UpdateOneModel<>(cr.filterBson, combine);
     }
@@ -783,7 +788,7 @@ public class MongodbOceanDb implements OceanDb
         }
 
         List operations = key2changeTime.entrySet().stream().map(entry -> {
-            Object kv = ValueTranslator.translateValue(entry.getKey(), entry.getValue());
+            Object kv = ValueTranslator.translateValue(entry.getKey(), entry.getValue(), entry.getValue());
             return new ReplaceOneModel<>(eq("_id", entry.getKey()), kv, new ReplaceOptions().upsert(true));
         }).collect(Collectors.toList());
 

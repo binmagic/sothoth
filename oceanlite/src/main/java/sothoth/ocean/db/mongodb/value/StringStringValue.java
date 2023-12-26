@@ -6,8 +6,8 @@ public class StringStringValue extends Value<String, String>
     {
     }
 
-    public StringStringValue(String id, String value)
+    public StringStringValue(String id, String value, long lastUpdateTime)
     {
-        super(id, value);
+        super(id, value, lastUpdateTime);
     }
 }

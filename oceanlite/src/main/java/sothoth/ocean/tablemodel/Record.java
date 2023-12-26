@@ -1,6 +1,7 @@
 package sothoth.ocean.tablemodel;
 
 import meta.common.io.Octets;
+import meta.common.util.TimeUtils;
 import org.apache.commons.collections4.trie.PatriciaTrie;
 import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Change;
@@ -37,6 +38,8 @@ public final class Record<K, V> extends Bean
 
     private PatriciaTrie<Object> changedFields = new PatriciaTrie<>();
 
+    private long lastUptime;
+
     public Record(Table<K, V> table, K key, V value, DbState dbState)
     {
         this(table, key, value, dbState, State.NO_CHANGE);
@@ -57,6 +60,10 @@ public final class Record<K, V> extends Bean
         if (value instanceof WithID)
         {
             ((WithID)value).initTableKey__(key);
+        }
+        if (state == Record.State.ADD)
+        {
+            lastUptime = TimeUtils.timeMills();
         }
     }
 
@@ -195,6 +202,7 @@ public final class Record<K, V> extends Bean
     @Override
     protected void notifyLog(LogNotify notify)
     {
+        lastUptime = TimeUtils.timeMills();
         if (state == State.REMOVE || state == State.ADD || state == State.REPLACE)
         {
             return;
@@ -384,5 +392,10 @@ public final class Record<K, V> extends Bean
     public void resetChangedFields()
     {
         this.changedFields = new PatriciaTrie<>();
+    }
+
+    public long getLastUptime()
+    {
+        return lastUptime;
     }
 }

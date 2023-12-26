@@ -6,8 +6,8 @@ public class IntBoolValue extends Value<Integer, Boolean>
     {
     }
 
-    public IntBoolValue(Integer id, Boolean value)
+    public IntBoolValue(Integer id, Boolean value, long lastUpdateTime)
     {
-        super(id, value);
+        super(id, value, lastUpdateTime);
     }
 }

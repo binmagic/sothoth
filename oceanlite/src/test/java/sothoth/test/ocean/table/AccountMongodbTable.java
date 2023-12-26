@@ -28,24 +28,28 @@ public final class AccountMongodbTable
     public static void set(String key, sothoth.test.ocean.bean.AccountData value)
     {
         value.setTableKey__(key);
+        value.setLastUpdateTime__(meta.common.util.TimeUtils.timeMills());
         INS.set(key, value);
     }
 
     public static void put(String key, sothoth.test.ocean.bean.AccountData value)
     {
         value.setTableKey__(key);
+        value.setLastUpdateTime__(meta.common.util.TimeUtils.timeMills());
         INS.put(key, value);
     }
 
     public static boolean add(String key, sothoth.test.ocean.bean.AccountData value)
     {
         value.setTableKey__(key);
+        value.setLastUpdateTime__(meta.common.util.TimeUtils.timeMills());
         return INS.add(key, value);
     }
 
     public static boolean replace(String key, sothoth.test.ocean.bean.AccountData value)
     {
         value.setTableKey__(key);
+        value.setLastUpdateTime__(meta.common.util.TimeUtils.timeMills());
         return INS.replace(key, value);
     }
 

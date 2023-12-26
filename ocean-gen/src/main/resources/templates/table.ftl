@@ -41,6 +41,7 @@ public final class ${tableName}
     {
         <#if isValueBeanType == "true">
         value.setTableKey__(key);
+        value.setLastUpdateTime__(meta.common.util.TimeUtils.timeMills());
         </#if>
         INS.set(key, value);
     }
@@ -49,6 +50,7 @@ public final class ${tableName}
     {
         <#if isValueBeanType == "true">
         value.setTableKey__(key);
+        value.setLastUpdateTime__(meta.common.util.TimeUtils.timeMills());
         </#if>
         INS.put(key, value);
     }
@@ -57,6 +59,7 @@ public final class ${tableName}
     {
         <#if isValueBeanType == "true">
         value.setTableKey__(key);
+        value.setLastUpdateTime__(meta.common.util.TimeUtils.timeMills());
         </#if>
         return INS.add(key, value);
     }
@@ -65,6 +68,7 @@ public final class ${tableName}
     {
         <#if isValueBeanType == "true">
         value.setTableKey__(key);
+        value.setLastUpdateTime__(meta.common.util.TimeUtils.timeMills());
         </#if>
         return INS.replace(key, value);
     }

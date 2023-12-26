@@ -201,6 +201,7 @@ public final class OceanGenManager
             Bean bean = beans.get(table.getRawValueType());
             if (bean != null)
             {
+                bean.getVariables().put("lastUpdateTime__", new Variable("lastUpdateTime__", "long", true));
                 if (!isBsId)
                 {
                     bean.getVariables().put("tableKey__", new Variable("tableKey__", keyType, true));
