@@ -412,6 +412,7 @@ public class MongodbOceanDb implements OceanDb
             }
         }
         LOGGER.debug("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList);
+        LOGGER.debug("[Mongodb][bulkReplace][name={}][options={}]", tableName, operations);
     }
 
     @Override
@@ -592,7 +593,6 @@ public class MongodbOceanDb implements OceanDb
             {
                 List operations = values.parallelStream().map(this::toReplaceModel).collect(Collectors.toList());
                 tableName2WriteModel.put(tableName, operations);
-                LOGGER.debug(operations.toString());
             }
             catch (Exception e)
             {
