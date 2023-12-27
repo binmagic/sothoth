@@ -148,7 +148,7 @@ public final class RecordLocks
         }
     }
 
-    public static final boolean ASCENDING = true;
+    public static volatile boolean ASCENDING = false;
 
     private static final class RecordLock
     {

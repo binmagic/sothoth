@@ -126,6 +126,8 @@ public final class Ocean
 
         setHotspotManger(HotspotManger.getInstance());
         this.hotspotManger.init(conf);
+
+        RecordLocks.ASCENDING = conf.isAscending();
         setRecordLocks(RecordLocks.getInstance());
 
         storageEngine = conf.getStorageEngine();

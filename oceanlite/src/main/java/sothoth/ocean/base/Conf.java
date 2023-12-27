@@ -15,6 +15,7 @@ public class Conf
     private String hotspotUrl;
     private String storageEngine;
     private boolean checkLockOrder;
+    private boolean ascending;
 
     public int getId()
     {
@@ -124,5 +125,15 @@ public class Conf
     public void setCheckLockOrder(boolean checkLockOrder)
     {
         this.checkLockOrder = checkLockOrder;
+    }
+
+    public boolean isAscending()
+    {
+        return ascending;
+    }
+
+    public void setAscending(boolean ascending)
+    {
+        this.ascending = ascending;
     }
 }
