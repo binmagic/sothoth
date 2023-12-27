@@ -513,11 +513,7 @@ public abstract class Table<K, V> implements ITable, Storage<K, V>
     {
         Transaction transaction = Transaction.current();
         transaction.visitTable(this);
-
-        for (K key : keys)
-        {
-            transaction.addLock(new RecordKey(lockOrder, key));
-        }
+        keys.stream().map(k -> new RecordKey(lockOrder, k)).sorted().forEach(transaction::addLock);
     }
 
     @Override
