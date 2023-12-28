@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.atomic.AtomicLong;
 
-public final class LockOrderException extends RuntimeException
+public class LockOrderException extends RuntimeException
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     public static final AtomicLong COUNT = new AtomicLong(0);
