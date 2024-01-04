@@ -139,7 +139,7 @@ final class ListenerMap<K, V>
         {
             try
             {
-                listener.onChanged(record.getKey(), record.getValue(), "value", null);
+                listener.onChanged(record.getKey(), record.getValue(), "value", null, record.getTable().getName());
             }
             catch (Throwable e)
             {
@@ -158,7 +158,7 @@ final class ListenerMap<K, V>
 
         for (Listener<K, V> listener : listenerSet)
         {
-            listener.onChanged(record.getKey(), record.getValue(), fieldName, change);
+            listener.onChanged(record.getKey(), record.getValue(), fieldName, change, record.getTable().getName());
         }
     }
 
