@@ -81,7 +81,7 @@ final class ListenerMap<K, V>
             {
                 try
                 {
-                    listener.onAdded(record.getKey(), record.getValue());
+                    listener.onAdded(record.getKey(), record.getValue(), record.getTable().getName());
                 }
                 catch (Throwable e)
                 {
@@ -99,7 +99,7 @@ final class ListenerMap<K, V>
             {
                 try
                 {
-                    listener.onRemoved(record.getKey());
+                    listener.onRemoved(record.getKey(), record.getTable().getName());
                 }
                 catch (Throwable e)
                 {
@@ -117,7 +117,7 @@ final class ListenerMap<K, V>
             {
                 try
                 {
-                    listener.onReplace(record.getKey(), record.getValue());
+                    listener.onReplace(record.getKey(), record.getValue(), record.getTable().getName());
                 }
                 catch (Throwable e)
                 {
