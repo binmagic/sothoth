@@ -21,7 +21,7 @@ public final class DoubleKeysTable
     {
     }
 
-    public static sothoth.test.ocean.bean.DoubleKeysValue get(long key1, String key2)
+    public static sothoth.test.ocean.bean.DoubleKeysValue get(Long key1, String key2)
     {
         KeyValueWrapperCodec.setParameterTypes(Long.class, String.class, sothoth.test.ocean.bean.DoubleKeysValue.class);
         KeyValueWrapper<Long, String, sothoth.test.ocean.bean.DoubleKeysValue> wrapper = INS.get(Utils.combineKeys(key1, key2));
@@ -29,7 +29,7 @@ public final class DoubleKeysTable
         return wrapper == null ? null : wrapper.value;
     }
 
-    public static Map<String, sothoth.test.ocean.bean.DoubleKeysValue> get(long key1)
+    public static Map<String, sothoth.test.ocean.bean.DoubleKeysValue> get(Long key1)
     {
         KeyValueWrapperCodec.setParameterTypes(Long.class, String.class, sothoth.test.ocean.bean.DoubleKeysValue.class);
         Map<String, sothoth.test.ocean.bean.DoubleKeysValue> dataMap = INS.traverseByFirstKey(key1);
@@ -37,7 +37,7 @@ public final class DoubleKeysTable
         return dataMap;
     }
 
-    public static sothoth.test.ocean.bean.DoubleKeysValue getNoLock(long key1, String key2)
+    public static sothoth.test.ocean.bean.DoubleKeysValue getNoLock(Long key1, String key2)
     {
         KeyValueWrapperCodec.setParameterTypes(Long.class, String.class, sothoth.test.ocean.bean.DoubleKeysValue.class);
         KeyValueWrapper<Long, String, sothoth.test.ocean.bean.DoubleKeysValue> wrapper = INS.getNoLock(Utils.combineKeys(key1, key2));
@@ -45,7 +45,7 @@ public final class DoubleKeysTable
         return wrapper == null ? null : wrapper.value;
     }
 
-    public static void set(long key1, String key2, sothoth.test.ocean.bean.DoubleKeysValue value)
+    public static void set(Long key1, String key2, sothoth.test.ocean.bean.DoubleKeysValue value)
     {
         String combinedKey = Utils.combineKeys(key1, key2);
         value.setTableKey__(combinedKey);
@@ -55,7 +55,7 @@ public final class DoubleKeysTable
         KeyValueWrapperCodec.clearParameterTypes();
     }
 
-    public static void put(long key1, String key2, sothoth.test.ocean.bean.DoubleKeysValue value)
+    public static void put(Long key1, String key2, sothoth.test.ocean.bean.DoubleKeysValue value)
     {
         String combinedKey = Utils.combineKeys(key1, key2);
         value.setTableKey__(combinedKey);
@@ -63,7 +63,7 @@ public final class DoubleKeysTable
         INS.put(combinedKey, wrapper);
     }
 
-    public static boolean add(long key1, String key2, sothoth.test.ocean.bean.DoubleKeysValue value)
+    public static boolean add(Long key1, String key2, sothoth.test.ocean.bean.DoubleKeysValue value)
     {
         String combinedKey = Utils.combineKeys(key1, key2);
         value.setTableKey__(combinedKey);
@@ -73,7 +73,7 @@ public final class DoubleKeysTable
         return addResult;
     }
 
-    public static boolean replace(long key1, String key2, sothoth.test.ocean.bean.DoubleKeysValue value)
+    public static boolean replace(Long key1, String key2, sothoth.test.ocean.bean.DoubleKeysValue value)
     {
         String combinedKey = Utils.combineKeys(key1, key2);
         value.setTableKey__(combinedKey);
@@ -83,22 +83,22 @@ public final class DoubleKeysTable
         return replaceResult;
     }
 
-
-    public static void modify(long key1, String key2, Octets oc)
+    public static void modify(Long key1, String key2, Octets oc)
     {
         KeyValueWrapperCodec.setParameterTypes(Long.class, String.class, sothoth.test.ocean.bean.DoubleKeysValue.class);
-        INS.get(Utils.combineKeys(key1, key2)).value.modify(oc);
+        String combinedKey = Utils.combineKeys(key1, key2);
+        INS.get(combinedKey).value.modify(oc);
         KeyValueWrapperCodec.clearParameterTypes();
     }
 
-    public static void remove(long key1, String key2)
+    public static void remove(Long key1, String key2)
     {
         KeyValueWrapperCodec.setParameterTypes(Long.class, String.class, sothoth.test.ocean.bean.DoubleKeysValue.class);
         INS.remove(Utils.combineKeys(key1, key2));
         KeyValueWrapperCodec.clearParameterTypes();
     }
 
-    public static void del(long key1, String key2)
+    public static void del(Long key1, String key2)
     {
         INS.del(Utils.combineKeys(key1, key2));
     }
@@ -126,7 +126,7 @@ public final class DoubleKeysTable
     {
         private InnerDoubleKeysTable()
         {
-            super(1099, "doublekeystable", "common", 10000, false, true);
+            super(1042, "doublekeystable", "common", 10000, false, true);
         }
 
         @Override
@@ -152,9 +152,11 @@ public final class DoubleKeysTable
         @Override
         public KeyValueWrapper<Long, String, sothoth.test.ocean.bean.DoubleKeysValue> unmarshalValue(Octets oc)
         {
+            long key1;
+            key1 = oc.popLong();
+            String key2 = "";
+            key2 = oc.popString();
             sothoth.test.ocean.bean.DoubleKeysValue value = new sothoth.test.ocean.bean.DoubleKeysValue();
-            long key1 = oc.popLong();
-            String key2 = oc.popString();
             oc.pop(value);
             return new KeyValueWrapper<>(key1, key2, value);
         }

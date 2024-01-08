@@ -22,19 +22,20 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
     private java.util.Set<Integer> numbers = new java.util.HashSet<Integer>();
     private java.util.Set<Integer> numbersProxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, "numbers"), numbers);
     private int num;
-    private sothoth.test.ocean.bean.InnerBean bean = new sothoth.test.ocean.bean.InnerBean(this, "bean", null);
+    private InnerBean bean = new InnerBean(this, "bean", null);
     private java.util.List<Integer> beans1 = new java.util.ArrayList<Integer>();
     private java.util.List<Integer> beans1Proxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "beans1"), beans1);
-    private java.util.List<sothoth.test.ocean.bean.InnerBean> beans2 = new java.util.ArrayList<sothoth.test.ocean.bean.InnerBean>();
-    private java.util.List<sothoth.test.ocean.bean.InnerBean> beans2Proxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "beans2"), beans2);
+    private java.util.List<InnerBean> beans2 = new java.util.ArrayList<InnerBean>();
+    private java.util.List<InnerBean> beans2Proxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "beans2"), beans2);
     private java.util.Set<Integer> beans3 = new java.util.HashSet<Integer>();
     private java.util.Set<Integer> beans3Proxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, "beans3"), beans3);
-    private java.util.Set<sothoth.test.ocean.bean.InnerBean> beans4 = new java.util.HashSet<sothoth.test.ocean.bean.InnerBean>();
-    private java.util.Set<sothoth.test.ocean.bean.InnerBean> beans4Proxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, "beans4"), beans4);
-    private java.util.Map<Integer, Integer> beans5 = new java.util.HashMap<Integer, Integer>();
-    private java.util.Map<Integer, Integer> beans5Proxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "beans5"), beans5);
-    private java.util.Map<Integer, sothoth.test.ocean.bean.InnerBean> beans6 = new java.util.HashMap<Integer, sothoth.test.ocean.bean.InnerBean>();
-    private java.util.Map<Integer, sothoth.test.ocean.bean.InnerBean> beans6Proxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "beans6"), beans6);
+    private java.util.Set<InnerBean> beans4 = new java.util.HashSet<InnerBean>();
+    private java.util.Set<InnerBean> beans4Proxy = new sothoth.ocean.transaction.log.LogSet<>(new Field(this, "beans4"), beans4);
+    private Map<Integer, Integer> beans5 = new HashMap<Integer, Integer>();
+    private Map<Integer, Integer> beans5Proxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "beans5"), beans5);
+    private Map<Integer, InnerBean> beans6 = new HashMap<Integer, InnerBean>();
+    private Map<Integer, InnerBean> beans6Proxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "beans6"), beans6);
+    private long lastUpdateTime__;
     @org.bson.codecs.pojo.annotations.BsonProperty("_id")
     private String tableKey__ = "";
 
@@ -73,7 +74,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
         return num;
     }
 
-    public sothoth.test.ocean.bean.InnerBean getBean()
+    public InnerBean getBean()
     {
         return bean;
     }
@@ -83,7 +84,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
         return beans1Proxy;
     }
 
-    public java.util.List<sothoth.test.ocean.bean.InnerBean> getBeans2()
+    public java.util.List<InnerBean> getBeans2()
     {
         return beans2Proxy;
     }
@@ -93,19 +94,24 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
         return beans3Proxy;
     }
 
-    public java.util.Set<sothoth.test.ocean.bean.InnerBean> getBeans4()
+    public java.util.Set<InnerBean> getBeans4()
     {
         return beans4Proxy;
     }
 
-    public java.util.Map<Integer, Integer> getBeans5()
+    public Map<Integer, Integer> getBeans5()
     {
         return beans5Proxy;
     }
 
-    public java.util.Map<Integer, sothoth.test.ocean.bean.InnerBean> getBeans6()
+    public Map<Integer, InnerBean> getBeans6()
     {
         return beans6Proxy;
+    }
+
+    public long getLastUpdateTime__()
+    {
+        return lastUpdateTime__;
     }
 
     public String getTableKey__()
@@ -142,7 +148,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
                 }
             });
         }
-
+    
         this.itemId = v;
     }
 
@@ -180,7 +186,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
                 }
             });
         }
-
+    
         this.itemNum = v;
     }
 
@@ -226,7 +232,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
                 }
             });
         }
-
+    
         this.num = v;
     }
 
@@ -237,7 +243,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setBean(sothoth.test.ocean.bean.InnerBean v)
+    public void setBean(InnerBean v)
     {
         this.bean = v;
     }
@@ -252,7 +258,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setBeans2(java.util.ArrayList<sothoth.test.ocean.bean.InnerBean> v)
+    public void setBeans2(java.util.ArrayList<InnerBean> v)
     {
         this.beans2.clear();
         this.beans2.addAll(v);
@@ -268,7 +274,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setBeans4(java.util.HashSet<sothoth.test.ocean.bean.InnerBean> v)
+    public void setBeans4(java.util.HashSet<InnerBean> v)
     {
         this.beans4.clear();
         this.beans4.addAll(v);
@@ -276,7 +282,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setBeans5(java.util.HashMap<Integer, Integer> v)
+    public void setBeans5(HashMap<Integer, Integer> v)
     {
         this.beans5.clear();
         this.beans5.putAll(v);
@@ -284,10 +290,24 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
-    public void setBeans6(java.util.HashMap<Integer, sothoth.test.ocean.bean.InnerBean> v)
+    public void setBeans6(HashMap<Integer, InnerBean> v)
     {
         this.beans6.clear();
         this.beans6.putAll(v);
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void setLastUpdateTime__(long v)
+    {
+        this.lastUpdateTime__ = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initLastUpdateTime__(Object v)
+    {
+        this.lastUpdateTime__ = (long)v;
     }
 
     @Deprecated
@@ -333,18 +353,19 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
         {
             this.beans3.add(v);
         }
-        for (sothoth.test.ocean.bean.InnerBean v : data.beans4)
+        for (InnerBean v : data.beans4)
         {
             this.beans4.add(new InnerBean(v, this, "beans4", null));
         }
-        for (java.util.Map.Entry<Integer, Integer> entry : data.beans5.entrySet())
+        for (Map.Entry<Integer, Integer> entry : data.beans5.entrySet())
         {
             this.beans5.put(entry.getKey(), entry.getValue());
         }
-        for (java.util.Map.Entry<Integer, sothoth.test.ocean.bean.InnerBean> entry : data.beans6.entrySet())
+        for (Map.Entry<Integer, InnerBean> entry : data.beans6.entrySet())
         {
             this.beans6.put(entry.getKey(), new InnerBean(entry.getValue(), this, "beans6", entry.getKey()));
         }
+        this.lastUpdateTime__ = data.lastUpdateTime__;
         this.tableKey__ = data.tableKey__;
         return this;
     }
@@ -367,7 +388,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
             oc.push(v);
         }
         oc.push(this.beans2.size());
-        for (sothoth.test.ocean.bean.InnerBean  v : this.beans2)
+        for (InnerBean  v : this.beans2)
         {
             oc.push(v);
         }
@@ -377,18 +398,18 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
             oc.push(v);
         }
         oc.push(this.beans4.size());
-        for (sothoth.test.ocean.bean.InnerBean  v : this.beans4)
+        for (InnerBean  v : this.beans4)
         {
             oc.push(v);
         }
         oc.push(this.beans5.size());
-        for (java.util.Map.Entry<Integer, Integer> entry : this.beans5.entrySet())
+        for (Map.Entry<Integer, Integer> entry : this.beans5.entrySet())
         {
             oc.push(entry.getKey());
             oc.push(entry.getValue());
         }
         oc.push(this.beans6.size());
-        for (java.util.Map.Entry<Integer, sothoth.test.ocean.bean.InnerBean> entry : this.beans6.entrySet())
+        for (Map.Entry<Integer, InnerBean> entry : this.beans6.entrySet())
         {
             oc.push(entry.getKey());
             oc.push(entry.getValue());
@@ -417,7 +438,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans2", i);
+            InnerBean v = new InnerBean(this, "beans2", i);
             oc.pop(v);
             this.beans2.add(v);
         }
@@ -429,7 +450,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
         }
         for (int i = 0, size = oc.popInt(); i < size; ++i)
         {
-            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans4", i);
+            InnerBean v = new InnerBean(this, "beans4", i);
             oc.pop(v);
             this.beans4.add(v);
         }
@@ -445,7 +466,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
         {
             int k;
             k = oc.popInt();
-            sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean(this, "beans6", k);
+            InnerBean v = new InnerBean(this, "beans6", k);
             oc.pop(v);
             this.beans6.put(k, v);
         }
@@ -516,7 +537,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
                 }
                 else
                 {
-                    sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean();
+                    InnerBean v = new InnerBean();
                     oc.pop(v);
                     this.beans2Proxy.add(v);
                 }
@@ -555,7 +576,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
             this.beans4Proxy.clear();
             for (int i = 0, size = oc.popInt(); i < size; ++i)
             {
-                sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean();
+                InnerBean v = new InnerBean();
                 oc.pop(v);
                 this.beans4Proxy.add(v);
             }
@@ -599,7 +620,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
                 }
                 else
                 {
-                    sothoth.test.ocean.bean.InnerBean v = new sothoth.test.ocean.bean.InnerBean();
+                    InnerBean v = new InnerBean();
                     oc.pop(v);
                     this.beans6Proxy.put(k, v);
                 }
@@ -608,7 +629,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
             }
             if (this.beans6Proxy.size() > keys.size())
             {
-                java.util.Iterator<Map.Entry<Integer, sothoth.test.ocean.bean.InnerBean>> iterator = this.beans6Proxy.entrySet().iterator();
+                java.util.Iterator<Map.Entry<Integer, InnerBean>> iterator = this.beans6Proxy.entrySet().iterator();
                 while (iterator.hasNext())
                 {
                     if (!keys.contains(iterator.next().getKey()))
@@ -636,25 +657,32 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
         map.put("beans4", beans4);
         map.put("beans5", beans5);
         map.put("beans6", beans6);
+        map.put("lastUpdateTime__", lastUpdateTime__);
         map.put("tableKey__", tableKey__);
         return map;
     }
 
     @Override
-    public java.util.Map<String, Change> initChanges()
+    public Map<String, Change> initChanges()
     {
-        java.util.Map<String, Change> changesMap = new java.util.HashMap<>();
+        Map<String, Change> changesMap = new HashMap<>();
         changesMap.put("itemId", new sothoth.ocean.base.change.BasicChange<Integer>());
         changesMap.put("itemNum", new sothoth.ocean.base.change.BasicChange<Integer>());
         changesMap.put("numbers", new sothoth.ocean.base.change.SetChange<Integer>());
         changesMap.put("num", new sothoth.ocean.base.change.BasicChange<Integer>());
-        changesMap.put("bean", new sothoth.ocean.base.Change());
-        changesMap.put("beans1", new sothoth.ocean.base.Change());
-        changesMap.put("beans2", new sothoth.ocean.base.Change());
+        changesMap.put("bean", new Change());
+        changesMap.put("beans1", new Change());
+        changesMap.put("beans2", new Change());
         changesMap.put("beans3", new sothoth.ocean.base.change.SetChange<Integer>());
-        changesMap.put("beans4", new sothoth.ocean.base.change.SetChange<sothoth.test.ocean.bean.InnerBean>());
+        changesMap.put("beans4", new sothoth.ocean.base.change.SetChange<InnerBean>());
         changesMap.put("beans5", new sothoth.ocean.base.change.MapChange<Integer, Integer>());
-        changesMap.put("beans6", new sothoth.ocean.base.change.MapChange<Integer, sothoth.test.ocean.bean.InnerBean>());
+        changesMap.put("beans6", new sothoth.ocean.base.change.MapChange<Integer, InnerBean>());
         return changesMap;
+    }
+
+    @Override
+    public String toString()
+    {
+        return "ItemInfo{ +itemId=" + itemId + ",itemNum=" + itemNum + ",numbers=" + numbers + ",num=" + num + ",bean=" + bean + ",beans1=" + beans1 + ",beans2=" + beans2 + ",beans3=" + beans3 + ",beans4=" + beans4 + ",beans5=" + beans5 + ",beans6=" + beans6 + ",lastUpdateTime__=" + lastUpdateTime__ + ",tableKey__=" + tableKey__ +  '}';
     }
 }

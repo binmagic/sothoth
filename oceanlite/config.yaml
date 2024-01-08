@@ -22,8 +22,8 @@ pageFile:
   logDir: db/log
   metaFile: ocean.meta.xml
 mongodb:
-  uri: "mongodb://localhost/"
-  database: sample
+  uri: "mongodb://10.0.82.153/"
+  database: oceanTest
   maxWriteBatchSize: 1000
   softRemove: false
   maxFlushFailCount: 10
