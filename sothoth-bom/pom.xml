@@ -18,7 +18,7 @@
         <junit.version>4.13.2</junit.version>
         <meta.version>1.0.4-SNAPSHOT</meta.version>
         <concurrentlinkedhashmap-lru.version>1.4.2</concurrentlinkedhashmap-lru.version>
-        <mongodb-driver-sync.version>4.10.2</mongodb-driver-sync.version>
+        <mongodb-driver-sync.version>4.11.0</mongodb-driver-sync.version>
         <mongodb-driver-reactivestreams.version>4.11.0</mongodb-driver-reactivestreams.version>
         <caffeine.version>3.1.5</caffeine.version>
         <jgrapht-core.version>1.5.1</jgrapht-core.version>

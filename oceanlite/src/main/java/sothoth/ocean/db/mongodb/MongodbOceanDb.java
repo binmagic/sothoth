@@ -645,8 +645,7 @@ public class MongodbOceanDb implements OceanDb
                 {
                     keys = (List)values.stream().filter(e -> e instanceof BsonDocument).map(e -> ((BsonDocument)e).get("_id")).collect(Collectors.toList());
                     LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, keys);
-                    LOGGER.debug("[Mongodb][insertMany][name={}][values={}]", tableName,
-                            values.stream().map(e -> ((ValueMap)e).toValueMap()).collect(Collectors.toList()));
+                    LOGGER.debug("[Mongodb][insertMany][name={}][values={}]", tableName, values);
                 }
             }
         });

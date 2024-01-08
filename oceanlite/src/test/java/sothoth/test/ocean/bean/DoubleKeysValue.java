@@ -21,6 +21,7 @@ public final class DoubleKeysValue extends Bean implements ValueMap, sothoth.oce
     private Octets value = new Octets();
     private java.util.List<Octets> subRecords = new java.util.ArrayList<Octets>();
     private java.util.List<Octets> subRecordsProxy = new sothoth.ocean.transaction.log.LogList<>(new Field(this, "subRecords"), subRecords);
+    private long lastUpdateTime__;
     @org.bson.codecs.pojo.annotations.BsonProperty("_id")
     private String tableKey__ = "";
 
@@ -52,6 +53,11 @@ public final class DoubleKeysValue extends Bean implements ValueMap, sothoth.oce
     public java.util.List<Octets> getSubRecords()
     {
         return subRecordsProxy;
+    }
+
+    public long getLastUpdateTime__()
+    {
+        return lastUpdateTime__;
     }
 
     public String getTableKey__()
@@ -145,6 +151,20 @@ public final class DoubleKeysValue extends Bean implements ValueMap, sothoth.oce
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
+    public void setLastUpdateTime__(long v)
+    {
+        this.lastUpdateTime__ = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initLastUpdateTime__(Object v)
+    {
+        this.lastUpdateTime__ = (long)v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(String v)
     {
         this.tableKey__ = v;
@@ -172,6 +192,7 @@ public final class DoubleKeysValue extends Bean implements ValueMap, sothoth.oce
         {
             this.subRecords.add(data.subRecords.get(i).copy());
         }
+        this.lastUpdateTime__ = data.lastUpdateTime__;
         this.tableKey__ = data.tableKey__;
         return this;
     }
@@ -240,6 +261,7 @@ public final class DoubleKeysValue extends Bean implements ValueMap, sothoth.oce
         map.put("recordId", recordId);
         map.put("value", value);
         map.put("subRecords", subRecords);
+        map.put("lastUpdateTime__", lastUpdateTime__);
         map.put("tableKey__", tableKey__);
         return map;
     }
@@ -252,5 +274,11 @@ public final class DoubleKeysValue extends Bean implements ValueMap, sothoth.oce
         changesMap.put("value", new Change());
         changesMap.put("subRecords", new Change());
         return changesMap;
+    }
+
+    @Override
+    public String toString()
+    {
+        return "DoubleKeysValue{ +recordId=" + recordId + ",value=" + value + ",subRecords=" + subRecords + ",lastUpdateTime__=" + lastUpdateTime__ + ",tableKey__=" + tableKey__ +  '}';
     }
 }

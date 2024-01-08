@@ -35,6 +35,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
     private java.util.Map<Integer, Integer> beans5Proxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "beans5"), beans5);
     private java.util.Map<Integer, sothoth.test.ocean.bean.InnerBean> beans6 = new java.util.HashMap<Integer, sothoth.test.ocean.bean.InnerBean>();
     private java.util.Map<Integer, sothoth.test.ocean.bean.InnerBean> beans6Proxy = new sothoth.ocean.transaction.log.LogMap<>(new Field(this, "beans6"), beans6);
+    private long lastUpdateTime__;
     @org.bson.codecs.pojo.annotations.BsonProperty("_id")
     private String tableKey__ = "";
 
@@ -106,6 +107,11 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
     public java.util.Map<Integer, sothoth.test.ocean.bean.InnerBean> getBeans6()
     {
         return beans6Proxy;
+    }
+
+    public long getLastUpdateTime__()
+    {
+        return lastUpdateTime__;
     }
 
     public String getTableKey__()
@@ -292,6 +298,20 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
 
     @Deprecated
     // This method does not support transactions, can not be rolled back, use with caution!
+    public void setLastUpdateTime__(long v)
+    {
+        this.lastUpdateTime__ = v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
+    public void initLastUpdateTime__(Object v)
+    {
+        this.lastUpdateTime__ = (long)v;
+    }
+
+    @Deprecated
+    // This method does not support transactions, can not be rolled back, use with caution!
     public void setTableKey__(String v)
     {
         this.tableKey__ = v;
@@ -345,6 +365,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
         {
             this.beans6.put(entry.getKey(), new InnerBean(entry.getValue(), this, "beans6", entry.getKey()));
         }
+        this.lastUpdateTime__ = data.lastUpdateTime__;
         this.tableKey__ = data.tableKey__;
         return this;
     }
@@ -636,6 +657,7 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
         map.put("beans4", beans4);
         map.put("beans5", beans5);
         map.put("beans6", beans6);
+        map.put("lastUpdateTime__", lastUpdateTime__);
         map.put("tableKey__", tableKey__);
         return map;
     }
@@ -656,5 +678,11 @@ public final class ItemInfo extends Bean implements ValueMap, sothoth.ocean.base
         changesMap.put("beans5", new sothoth.ocean.base.change.MapChange<Integer, Integer>());
         changesMap.put("beans6", new sothoth.ocean.base.change.MapChange<Integer, sothoth.test.ocean.bean.InnerBean>());
         return changesMap;
+    }
+
+    @Override
+    public String toString()
+    {
+        return "ItemInfo{ +itemId=" + itemId + ",itemNum=" + itemNum + ",numbers=" + numbers + ",num=" + num + ",bean=" + bean + ",beans1=" + beans1 + ",beans2=" + beans2 + ",beans3=" + beans3 + ",beans4=" + beans4 + ",beans5=" + beans5 + ",beans6=" + beans6 + ",lastUpdateTime__=" + lastUpdateTime__ + ",tableKey__=" + tableKey__ +  '}';
     }
 }

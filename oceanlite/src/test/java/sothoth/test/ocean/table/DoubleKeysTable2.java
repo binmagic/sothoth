@@ -126,7 +126,7 @@ public final class DoubleKeysTable2
     {
         private InnerDoubleKeysTable2()
         {
-            super(1143, "doublekeystable2", "common", 10000, false, true);
+            super(1043, "doublekeystable2", "common", 10000, false, true);
         }
 
         @Override
