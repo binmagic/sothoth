@@ -5,11 +5,14 @@ import org.slf4j.LoggerFactory;
 import sothoth.ocean.util.ObjectPool;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -160,6 +163,7 @@ public final class RecordLocks
         // 2.在`lockAndCheck`方法中，如果`waitingList`为空，或者传入的锁拥有者编号小于（或大于）`waitingList`中的第一个元素，则返回true。
         // 然后，将传入的锁拥有者编号添加到`waitingList`的开头。
         private final Deque<Long> waitingList = new LinkedList<>();
+        private final Deque<String> stackList = new LinkedList<>();
 
         private synchronized LockStatus getLockStatus(long procedureId)
         {
@@ -210,10 +214,12 @@ public final class RecordLocks
                     // 如果小于，则表示存在循环等待的可能性，可以触发死锁检测和处理机制。
                     if (ASCENDING ? procedureId < waitingList.peekLast() : procedureId > waitingList.peekLast())
                     {
+                        LOGGER.warn(String.format("redo, waiting stacks: %s, current stack: %s", trimStackList(), getSimpleStackStrace()));
                         throw new LockOrderException();
                     }
                 }
                 waitingList.addLast(procedureId);
+                stackList.add(getSimpleStackStrace());
             }
 
             if (LockOrderChecker.INSTANCE.isCheckLockOrder())
@@ -248,6 +254,58 @@ public final class RecordLocks
             }
         }
 
+        Collection<String> trimStackList()
+        {
+            int maxSize = 1;
+            if (stackList.size() > maxSize)
+            {
+                return stackList.stream().limit(maxSize).collect(Collectors.toList());
+            }
+            return stackList;
+        }
+
+        public String getSimpleStackStrace()
+        {
+            List<StackWalker.StackFrame> list = StackWalker.getInstance(StackWalker.Option.SHOW_HIDDEN_FRAMES).walk(s -> s.collect(Collectors.toList()));
+            int end = 0;
+            for (int i = list.size() - 1; i >= 0; i--)
+            {
+                StackWalker.StackFrame frame = list.get(i);
+                if (frame.getClassName().equals("sothoth.ocean.Procedure") && frame.getMethodName().equals("call"))
+                {
+                    end = i - 1;
+                    break;
+                }
+            }
+            int start = 0;
+            for (int i = 0; i < list.size(); i++)
+            {
+                StackWalker.StackFrame frame = list.get(i);
+                if (frame.getClassName().equals("sothoth.ocean.tablemodel.OceanTable"))
+                {
+                    start = i + 2;
+                    break;
+                }
+            }
+
+            if (end > start && start > 0)
+            {
+                StringBuilder stringBuilder = new StringBuilder(128);
+                for (int i = end; i >= start; i--)
+                {
+                    StackWalker.StackFrame frame = list.get(i);
+                    stringBuilder.append(frame.getClassName()).append(",").append(frame.getMethodName()).append(":").append(frame.getLineNumber());
+                    if (i > start)
+                    {
+                        stringBuilder.append("->");
+                    }
+                }
+                return stringBuilder.toString();
+            }
+
+            return "";
+        }
+
         /**
          * 先强制获取锁，然后返回获取锁的顺序是不是正确的。
          *
@@ -272,6 +330,11 @@ public final class RecordLocks
             {
                 boolean result = waitingList.isEmpty() || (ASCENDING ? procedureId < waitingList.peekFirst() : procedureId > waitingList.peekFirst());
                 waitingList.addFirst(procedureId);
+                stackList.add(getSimpleStackStrace());
+                if (!result)
+                {
+                    LOGGER.warn(String.format("maybe redo, waiting stack: %s, current stack: %s", trimStackList(), getSimpleStackStrace()));
+                }
                 return result;
             }
         }
@@ -290,6 +353,7 @@ public final class RecordLocks
                     LOGGER.error("unlock error");
                     return;
                 }
+                stackList.removeFirst();
             }
             sync.unlock();
         }
@@ -297,6 +361,7 @@ public final class RecordLocks
         public synchronized void reset()
         {
             waitingList.clear();
+            stackList.clear();
         }
     }
 }
