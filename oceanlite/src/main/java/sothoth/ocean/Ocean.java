@@ -10,6 +10,7 @@ import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.tablemodel.Flushable;
 import sothoth.ocean.tablemodel.FlushableTable;
 import sothoth.ocean.tablemodel.HotspotManger;
+import sothoth.ocean.tablemodel.Table;
 import sothoth.ocean.tablemodel.TableManager;
 import sothoth.ocean.transaction.LockOrderChecker;
 import sothoth.ocean.transaction.OceanLockInterrupted;
@@ -563,5 +564,29 @@ public final class Ocean
             root = p;
         }
         return root;
+    }
+
+    public void flushAndInvalidRecordCache(String tableName, Object key)
+    {
+
+        LOGGER.info(String.format("begin flush table record, please wait for %s seconds", flushPeriod * 2));
+        scheduleExecutor.schedule(new Procedure()
+        {
+            @SuppressWarnings("unchecked, rawtypes")
+            @Override
+            protected boolean process() throws Exception
+            {
+                Table table = TableManager.getInstance().getTable(tableName);
+                if (table == null)
+                {
+                    LOGGER.info(String.format("table %s  not exist", tableName));
+                    return false;
+                }
+                table.invalidateCache(key);
+                LOGGER.info(String.format("invalid cache success, tableName=%s, tableKey=%s", tableName, key.toString()));
+                return true;
+            }
+        }, flushPeriod * 2L, TimeUnit.SECONDS);
+
     }
 }
