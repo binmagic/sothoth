@@ -512,6 +512,7 @@ public final class OceanGenManager
         tableMetaData.put("keyType", BoxingName.get(table.getKeyType()));
         tableMetaData.put("isValueBeanType", String.valueOf(table.getValueType().isBean()));
         tableMetaData.put("isIncrement", table.isIncrement());
+        tableMetaData.put("cacheSize", String.valueOf(table.getCacheSize()));
         {
             SimpleGenerator gen = new SimpleGenerator();
             table.getKeyType().accept(new Unmarshal("key", gen));

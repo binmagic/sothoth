@@ -131,7 +131,7 @@ public final class ${tableName}
     {
         private Inner${tableName}()
         {
-            super(${tableId}, "${innerTableName}", "${lockName}", 10000, ${isMemory});
+            super(${tableId}, "${innerTableName}", "${lockName}", ${cacheSize}, ${isMemory});
         }
 
         @Override
