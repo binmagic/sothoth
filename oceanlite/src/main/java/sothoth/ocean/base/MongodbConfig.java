@@ -3,7 +3,9 @@ package sothoth.ocean.base;
 public class MongodbConfig
 {
     private String uri;
+    private String uri2;
     private String database;
+    private String database2;
     private int maxWriteBatchSize;
     private boolean softRemove;
     private int maxFlushFailCount;
@@ -18,6 +20,16 @@ public class MongodbConfig
         this.uri = uri;
     }
 
+    public String getUri2()
+    {
+        return uri2;
+    }
+
+    public void setUri2(String uri2)
+    {
+        this.uri2 = uri2;
+    }
+
     public String getDatabase()
     {
         return database;
@@ -26,6 +38,16 @@ public class MongodbConfig
     public void setDatabase(String database)
     {
         this.database = database;
+    }
+
+    public String getDatabase2()
+    {
+        return this.database2 == null ? database : database2;
+    }
+
+    public void setDatabase2(String database2)
+    {
+        this.database2 = database2;
     }
 
     public int getMaxWriteBatchSize()

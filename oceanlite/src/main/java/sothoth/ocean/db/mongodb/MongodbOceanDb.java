@@ -93,9 +93,11 @@ public class MongodbOceanDb implements OceanDb
 
     static String DIRTY_DATA_DIR = "dirtyDataLogs/";
     private MongoClient mongoClient;
+    private MongoClient mongoClient2;
     private com.mongodb.reactivestreams.client.MongoClient asyncMongoClient;
     private com.mongodb.reactivestreams.client.ClientSession asyncClientSession;
     private MongoDatabase database;
+    private MongoDatabase database2;
     private com.mongodb.reactivestreams.client.MongoDatabase asyncDataBase;
     private Map<String, List<Object>> notExists = new HashMap<>();
     /**
@@ -140,7 +142,9 @@ public class MongodbOceanDb implements OceanDb
         CodecRegistry pojoCodecRegistry = fromRegistries(fromCodecs(new KeyValueWrapperCodec(this), new OctetsCodec(), new NumberStringCodec()),
                 getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
         mongoClient = MongoClients.create(mongodb.getUri());
+        mongoClient2 = mongodb.getUri2() == null ? null : MongoClients.create(mongodb.getUri2());
         database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
+        database2 = mongoClient2 == null ? null : mongoClient2.getDatabase(mongodb.getDatabase2()).withCodecRegistry(pojoCodecRegistry);
         asyncMongoClient = com.mongodb.reactivestreams.client.MongoClients.create(mongodb.getUri());
         asyncDataBase = asyncMongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
         int tmpSize = mongodb.getMaxWriteBatchSize();
@@ -347,15 +351,15 @@ public class MongodbOceanDb implements OceanDb
             {
                 Class<? extends Value<?, ?>> valueClass = ValueTranslator.translateClass(key.getClass(), clazz);
                 assert valueClass != null;
-                Value<?, ?> value = null;
+                Value<?, ?> value;
                 if (!softRemove)
                 {
-                    value = database.getCollection(name, valueClass).find(eq(keyName, key)).first();
+                    value = doFind(name, eq(keyName, key), valueClass);
                 }
                 else
                 {
                     Bson orQuery = softRemoveQuery(keyName, key);
-                    value = database.getCollection(name, valueClass).find(orQuery).first();
+                    value = doFind(name, orQuery, valueClass);
                 }
 
                 if (value == null)
@@ -368,7 +372,7 @@ public class MongodbOceanDb implements OceanDb
             if (softRemove)
             {
                 Bson orQuery = softRemoveQuery(keyName, key);
-                return database.getCollection(name, clazz).find(orQuery).first();
+                return doFind(name, orQuery, clazz);
             }
             else
             {
@@ -376,7 +380,7 @@ public class MongodbOceanDb implements OceanDb
                 V first;
                 try
                 {
-                    first = database.getCollection(name, clazz).find(eq(keyName, key)).first();
+                    first = doFind(name, eq(keyName, key), clazz);
                 }
                 finally
                 {
@@ -391,6 +395,31 @@ public class MongodbOceanDb implements OceanDb
             LOGGER.error("[Mongodb][find][name={}][key={}][class={}]", name, key, clazz.getSimpleName(), e);
         }
         return null;
+    }
+
+    private <K, V> V doFind(String name, Bson key, Class<V> clazz)
+    {
+        V value = database.getCollection(name, clazz).find(key).first();
+        if (value == null && database2 != null)
+        { //冷库查询
+            value = database2.getCollection(name, clazz).find(key).first();
+            if (value != null)
+            {   //冷库查到，更新热库
+                try
+                {
+                    Field field = value.getClass().getDeclaredField("lastUpdateTime__");
+                    field.setAccessible(true);
+                    field.set(value, TimeUtils.timeMills());
+                    database.getCollection(name, clazz).insertOne(value);
+                }
+                catch (Exception e)
+                { //getNoLock 存在 key 冲突， 可能有并发更新， 忽略
+
+                }
+                LOGGER.info("[Mongodb][doFind]reload cold data: table={}, key={}", name, key.toBsonDocument().toJson());
+            }
+        }
+        return value;
     }
 
     private <K> Bson softRemoveQuery(String keyName, K key)
@@ -588,6 +617,10 @@ public class MongodbOceanDb implements OceanDb
             List operations = values.stream().map(bson -> new DeleteOneModel<Document>(bson)).collect(Collectors.toList());
             asyncDataBase.getCollection(tableName).bulkWrite(asyncClientSession, operations, new BulkWriteOptions().ordered(false))
                     .subscribe(getObservableSubscriber());
+            if (database2 != null)
+            {
+                database2.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+            }
             if (LOGGER.isDebugEnabled())
             {
                 List<Object> idList = values.stream().map(MongodbOceanDb::getId).collect(Collectors.toList());

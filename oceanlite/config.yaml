@@ -23,7 +23,9 @@ pageFile:
   metaFile: ocean.meta.xml
 mongodb:
   uri: "mongodb://10.0.82.153/"
+  uri2: "mongodb://10.0.82.153/"
   database: oceanTest
+  database2: oceanTest2
   maxWriteBatchSize: 1000
   softRemove: false
   maxFlushFailCount: 10
