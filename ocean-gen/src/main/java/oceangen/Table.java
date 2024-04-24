@@ -29,7 +29,7 @@ public final class Table
     private Type keyVariableType;
     private Type valueVariableType;
 
-    private final int dataSyncType;
+    private int dataSyncType;
     private String firstMapVariableName;
     private String firstMapKeyType;
     private String firstMapValueType;
@@ -69,7 +69,7 @@ public final class Table
         return this.name;
     }
 
-    public void prepare()
+    public void prepare(Map<String, Bean> beans)
     {
         keyVariableType = Type.get(keyType, null, null);
         if (!keyVariableType.isBasicType())
@@ -83,6 +83,20 @@ public final class Table
             if (valueVariableType.isBean() && ((Bean)valueVariableType).isAny())
             {
                 throw new RuntimeException("only local table support bean of any type");
+            }
+        }
+        if (dataSyncType == 1 || dataSyncType == 2)
+        { // modify dataSyncType
+            Bean bean = beans.get(valueVariableType.getName());
+            dataSyncType = 1;
+            Optional<Map.Entry<String, Variable>> first = bean.getVariables().entrySet().stream().findFirst();
+            if (first.isPresent())
+            {
+                Variable v = first.get().getValue();
+                if (!v.getKeyType().isEmpty() && !v.getValueType().isEmpty())
+                {
+                    dataSyncType = 2;
+                }
             }
         }
         if (dataSyncType == 2)
