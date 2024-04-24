@@ -187,7 +187,7 @@ public final class OceanGenManager
         {
             try
             {
-                entry.getValue().prepare();
+                entry.getValue().prepare(beans);
             }
             catch (Exception e)
             {
