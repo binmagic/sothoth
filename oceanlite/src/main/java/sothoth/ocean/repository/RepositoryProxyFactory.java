@@ -61,12 +61,18 @@ public class RepositoryProxyFactory
         @SuppressWarnings("unchecked") Repository<K, T> repository = (Repository<K, T>)Proxy.newProxyInstance(getClassLoader(), new Class[] {interfaceType},
                 new InvocationHandler()
                 {
+                    @SuppressWarnings("unchecked")
                     @Override
                     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable
                     {
                         String methodName = method.getName();
                         if (ObjectUtils.nullSafeEquals(SAVE_NAME, methodName) && isArgsCount(args, 2))
                         {
+                            if (args[1] instanceof PartialUpdate)
+                            {
+                                commonRepository.save(args[0], (PartialUpdate<Object>)args[1]);
+                                return null;
+                            }
                             commonRepository.save(args[0], args[1]);
                             return null;
                         }

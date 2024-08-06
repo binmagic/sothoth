@@ -16,7 +16,12 @@ public interface Repository<K, T>
     /**
      * 保存实体
      */
-    void save(K id, Object entity);
+    void save(K id, T entity);
+
+    /**
+     * 保存实体
+     */
+    void save(K id, PartialUpdate<T> partialUpdate);
 
     /**
      * 获取实体

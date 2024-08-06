@@ -52,6 +52,12 @@ public class SampleRepository implements CommonRepository
     }
 
     @Override
+    public void save(Object o, PartialUpdate<Object> partialUpdate)
+    {
+        this.invoker.save(new SampleSaveInvocation(o, partialUpdate, entityMeta.getJavaType()));
+    }
+
+    @Override
     public Object get(Object o)
     {
         GetResult result = this.invoker.get(new SampleGetInvocation(o, entityMeta.getJavaType()));
