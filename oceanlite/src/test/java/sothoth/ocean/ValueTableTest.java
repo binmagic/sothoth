@@ -4,8 +4,6 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import sothoth.ocean.db.Mongodb;
-import sothoth.ocean.db.OceanDbEnum;
-import sothoth.ocean.db.mongodb.MongodbClusterOceanDb;
 import sothoth.test.ocean.table.IntIntTable;
 import sothoth.test.ocean.table.IntLongTable;
 import sothoth.test.ocean.table.IntStrTable;
