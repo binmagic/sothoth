@@ -3,8 +3,9 @@ package sothoth.ocean;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import sothoth.ocean.db.Mongodb;
 import sothoth.ocean.db.OceanDbEnum;
-import sothoth.ocean.db.mongodb.MongodbOceanDb;
+import sothoth.ocean.db.mongodb.MongodbClusterOceanDb;
 import sothoth.test.ocean.table.IntIntTable;
 import sothoth.test.ocean.table.IntLongTable;
 import sothoth.test.ocean.table.IntStrTable;
@@ -200,9 +201,9 @@ public class ValueTableTest extends AbstractOceanTest
     @Test
     public void testFindAllString()
     {
-        MongodbOceanDb mongodbOceanDb = (MongodbOceanDb)OceanDbEnum.MONGODB.getOceanDb();
+        Mongodb mongodb = (Mongodb)Ocean.getInstance().getOceanDb();
         String tableName = IntStrTable.getTable().getName();
-        Map<Integer, String> valueMap = mongodbOceanDb.findAllPrimitiveNoLock(tableName, Integer.class, String.class);
+        Map<Integer, String> valueMap = mongodb.findAllPrimitiveNoLock(tableName, Integer.class, String.class);
         valueMap.keySet().forEach(key -> new DeleteIntStrTableProcedure(key).call());
 
         int recordId1 = 1;
@@ -213,7 +214,7 @@ public class ValueTableTest extends AbstractOceanTest
         new AddIntStrTableProcedure(recordId2, expectValue2).call();
         this.ocean.flushInExecutor();
 
-        valueMap = mongodbOceanDb.findAllPrimitiveNoLock(tableName, Integer.class, String.class);
+        valueMap = mongodb.findAllPrimitiveNoLock(tableName, Integer.class, String.class);
         Assert.assertEquals(2, valueMap.size());
         Assert.assertEquals(valueMap.get(recordId1), expectValue1);
         Assert.assertEquals(valueMap.get(recordId2), expectValue2);

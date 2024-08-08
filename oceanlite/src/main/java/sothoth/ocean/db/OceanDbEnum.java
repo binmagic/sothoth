@@ -1,7 +1,8 @@
 package sothoth.ocean.db;
 
 import meta.common.util.StringUtils;
-import sothoth.ocean.db.mongodb.MongodbOceanDb;
+import sothoth.ocean.db.mongodb.MongodbClusterOceanDb;
+import sothoth.ocean.db.mongodb.MongodbStandaloneOceanDb;
 import sothoth.ocean.db.pagefile.FileOceanDb;
 
 import java.util.Map;
@@ -10,7 +11,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public enum OceanDbEnum
 {
     FILE(new FileOceanDb()),
-    MONGODB(new MongodbOceanDb()),
+    MONGODB_CLUSTER(new MongodbClusterOceanDb()),
+    MONGODB_STANDALONE(new MongodbStandaloneOceanDb()),
     REDIS(null);
 
     static final Map<String, OceanDb> EXTRA_OCEAN_DB_MAP = new ConcurrentHashMap<>();

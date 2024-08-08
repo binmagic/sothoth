@@ -5,11 +5,10 @@ import com.mongodb.client.model.Indexes;
 import meta.common.util.concurrent.ConcurrentHashSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import sothoth.ocean.Ocean;
 import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
-import sothoth.ocean.db.OceanDb;
-import sothoth.ocean.db.OceanDbEnum;
-import sothoth.ocean.db.mongodb.MongodbOceanDb;
+import sothoth.ocean.db.Mongodb;
 import sothoth.ocean.util.UnitaryCache;
 import sothoth.ocean.util.UnitaryCacheBuilder;
 
@@ -34,7 +33,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
      * 正在把表里被改变的数据转存到数据库层，但是不包括数据库落盘的过程
      */
     private volatile boolean isFlushing = false;
-    protected final MongodbOceanDb oceanDb;
+    protected final Mongodb mongodb;
 
     protected MongodbTable(int id, String name, String lockName)
     {
@@ -58,14 +57,14 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     protected MongodbTable(int id, String name, String lockName, int localCacheSize, int expireMinutes)
     {
         super(id, name, lockName);
-        oceanDb = (MongodbOceanDb)OceanDb.getIns(OceanDbEnum.MONGODB);
+        mongodb = (Mongodb)Ocean.getInstance().getOceanDb();
         UnitaryCacheBuilder<K, Record<K, V>> unitaryCacheBuilder = new UnitaryCacheBuilder<>();
         unitaryCacheBuilder.setMainCacheMaximumSize(localCacheSize).setMainCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES)
-                .setMainCacheRecordStats(oceanDb.getRecordStatus());
+                .setMainCacheRecordStats(mongodb.getRecordStatus());
         unitaryCacheBuilder.setNullCacheMaximumSize(localCacheSize).setNullCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES);
         cached = unitaryCacheBuilder.build();
 
-        nextKey.set(oceanDb.getNextKey(name));
+        nextKey.set(mongodb.getNextKey(name));
         flushingNextKey = nextKey.get();
     }
 
@@ -121,7 +120,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
             return null;
         }
 
-        V value = oceanDb.find(name, getKeyName(), key, getValueClass());
+        V value = mongodb.find(name, getKeyName(), key, getValueClass());
         if (value == null)
         {
             cached.put(key, null);
@@ -217,19 +216,19 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     @Override
     public void flush() throws Exception
     {
-        if (flushingNextKey != oceanDb.getNextKey(name))
+        if (flushingNextKey != mongodb.getNextKey(name))
         {
-            oceanDb.setNextKey(name, flushingNextKey);
+            mongodb.setNextKey(name, flushingNextKey);
         }
         final String keyName = getKeyName();
-        flushingRemoved.forEach(key -> oceanDb.remove(name, keyName, key));
+        flushingRemoved.forEach(key -> mongodb.remove(name, keyName, key));
         flushingChanged.forEach((key, record) -> {
-            oceanDb.put(name, keyName, key, record.getValue(), record.getDbState(), record.getChangedFields(), record.getLastUptime());
+            mongodb.put(name, keyName, key, record.getValue(), record.getDbState(), record.getChangedFields(), record.getLastUptime());
             record.resetChangedFields();
             record.setDbState(DbState.EXIST);
         });
 
-        if (oceanDb.getRecordStatus())
+        if (mongodb.getRecordStatus())
         {
             try
             {
@@ -289,7 +288,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     @Override
     public void flushHotKeys()
     {
-        oceanDb.flushHotKeysV2(name, getKey2changeTime(), this.getClass());
+        mongodb.flushHotKeysV2(name, getKey2changeTime(), this.getClass());
     }
 
     public void flushHotKeysV1()
@@ -297,7 +296,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         ArrayList<Object> hotKeys = new ArrayList<>(cached.asMap().keySet());
         if (!hotKeys.isEmpty())
         {
-            oceanDb.flushHotKeysV1(name, hotKeys);
+            mongodb.flushHotKeysV1(name, hotKeys);
             LOGGER.debug("table {} flush {} hot keys:{}...", name, hotKeys.size(), hotKeys.subList(0, Math.min(hotKeys.size(), 10)));
         }
     }
@@ -309,7 +308,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         {
             return;
         }
-        @SuppressWarnings("unchecked") Set<Object> hotKeys = (Set<Object>)oceanDb.loadHotKeysV2(name, this.getClass());
+        @SuppressWarnings("unchecked") Set<Object> hotKeys = (Set<Object>)mongodb.loadHotKeysV2(name, this.getClass());
 
         String tableGroup = hotspotManger.getTableGroup(name);
 
@@ -324,6 +323,6 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 
     void createIndex(String indexFieldName)
     {
-        oceanDb.getDatabase().getCollection(name).createIndex(Indexes.ascending(indexFieldName));
+        mongodb.getDatabase().getCollection(name).createIndex(Indexes.ascending(indexFieldName));
     }
 }

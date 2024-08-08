@@ -6,8 +6,7 @@ import meta.common.util.concurrent.ConcurrentHashSet;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import sothoth.ocean.db.OceanDbEnum;
-import sothoth.ocean.db.mongodb.MongodbOceanDb;
+import sothoth.ocean.db.Mongodb;
 import sothoth.test.ocean.bean.AccountData;
 import sothoth.test.ocean.bean.Cell;
 import sothoth.test.ocean.bean.CellBox;
@@ -1421,9 +1420,9 @@ public class MongodbTableTest extends AbstractOceanTest
     public void testFindAllBean()
     {
         // 删除所有的TestBean
-        MongodbOceanDb mongodbOceanDb = (MongodbOceanDb)OceanDbEnum.MONGODB.getOceanDb();
+        Mongodb mongodb = (Mongodb)Ocean.getInstance().getOceanDb();
         String tableName = TestMongodbTable.getTable().getName();
-        List<TestBean> testBeanList = mongodbOceanDb.findAllBeanNoLock(tableName, TestBean.class);
+        List<TestBean> testBeanList = mongodb.findAllBeanNoLock(tableName, TestBean.class);
         testBeanList.forEach(bean -> delBean(bean.getTableKey__()));
 
         // 添加两个新的TestBean
@@ -1450,7 +1449,7 @@ public class MongodbTableTest extends AbstractOceanTest
         }
 
         // 验证数据库里只有新添加的两个TestBean
-        testBeanList = mongodbOceanDb.findAllBeanNoLock(tableName, TestBean.class);
+        testBeanList = mongodb.findAllBeanNoLock(tableName, TestBean.class);
         Assert.assertEquals(2, testBeanList.size());
         Assert.assertTrue(testBeanList.stream().anyMatch(bean -> bean.getTableKey__() == tableKey1 && bean.getUserId() == userId1));
         Assert.assertTrue(testBeanList.stream().anyMatch(bean -> bean.getTableKey__() == tableKey2 && bean.getUserId() == userId2));

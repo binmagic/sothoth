@@ -23,6 +23,6 @@ public abstract class MongodbTableWithDoubleKeys<K1, K2, V> extends MongodbTable
 
     public Map<K2, V> traverseByFirstKey(K1 k1)
     {
-        return oceanDb.traverseByFirstKey(name, getFirstKeyName(), k1, getValueClass());
+        return mongodb.traverseByFirstKey(name, getFirstKeyName(), k1, getValueClass());
     }
 }

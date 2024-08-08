@@ -1,6 +1,5 @@
 package sothoth.ocean.db.mongodb;
 
-import com.alibaba.fastjson.JSON;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
@@ -17,28 +16,22 @@ import com.mongodb.client.model.ReplaceOptions;
 import com.mongodb.client.model.UpdateOneModel;
 import com.mongodb.client.model.Updates;
 import com.mongodb.client.model.WriteModel;
-import meta.common.util.Pair;
 import meta.common.util.TimeUtils;
 import org.apache.commons.collections4.OrderedMapIterator;
 import org.apache.commons.collections4.trie.PatriciaTrie;
-import org.bson.BsonDocument;
-import org.bson.BsonDocumentWrapper;
 import org.bson.BsonValue;
 import org.bson.Document;
 import org.bson.codecs.configuration.CodecProvider;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
 import org.bson.conversions.Bson;
-import org.reactivestreams.Subscriber;
-import org.reactivestreams.Subscription;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import sothoth.ocean.Ocean;
 import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.MongodbConfig;
-import sothoth.ocean.db.OceanDb;
+import sothoth.ocean.db.Mongodb;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
 import sothoth.ocean.tablemodel.HotspotManger;
@@ -48,30 +41,20 @@ import sothoth.ocean.tablemodel.Table;
 import sothoth.ocean.tablemodel.TableFactory;
 import sothoth.ocean.tablemodel.TableManager;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -82,7 +65,7 @@ import static org.bson.codecs.configuration.CodecRegistries.fromCodecs;
 import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
 import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 
-public class MongodbOceanDb implements OceanDb
+public class MongodbStandaloneOceanDb implements Mongodb
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
     private static final String TABLE_IDX = "tableIdx";
@@ -90,44 +73,22 @@ public class MongodbOceanDb implements OceanDb
      * 软删除标记
      */
     private static final String SOFT_REMOVE_KEY = "_removed";
-
-    static String DIRTY_DATA_DIR = "dirtyDataLogs/";
     private MongoClient mongoClient;
-    private MongoClient mongoClient2;
-    private com.mongodb.reactivestreams.client.MongoClient asyncMongoClient;
-    private com.mongodb.reactivestreams.client.ClientSession asyncClientSession;
     private MongoDatabase database;
-    private MongoDatabase database2;
-    private com.mongodb.reactivestreams.client.MongoDatabase asyncDataBase;
-    private Map<String, List<Object>> notExists = new HashMap<>();
+    private final Map<String, List<Object>> notExists = new HashMap<>();
     /**
      * key:集合名字<br> value:所有要删除文档的filterBson集合
      */
-    private Map<String, Collection<Bson>> removed = new HashMap<>();
+    private final Map<String, Collection<Bson>> removed = new HashMap<>();
     /**
      * key:集合名字<br> value:所有要替换的文档
      */
-    private Map<String, List<ChangedRecord>> changed = new HashMap<>();
+    private final Map<String, List<ChangedRecord>> changed = new HashMap<>();
     private Map<String, List> tableName2WriteModel = new ConcurrentHashMap<>();
     private final Map<String, Class<?>> tableClassMap = new HashMap<>();
     private int maxWriteBatchSize = 1000;
     private boolean softRemove;
     private HotspotManger hotspotManger;
-
-    int flushFailCount;
-    int maxFlushFailCount;
-
-    boolean isFlushDirtyDataFile = false;
-    boolean hasPreDirtyData = true;
-
-    Set<SubscriberHelpers.ObservableSubscriber> subscribers = new HashSet<>();
-
-    private SubscriberHelpers.ObservableSubscriber getObservableSubscriber()
-    {
-        SubscriberHelpers.ObservableSubscriber<Object> subscriber = new SubscriberHelpers.ObservableSubscriber<>();
-        subscribers.add(subscriber);
-        return subscriber;
-    }
 
     public void setHotspotManger(HotspotManger hotspotManger)
     {
@@ -139,80 +100,22 @@ public class MongodbOceanDb implements OceanDb
     {
         MongodbConfig mongodb = conf.getMongodb();
         CodecProvider pojoCodecProvider = PojoCodecProvider.builder().automatic(true).register(new MapPropertyCodecProvider()).build();
-        CodecRegistry pojoCodecRegistry = fromRegistries(fromCodecs(new KeyValueWrapperCodec(this), new OctetsCodec(), new NumberStringCodec()),
-                getDefaultCodecRegistry(), fromProviders(pojoCodecProvider));
+        CodecRegistry pojoCodecRegistry = fromRegistries(fromCodecs(new OctetsCodec(), new NumberStringCodec()), getDefaultCodecRegistry(),
+                fromProviders(pojoCodecProvider));
         mongoClient = MongoClients.create(mongodb.getUri());
-        mongoClient2 = mongodb.getUri2() == null ? null : MongoClients.create(mongodb.getUri2());
         database = mongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
-        database2 = mongoClient2 == null ? null : mongoClient2.getDatabase(mongodb.getDatabase2()).withCodecRegistry(pojoCodecRegistry);
-        asyncMongoClient = com.mongodb.reactivestreams.client.MongoClients.create(mongodb.getUri());
-        asyncDataBase = asyncMongoClient.getDatabase(mongodb.getDatabase()).withCodecRegistry(pojoCodecRegistry);
         int tmpSize = mongodb.getMaxWriteBatchSize();
         if (tmpSize > 0)
         {
             maxWriteBatchSize = tmpSize;
         }
-        maxFlushFailCount = mongodb.getMaxFlushFailCount();
         softRemove = mongodb.isSoftRemove();
         setHotspotManger(HotspotManger.getInstance());
-        startMongodbReactiveSession();
-
-    }
-
-    private void startMongodbReactiveSession()
-    {
-
-        CountDownLatch latch = new CountDownLatch(1);
-        Subscriber<com.mongodb.reactivestreams.client.ClientSession> startSession = new Subscriber<>()
-        {
-            @Override
-            public void onSubscribe(Subscription s)
-            {
-                s.request(1);
-            }
-
-            @Override
-            public void onNext(com.mongodb.reactivestreams.client.ClientSession clientSession)
-            {
-                asyncClientSession = clientSession;
-            }
-
-            @Override
-            public void onError(Throwable t)
-            {
-                LOGGER.error("mongodb session start failed", t);
-            }
-
-            @Override
-            public void onComplete()
-            {
-                latch.countDown();
-            }
-
-        };
-        asyncMongoClient.startSession().subscribe(startSession);
-        try
-        {
-            if (!latch.await(10, TimeUnit.SECONDS))
-            {
-                throw new RuntimeException("mongodb session start failed");
-            }
-        }
-        catch (InterruptedException e)
-        {
-            throw new RuntimeException(e);
-        }
     }
 
     @Override
     public void start(ScheduledExecutorService executorService)
     {
-        readDirtyDataFromFileAndFlush();
-        if (flushFailCount > 0)
-        {   //启服flush脏数据出错不能启服
-            LOGGER.error("flush existing dirty data fail");
-            Ocean.getInstance().triggerStopHook();
-        }
     }
 
     @Override
@@ -238,6 +141,7 @@ public class MongodbOceanDb implements OceanDb
         return document.getLong("key");
     }
 
+    @Override
     public long getNextKey(String tableName)
     {
         Document document = database.getCollection(TABLE_IDX).find(eq("id", tableName)).first();
@@ -255,6 +159,7 @@ public class MongodbOceanDb implements OceanDb
         database.getCollection(TABLE_IDX).replaceOne(eq("id", tableId), value, new ReplaceOptions().upsert(true));
     }
 
+    @Override
     public void setNextKey(String tableName, long flushingNextKey)
     {
         Document value = new Document().append("id", tableName).append("key", flushingNextKey);
@@ -276,6 +181,7 @@ public class MongodbOceanDb implements OceanDb
      * @param <V> 文档的数据类型
      * @return 保存者全部文档的列表
      */
+    @Override
     public <V> List<V> findAllBeanNoLock(String name, Class<V> clazz)
     {
         final long size = database.getCollection(name).countDocuments();
@@ -308,6 +214,7 @@ public class MongodbOceanDb implements OceanDb
      * @return 保存者全部文档和对应主键的Map
      * @see ValueTranslator
      */
+    @Override
     public <K, V> Map<K, V> findAllPrimitiveNoLock(String name, Class<K> key, Class<V> clazz)
     {
 
@@ -343,6 +250,7 @@ public class MongodbOceanDb implements OceanDb
      * @param clazz 查询结果的类
      * @param <V> 查询结果的类
      */
+    @Override
     public <K, V> V find(String name, String keyName, K key, Class<V> clazz)
     {
         try
@@ -351,15 +259,15 @@ public class MongodbOceanDb implements OceanDb
             {
                 Class<? extends Value<?, ?>> valueClass = ValueTranslator.translateClass(key.getClass(), clazz);
                 assert valueClass != null;
-                Value<?, ?> value;
+                Value<?, ?> value = null;
                 if (!softRemove)
                 {
-                    value = doFind(name, eq(keyName, key), valueClass);
+                    value = database.getCollection(name, valueClass).find(eq(keyName, key)).first();
                 }
                 else
                 {
                     Bson orQuery = softRemoveQuery(keyName, key);
-                    value = doFind(name, orQuery, valueClass);
+                    value = database.getCollection(name, valueClass).find(orQuery).first();
                 }
 
                 if (value == null)
@@ -372,7 +280,7 @@ public class MongodbOceanDb implements OceanDb
             if (softRemove)
             {
                 Bson orQuery = softRemoveQuery(keyName, key);
-                return doFind(name, orQuery, clazz);
+                return database.getCollection(name, clazz).find(orQuery).first();
             }
             else
             {
@@ -380,7 +288,7 @@ public class MongodbOceanDb implements OceanDb
                 V first;
                 try
                 {
-                    first = doFind(name, eq(keyName, key), clazz);
+                    first = database.getCollection(name, clazz).find(eq(keyName, key)).first();
                 }
                 finally
                 {
@@ -397,31 +305,6 @@ public class MongodbOceanDb implements OceanDb
         return null;
     }
 
-    private <K, V> V doFind(String name, Bson key, Class<V> clazz)
-    {
-        V value = database.getCollection(name, clazz).find(key).first();
-        if (value == null && database2 != null)
-        { //冷库查询
-            value = database2.getCollection(name, clazz).find(key).first();
-            if (value != null)
-            {   //冷库查到，更新热库
-                try
-                {
-                    Field field = value.getClass().getDeclaredField("lastUpdateTime__");
-                    field.setAccessible(true);
-                    field.set(value, TimeUtils.timeMills());
-                    database.getCollection(name, clazz).insertOne(value);
-                }
-                catch (Exception e)
-                { //getNoLock 存在 key 冲突， 可能有并发更新， 忽略
-
-                }
-                LOGGER.info("[Mongodb][doFind]reload cold data: table={}, key={}", name, key.toBsonDocument().toJson());
-            }
-        }
-        return value;
-    }
-
     private <K> Bson softRemoveQuery(String keyName, K key)
     {
         // 无软删除标记字段
@@ -431,6 +314,7 @@ public class MongodbOceanDb implements OceanDb
         return Filters.or(query1, query2);
     }
 
+    @Override
     public void put(String tableName, String keyName, Object key, Object value, DbState dbState, PatriciaTrie<Object> changedFields, long lastUptime)
     {
         Object translatedValue = ValueTranslator.translateValue(key, value, lastUptime);
@@ -446,6 +330,7 @@ public class MongodbOceanDb implements OceanDb
         tableClassMap.computeIfAbsent(tableName, k -> translatedValue.getClass());
     }
 
+    @Override
     public void remove(String tableName, String keyName, Object key)
     {
         removed.computeIfAbsent(tableName, k -> new LinkedList<>()).add(eq(keyName, key));
@@ -456,84 +341,12 @@ public class MongodbOceanDb implements OceanDb
     {
         try
         {
-            if (!isFlushDirtyDataFile)
-            {
-                recordChanged(changed);
-            }
-            if (hasPreDirtyData)
-            {   //还有先前的脏数据没写库,只能临时写文件了
-                writeDirtyDataToFile();
-                clean();
-                return;
-            }
-            subscribers.clear();
-            asyncClientSession.startTransaction();
-            AtomicBoolean writeResult = new AtomicBoolean(true);
-            try
-            {
-                flushRemoved(removed);
-                flushNotExist(notExists);
-                flushUpdate();
-            }
-            catch (Exception e)
-            {
-                writeResult.set(false);
-                LOGGER.error("flush error", e);
-            }
-            subscribers.forEach(subscriber -> {
-                try
-                {
-                    subscriber.await(60, TimeUnit.SECONDS);
-                }
-                catch (Throwable e)
-                {
-                    writeResult.set(false);
-                    LOGGER.error("write mongodb error", e);
-                }
-            });
-            if (writeResult.get())
-            {
-                SubscriberHelpers.ObservableSubscriber s = new SubscriberHelpers.ObservableSubscriber();
-                asyncClientSession.commitTransaction().subscribe(s);
-                try
-                {
-                    s.await(60, TimeUnit.SECONDS);
-                }
-                catch (Throwable e)
-                {
-                    writeResult.set(false);
-                    LOGGER.error("commit mongodb transaction error", e);
-                }
-            }
-            else
-            {
-                SubscriberHelpers.ObservableSubscriber s = new SubscriberHelpers.ObservableSubscriber();
-                asyncClientSession.abortTransaction().subscribe(s);
-                try
-                {
-                    s.await(60, TimeUnit.SECONDS);
-                }
-                catch (Throwable e)
-                {
-                    LOGGER.error("abort mongodb transaction error", e);
-                }
-                LOGGER.error("abort mongodb transaction");
-            }
-
-            if (!writeResult.get())
-            {
-                if (!isFlushDirtyDataFile)
-                {
-                    writeDirtyDataToFile();
-                }
-                flushFailCount++;
-                if (flushFailCount > maxFlushFailCount)
-                {
-                    LOGGER.error("flush fail max, stop jvm");
-                    Ocean.getInstance().triggerStopHook();
-                }
-            }
-            clean();
+            flushRemoved(removed);
+            removed.clear();
+            flushNotExist(notExists);
+            notExists.clear();
+            flushChanged(changed);
+            changed.clear();
         }
         catch (Exception e)
         {
@@ -541,18 +354,44 @@ public class MongodbOceanDb implements OceanDb
         }
     }
 
-    private void clean()
-    {
-        // clean
-        tableName2WriteModel = new ConcurrentHashMap<>();
-        changed.clear();
-        notExists.clear();
-        removed.clear();
-    }
-
     @Override
     public void afterFlush()
     {
+        doWriteMongodb(tableName2WriteModel);
+        tableName2WriteModel = new ConcurrentHashMap<>();
+    }
+
+    private void doWriteMongodb(Map<String, List> tableName2WriteModel)
+    {
+        tableName2WriteModel.entrySet().parallelStream().forEach(entry -> {
+            String tableName = entry.getKey();
+            List operations = entry.getValue();
+            try
+            {
+                if (operations.size() <= maxWriteBatchSize)
+                {
+                    if (LOGGER.isDebugEnabled())
+                    {
+                        logWriteKeys(tableName, operations);
+                    }
+                    database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+                }
+                else
+                {
+                    splitBatchBulk(operations, subList -> {
+                        if (LOGGER.isDebugEnabled())
+                        {
+                            logWriteKeys(tableName, subList);
+                        }
+                        database.getCollection(tableName, tableClassMap.get(tableName)).bulkWrite(subList, new BulkWriteOptions().ordered(false));
+                    });
+                }
+            }
+            catch (Exception e)
+            {
+                LOGGER.error("write mongodb error!tableName=" + tableName, e);
+            }
+        });
 
     }
 
@@ -589,12 +428,6 @@ public class MongodbOceanDb implements OceanDb
         return TableFactory.createMongodbTable(id, name, lockName, localCacheSize, oceanTable, isDoubleKeysTable);
     }
 
-    @Override
-    public void beforeFlush()
-    {
-        readDirtyDataFromFileAndFlush();
-    }
-
     private void flushRemoved(Map<String, Collection<Bson>> tmpCache)
     {
         if (!softRemove)
@@ -607,85 +440,157 @@ public class MongodbOceanDb implements OceanDb
         }
     }
 
-    @SuppressWarnings("checkstyle:UnnecessaryParentheses, unchecked, rawtypes")
+    @SuppressWarnings("checkstyle:UnnecessaryParentheses")
     private void doFlushRemoved(Map<String, Collection<Bson>> tmpCache)
     {
         // 并发执行BulkDelete操作
-        tmpCache.entrySet().forEach(entry -> {
+        tmpCache.entrySet().parallelStream().forEach(entry -> {
             String tableName = entry.getKey();
             Collection<Bson> values = entry.getValue();
-            List operations = values.stream().map(bson -> new DeleteOneModel<Document>(bson)).collect(Collectors.toList());
-            asyncDataBase.getCollection(tableName).bulkWrite(asyncClientSession, operations, new BulkWriteOptions().ordered(false))
-                    .subscribe(getObservableSubscriber());
-            if (database2 != null)
+            try
             {
-                database2.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
-            }
-            if (LOGGER.isDebugEnabled())
-            {
-                List<Object> idList = values.stream().map(MongodbOceanDb::getId).collect(Collectors.toList());
-                LOGGER.debug("[Mongodb][bulkDelete][name={}][keys={}]", tableName, idList);
-            }
-        });
-    }
-
-    @SuppressWarnings("checkstyle:UnnecessaryParentheses, unchecked, rawtypes")
-    private void flushSoftRemove(Map<String, Collection<Bson>> tmpCache)
-    {
-        // 并发执行BulkDelete操作
-        tmpCache.entrySet().forEach(entry -> {
-            String tableName = entry.getKey();
-            Collection<Bson> values = entry.getValue();
-            List operations = values.stream().map(bson -> new UpdateOneModel<Document>(bson, Updates.set(SOFT_REMOVE_KEY, true))).collect(Collectors.toList());
-            asyncDataBase.getCollection(tableName).bulkWrite(asyncClientSession, operations, new BulkWriteOptions().ordered(false))
-                    .subscribe(getObservableSubscriber());
-            if (LOGGER.isDebugEnabled())
-            {
-                List<Object> idList = values.stream().map(MongodbOceanDb::getId).collect(Collectors.toList());
-                LOGGER.debug("[Mongodb][bulkSoftRemove][name={}][keys={}]", tableName, idList);
-            }
-        });
-    }
-
-    @SuppressWarnings("checkstyle:UnnecessaryParentheses,unchecked,rawtypes")
-    private void flushNotExist(Map<String, List<Object>> tmpCache)
-    {
-        // 执行Insert操作
-        tmpCache.entrySet().stream().forEach(entry -> {
-            String tableName = entry.getKey();
-            List values = entry.getValue();
-            if (isFlushDirtyDataFile)
-            {
-                asyncDataBase.getCollection(tableName, BsonDocument.class).insertMany(asyncClientSession, values, new InsertManyOptions().ordered(false))
-                        .subscribe(getObservableSubscriber());
-            }
-            else
-            {
-                asyncDataBase.getCollection(tableName, tableClassMap.get(tableName))
-                        .insertMany(asyncClientSession, values, new InsertManyOptions().ordered(false)).subscribe(getObservableSubscriber());
-            }
-            if (LOGGER.isDebugEnabled())
-            {
-                List keys = (List)values.stream().filter(e -> e instanceof ValueMap).map(e -> ((ValueMap)e).toValueMap().get("tableKey__"))
-                                          .collect(Collectors.toList());
-                if (keys.size() > 0)
+                List operations = values.parallelStream().map(bson -> new DeleteOneModel<Document>(bson)).collect(Collectors.toList());
+                if (operations.size() <= maxWriteBatchSize)
                 {
-                    LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, keys);
-                    LOGGER.debug("[Mongodb][insertMany][name={}][values={}]", tableName,
-                            values.stream().map(e -> ((ValueMap)e).toValueMap()).collect(Collectors.toList()));
+                    database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+                    if (LOGGER.isDebugEnabled())
+                    {
+                        List<Object> idList = values.stream().map(MongodbStandaloneOceanDb::getId).collect(Collectors.toList());
+                        LOGGER.debug("[Mongodb][bulkDelete][name={}][keys={}]", tableName, idList);
+                    }
                 }
                 else
                 {
-                    keys = (List)values.stream().filter(e -> e instanceof BsonDocument).map(e -> ((BsonDocument)e).get("_id")).collect(Collectors.toList());
-                    LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, keys);
-                    LOGGER.debug("[Mongodb][insertMany][name={}][values={}]", tableName, values);
+                    splitBatchBulk(operations, (subList) -> {
+                        // 处理一批
+                        database.getCollection(tableName).bulkWrite(subList, new BulkWriteOptions().ordered(false));
+                        if (LOGGER.isDebugEnabled())
+                        {
+                            List<Object> idList = new ArrayList<>();
+                            for (Object subItem : subList)
+                            {
+                                Bson filter = ((DeleteOneModel<?>)subItem).getFilter();
+                                Object id = getId(filter);
+                                if (id != null)
+                                {
+                                    idList.add(id);
+                                }
+                            }
+                            LOGGER.debug("[Mongodb][bulkDelete][name={}][keys={}]", tableName, idList);
+                        }
+                    });
                 }
+            }
+            catch (Exception e)
+            {
+                List<Object> idList = values.stream().map(MongodbStandaloneOceanDb::getId).collect(Collectors.toList());
+                LOGGER.error("[Mongodb][bulkDelete][name={}][keys={}]", tableName, idList, e);
             }
         });
     }
 
-    @SuppressWarnings("checkstyle:UnnecessaryParentheses,rawtypes")
-    private void recordChanged(Map<String, List<ChangedRecord>> tmpCache)
+    @SuppressWarnings("checkstyle:UnnecessaryParentheses")
+    private void flushSoftRemove(Map<String, Collection<Bson>> tmpCache)
+    {
+        // 并发执行BulkDelete操作
+        tmpCache.entrySet().parallelStream().forEach(entry -> {
+            String tableName = entry.getKey();
+            Collection<Bson> values = entry.getValue();
+            try
+            {
+                List operations = values.parallelStream().map(bson -> new UpdateOneModel<Document>(bson, Updates.set(SOFT_REMOVE_KEY, true)))
+                                          .collect(Collectors.toList());
+                if (operations.size() <= maxWriteBatchSize)
+                {
+                    database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
+                    if (LOGGER.isDebugEnabled())
+                    {
+                        List<Object> idList = values.stream().map(MongodbStandaloneOceanDb::getId).collect(Collectors.toList());
+                        LOGGER.debug("[Mongodb][bulkSoftRemove][name={}][keys={}]", tableName, idList);
+                    }
+                }
+                else
+                {
+                    splitBatchBulk(operations, (subList) -> {
+                        // 处理一批
+                        database.getCollection(tableName).bulkWrite(subList, new BulkWriteOptions().ordered(false));
+                        if (LOGGER.isDebugEnabled())
+                        {
+                            List<Object> idList = new ArrayList<>();
+                            for (Object subItem : subList)
+                            {
+                                Bson filter = ((UpdateOneModel<?>)subItem).getFilter();
+                                Object id = getId(filter);
+                                if (id != null)
+                                {
+                                    idList.add(id);
+                                }
+                            }
+                            LOGGER.debug("[Mongodb][bulkSoftRemove][name={}][keys={}]", tableName, idList);
+                        }
+                    });
+                }
+            }
+            catch (Exception e)
+            {
+                List<Object> idList = values.stream().map(MongodbStandaloneOceanDb::getId).collect(Collectors.toList());
+                LOGGER.error("[Mongodb][bulkSoftRemove][name={}][keys={}]", tableName, idList, e);
+            }
+        });
+    }
+
+    @SuppressWarnings("checkstyle:UnnecessaryParentheses")
+    private void flushNotExist(Map<String, List<Object>> tmpCache)
+    {
+        // 执行Insert操作
+        tmpCache.entrySet().parallelStream().forEach(entry -> {
+            String tableName = entry.getKey();
+            List<Object> values = entry.getValue();
+            try
+            {
+                MongoCollection collection = database.getCollection(tableName, tableClassMap.get(tableName));
+                if (values.size() <= maxWriteBatchSize)
+                {
+                    collection.insertMany(values, new InsertManyOptions().ordered(false));
+                    if (LOGGER.isDebugEnabled())
+                    {
+                        List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("tableKey__")).collect(Collectors.toList());
+                        LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, idList);
+                        LOGGER.debug("[Mongodb][insertMany][name={}][values={}]", tableName,
+                                values.stream().map(e -> ((ValueMap)e).toValueMap()).collect(Collectors.toList()));
+                    }
+                }
+                else
+                {
+                    splitBatchBulk(values, (subList) -> {
+                        // 处理一批
+                        collection.insertMany(subList, new InsertManyOptions().ordered(false));
+                        if (LOGGER.isDebugEnabled())
+                        {
+                            List<Object> idList = new ArrayList<>();
+                            for (Object subItem : subList)
+                            {
+                                Object id = ((ValueMap)subItem).toValueMap().get("tableKey__");
+                                if (id != null)
+                                {
+                                    idList.add(id);
+                                }
+                            }
+                            LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, idList);
+                        }
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("tableKey__")).collect(Collectors.toList());
+                LOGGER.error("[Mongodb][insertMany][name={}][keys={}]", tableName, idList, ex);
+            }
+        });
+    }
+
+    @SuppressWarnings("checkstyle:UnnecessaryParentheses")
+    private void flushChanged(Map<String, List<ChangedRecord>> tmpCache)
     {
         // 执行Upsert操作
         tmpCache.entrySet().parallelStream().forEach(entry -> {
@@ -701,22 +606,6 @@ public class MongodbOceanDb implements OceanDb
                 List<Object> idList = values.stream().map(cr -> getId(cr.filterBson)).collect(Collectors.toList());
                 List<Object> idList2 = values.stream().map(each -> ((ValueMap)each.value).toValueMap().get("tableKey__")).collect(Collectors.toList());
                 LOGGER.error("[Mongodb][bulkReplace][name={}][keys={}][realIds={}]", tableName, idList, idList2, e);
-            }
-        });
-    }
-
-    @SuppressWarnings("checkstyle:UnnecessaryParentheses,unchecked,rawtypes")
-    private void flushUpdate()
-    {
-        tableName2WriteModel.entrySet().forEach(entry -> {
-            String tableName = entry.getKey();
-            com.mongodb.reactivestreams.client.MongoCollection<?> collection =
-                    isFlushDirtyDataFile ? asyncDataBase.getCollection(tableName) : asyncDataBase.getCollection(tableName, tableClassMap.get(tableName));
-            List operations = entry.getValue();
-            collection.bulkWrite(asyncClientSession, operations, new BulkWriteOptions().ordered(false)).subscribe(getObservableSubscriber());
-            if (LOGGER.isDebugEnabled())
-            {
-                logWriteKeys(tableName, operations);
             }
         });
     }
@@ -896,12 +785,14 @@ public class MongodbOceanDb implements OceanDb
         }
     }
 
+    @Override
     public void flushHotKeysV1(String tableName, List<Object> hotKeys)
     {
         Document value = new Document().append("id", tableName).append("hotKeys", hotKeys);
         database.getCollection("_TableName2HotKeys").replaceOne(eq("id", tableName), value, new ReplaceOptions().upsert(true));
     }
 
+    @Override
     public <K, V> void flushHotKeysV2(String tableName, ConcurrentHashMap<K, Long> key2changeTime, Class<V> valueClass)
     {
         if (key2changeTime.isEmpty())
@@ -938,6 +829,7 @@ public class MongodbOceanDb implements OceanDb
         LOGGER.debug(bulkWriteResult.toString());
     }
 
+    @Override
     public Set<?> loadHotKeysV1(String tableName)
     {
         Document next = database.getCollection("_TableName2HotKeys").find(eq("_id", tableName)).cursor().next();
@@ -945,6 +837,29 @@ public class MongodbOceanDb implements OceanDb
         return hotKeys;
     }
 
+    @Override
+    public MongoDatabase getDatabase()
+    {
+        return database;
+    }
+
+    @Override
+    @SuppressWarnings("checkstyle:MethodTypeParameterName")
+    public <K1, K2, V> Map<K2, V> traverseByFirstKey(String name, String firstKeyName, Object firstKey, Class<V> clazz)
+    {
+        Map<K2, V> values = new HashMap<>();
+        try (MongoCursor<KeyValueWrapper> cursor = database.getCollection(name, KeyValueWrapper.class).find(eq(firstKeyName, firstKey)).iterator())
+        {
+            while (cursor.hasNext())
+            {
+                KeyValueWrapper<K1, K2, V> value = (KeyValueWrapper<K1, K2, V>)cursor.next();
+                values.put(value.k2, value.value);
+            }
+        }
+        return values;
+    }
+
+    @Override
     public <V> Set<Object> loadHotKeysV2(String tableName, Class<V> valueClass)
     {
         try
@@ -992,247 +907,4 @@ public class MongodbOceanDb implements OceanDb
         }
 
     }
-
-    @SuppressWarnings("checkstyle:MethodTypeParameterName")
-    public <K1, K2, V> Map<K2, V> traverseByFirstKey(String name, String firstKeyName, Object firstKey, Class<V> clazz)
-    {
-        Map<K2, V> values = new HashMap<>();
-        try (MongoCursor<KeyValueWrapper> cursor = database.getCollection(name, KeyValueWrapper.class).find(eq(firstKeyName, firstKey)).iterator())
-        {
-            while (cursor.hasNext())
-            {
-                KeyValueWrapper<K1, K2, V> value = (KeyValueWrapper<K1, K2, V>)cursor.next();
-                values.put(value.k2, value.value);
-            }
-        }
-        return values;
-    }
-
-    public MongoDatabase getDatabase()
-    {
-        return database;
-    }
-
-    @SuppressWarnings("rawtypes")
-    public void writeDirtyDataToFile()
-    {
-        DirtyData dirtyData = new DirtyData();
-        {
-            Map<String, List<String>> temp = new HashMap<>();
-            for (Map.Entry<String, Collection<Bson>> entry : removed.entrySet())
-            {
-                List<String> list = new ArrayList<>(entry.getValue().size());
-                for (Bson bson : entry.getValue())
-                {
-                    list.add(bson.toBsonDocument().toJson());
-                }
-                temp.put(entry.getKey(), list);
-            }
-            dirtyData.setRemoved(temp);
-        }
-        {
-            Map<String, List<String>> temp = new HashMap<>();
-            for (Map.Entry<String, List<Object>> e : notExists.entrySet())
-            {
-                List<String> list = new ArrayList<>(e.getValue().size());
-                for (Object doc : e.getValue())
-                {
-                    list.add(BsonDocumentWrapper.asBsonDocument(doc, database.getCodecRegistry()).toJson());
-                }
-                temp.put(e.getKey(), list);
-            }
-            dirtyData.setNotExists(temp);
-        }
-
-        {
-            Map<String, List<Pair<String, String>>> replacesTemp = new HashMap<>();
-            Map<String, List<Pair<String, String>>> updatesTemp = new HashMap<>();
-            for (Map.Entry<String, List> e : tableName2WriteModel.entrySet())
-            {
-                for (Object record : e.getValue())
-                {
-                    if (record instanceof ReplaceOneModel)
-                    {
-                        ReplaceOneModel replaceOneModel = (ReplaceOneModel)record;
-                        replacesTemp.computeIfAbsent(e.getKey(), k -> new ArrayList<>(e.getValue().size()))
-                                .add(new Pair<>(replaceOneModel.getFilter().toBsonDocument().toJson(),
-                                        BsonDocumentWrapper.asBsonDocument(replaceOneModel.getReplacement(), database.getCodecRegistry()).toJson()));
-                    }
-                    else if (record instanceof UpdateOneModel)
-                    {
-                        UpdateOneModel model = (UpdateOneModel)record;
-                        updatesTemp.computeIfAbsent(e.getKey(), k -> new ArrayList<>(e.getValue().size()))
-                                .add(new Pair<>(model.getFilter().toBsonDocument().toJson(),
-                                        BsonDocumentWrapper.asBsonDocument(model.getUpdate(), database.getCodecRegistry()).toJson()));
-                    }
-                }
-            }
-            dirtyData.setReplaces(replacesTemp);
-            dirtyData.setUpdates(updatesTemp);
-        }
-
-        String fileName = TimeUtils.now() + "-DirtyDataLog";
-        fileName = fileName.replaceAll("[\\s:.]", "-") + ".json";
-        try
-        {
-            File file = new File(DIRTY_DATA_DIR + fileName);
-            if (!file.exists())
-            {
-                file.getParentFile().mkdirs();
-                file.createNewFile();
-            }
-            FileWriter fileWriter = new FileWriter(file, true);
-            BufferedWriter bufferWriter = new BufferedWriter(fileWriter);
-            String jsonString = JSON.toJSONString(dirtyData);
-            bufferWriter.write(jsonString);
-            bufferWriter.close();
-            fileWriter.close();
-        }
-        catch (Exception e)
-        {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public void readDirtyDataFromFileAndFlush()
-    {
-        hasPreDirtyData = false;
-        File directory = new File(DIRTY_DATA_DIR);
-        if (directory.listFiles() == null)
-        {
-            return;
-        }
-        List<File> files = Arrays.stream(Objects.requireNonNull(directory.listFiles())).filter(f -> f.getName().endsWith(".json")).collect(Collectors.toList());
-        files.sort(Comparator.comparing(File::getName));
-        DirtyData dirtyData;
-        for (File file : files)
-        {
-            try
-            {
-                BufferedReader reader = new BufferedReader(new FileReader(file));
-                dirtyData = JSON.parseObject(reader.readLine(), DirtyData.class);
-                reader.close();
-            }
-            catch (Exception e)
-            {
-                throw new RuntimeException(e);
-            }
-            if (dirtyData == null)
-            {
-                continue;
-            }
-
-            {
-                removed = new HashMap<>();
-                for (Map.Entry<String, List<String>> entry : dirtyData.removed.entrySet())
-                {
-                    List<Bson> list = new ArrayList<>(entry.getValue().size());
-                    for (String key : entry.getValue())
-                    {
-                        list.add(Document.parse(key));
-                    }
-                    removed.put(entry.getKey(), list);
-                }
-            }
-
-            {
-                notExists = new HashMap<>();
-                for (Map.Entry<String, List<String>> entry : dirtyData.notExists.entrySet())
-                {
-                    List<Object> list = new ArrayList<>(entry.getValue().size());
-                    for (String key : entry.getValue())
-                    {
-                        list.add(BsonDocument.parse(key));
-                    }
-                    notExists.put(entry.getKey(), list);
-                }
-            }
-
-            {
-                tableName2WriteModel = new HashMap<>();
-                for (Map.Entry<String, List<Pair<String, String>>> entry : dirtyData.updates.entrySet())
-                {
-                    List<Object> list = new ArrayList<>(entry.getValue().size());
-                    for (Pair<String, String> pair : entry.getValue())
-                    {
-                        list.add(new UpdateOneModel(Document.parse(pair.getKey()), Document.parse(pair.getValue())));
-                    }
-                    tableName2WriteModel.put(entry.getKey(), list);
-                }
-                for (Map.Entry<String, List<Pair<String, String>>> entry : dirtyData.replaces.entrySet())
-                {
-                    List<Object> list = tableName2WriteModel.getOrDefault(entry.getKey(), new ArrayList<>(entry.getValue().size()));
-                    for (Pair<String, String> pair : entry.getValue())
-                    {
-                        list.add(new ReplaceOneModel(Document.parse(pair.getKey()), BsonDocument.parse(pair.getValue()), new ReplaceOptions().upsert(true)));
-                    }
-                    tableName2WriteModel.putIfAbsent(entry.getKey(), list);
-                }
-            }
-
-            isFlushDirtyDataFile = true;
-            int oldCount = flushFailCount;
-            flush(false);
-            if (flushFailCount > oldCount)
-            {   //失败
-                hasPreDirtyData = true;
-                break;
-            }
-            else
-            {
-                file.delete();
-            }
-        }
-        isFlushDirtyDataFile = false;
-    }
-
-    static class DirtyData
-    {
-        Map<String, List<String>> removed;
-        Map<String, List<String>> notExists;
-        Map<String, List<Pair<String, String>>> updates;
-        Map<String, List<Pair<String, String>>> replaces;
-
-        public Map<String, List<Pair<String, String>>> getUpdates()
-        {
-            return updates;
-        }
-
-        public void setUpdates(Map<String, List<Pair<String, String>>> updates)
-        {
-            this.updates = updates;
-        }
-
-        public Map<String, List<Pair<String, String>>> getReplaces()
-        {
-            return replaces;
-        }
-
-        public void setReplaces(Map<String, List<Pair<String, String>>> replaces)
-        {
-            this.replaces = replaces;
-        }
-
-        public Map<String, List<String>> getRemoved()
-        {
-            return removed;
-        }
-
-        public void setRemoved(Map<String, List<String>> removed)
-        {
-            this.removed = removed;
-        }
-
-        public Map<String, List<String>> getNotExists()
-        {
-            return notExists;
-        }
-
-        public void setNotExists(Map<String, List<String>> notExists)
-        {
-            this.notExists = notExists;
-        }
-
-    }
-
 }

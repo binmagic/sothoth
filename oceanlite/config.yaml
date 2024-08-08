@@ -6,7 +6,7 @@ checkDeadLock: true
 checkDeadLockPeriod: 60
 lockOrderUrl: classpath:ocean.locks.xml #example config
 hotspotUrl: classpath:hotspot.xml  #example config
-storageEngine: mongodb  #mongodb or file
+storageEngine: mongodb_standalone  #mongodb_cluster mongodb_standalone or file
 tablesClassName: sothoth.test.ocean.table.Tables
 pageFile:
   autoMerge: true
@@ -22,10 +22,8 @@ pageFile:
   logDir: db/log
   metaFile: ocean.meta.xml
 mongodb:
-  uri: "mongodb://10.0.82.153/"
-  uri2: "mongodb://10.0.82.153/"
+  uri: "mongodb://127.0.0.1/"
   database: oceanTest
-  database2: oceanTest2
   maxWriteBatchSize: 1000
   softRemove: false
   maxFlushFailCount: 10

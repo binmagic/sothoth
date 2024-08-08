@@ -5,9 +5,10 @@ import org.junit.Before;
 import org.junit.Test;
 import org.yaml.snakeyaml.Yaml;
 import sothoth.ocean.base.Conf;
+import sothoth.ocean.db.Mongodb;
 import sothoth.ocean.db.OceanDb;
 import sothoth.ocean.db.OceanDbEnum;
-import sothoth.ocean.db.mongodb.MongodbOceanDb;
+import sothoth.ocean.db.mongodb.MongodbClusterOceanDb;
 import sothoth.ocean.tablemodel.FileTable;
 import sothoth.ocean.tablemodel.HotspotManger;
 import sothoth.ocean.tablemodel.MongodbBeanTable;
@@ -70,8 +71,8 @@ public class HotKeysTest extends AbstractOceanTest
         String tableName = AccountMongodbTable.getTable().getName();
 
         ((MongodbBeanTable<?, ?>)AccountMongodbTable.getTable()).flushHotKeys();
-        MongodbOceanDb mongodbOceanDb = (MongodbOceanDb)OceanDb.getIns(OceanDbEnum.MONGODB);
-        Set<?> hotKeys = mongodbOceanDb.loadHotKeysV1(tableName);
+        Mongodb mongodb = (Mongodb)Ocean.getInstance().getOceanDb();
+        Set<?> hotKeys = mongodb.loadHotKeysV1(tableName);
 
         Assert.assertTrue(hotKeys.containsAll(accounts));
 

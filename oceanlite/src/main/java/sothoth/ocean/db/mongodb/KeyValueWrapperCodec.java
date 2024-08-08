@@ -22,9 +22,9 @@ public class KeyValueWrapperCodec implements Codec<KeyValueWrapper>
     static ThreadLocal<Class<?>> SECOND_KEY_CLASS = new ThreadLocal<>();
     static ThreadLocal<Class<?>> VALUE_CLASS = new ThreadLocal<>();
 
-    private final MongodbOceanDb oceanDb;
+    private final MongodbClusterOceanDb oceanDb;
 
-    public KeyValueWrapperCodec(MongodbOceanDb oceanDb)
+    public KeyValueWrapperCodec(MongodbClusterOceanDb oceanDb)
     {
 
         this.oceanDb = oceanDb;
