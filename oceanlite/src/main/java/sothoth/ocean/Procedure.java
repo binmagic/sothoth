@@ -116,7 +116,7 @@ public abstract class Procedure extends Task
                 trans.rollback(i);
                 exceptionCaught(e);
                 LOGGER.error("sub procedure process {} error, stack = {}", getClass().getName(), ExceptionUtils.getStackTrace(e));
-                throw new RuntimeException("call sub procedure exception");
+                throw new RuntimeException("call sub procedure exception", e);
             }
         }
         else
