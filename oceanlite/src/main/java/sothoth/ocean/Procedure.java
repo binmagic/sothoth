@@ -1,5 +1,6 @@
 package sothoth.ocean;
 
+import meta.common.util.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sothoth.concurrent.Task;
@@ -114,7 +115,7 @@ public abstract class Procedure extends Task
             {
                 trans.rollback(i);
                 exceptionCaught(e);
-                LOGGER.error("sub procedure process {} error", getClass().getName(), e);
+                LOGGER.error("sub procedure process {} error, stack = {}", getClass().getName(), ExceptionUtils.getStackTrace(e));
                 throw new RuntimeException("call sub procedure exception");
             }
         }
@@ -154,7 +155,7 @@ public abstract class Procedure extends Task
                 {
                     result = false;
                     exceptionCaught(e);
-                    LOGGER.error("procedure {} process error", getClass().getName(), e);
+                    LOGGER.error("procedure {} process error, stack = {}", getClass().getName(), ExceptionUtils.getStackTrace(e));
                 }
 
                 afterProcess(trans, result);
@@ -167,7 +168,7 @@ public abstract class Procedure extends Task
             catch (Throwable throwable)
             {
                 trans.finish(false);
-                LOGGER.error("call procedure {} error", getClass().getName(), throwable);
+                LOGGER.error("call procedure {} error, stack = {}", getClass().getName(), ExceptionUtils.getStackTrace(throwable));
             }
             finally
             {
@@ -209,11 +210,11 @@ public abstract class Procedure extends Task
         {
             if (result)
             {
-                LOGGER.error("commit procedure {} error", getClass().getName(), throwable);
+                LOGGER.error("commit procedure {} error, stack = {}", getClass().getName(), ExceptionUtils.getStackTrace(throwable));
             }
             else
             {
-                LOGGER.error("rollback procedure {} error", getClass().getName(), throwable);
+                LOGGER.error("rollback procedure {} error, stack = {}", getClass().getName(), ExceptionUtils.getStackTrace(throwable));
             }
         }
 
@@ -225,7 +226,7 @@ public abstract class Procedure extends Task
             }
             catch (Throwable e)
             {
-                LOGGER.error("procedure {} notify error", getClass().getName(), e);
+                LOGGER.error("procedure {} notify error, stack = {}", getClass().getName(), ExceptionUtils.getStackTrace(e));
             }
         }
 
@@ -235,7 +236,7 @@ public abstract class Procedure extends Task
         }
         catch (Throwable throwable)
         {
-            LOGGER.error("procedure {} notify result error", getClass().getName(), throwable);
+            LOGGER.error("procedure {} notify result error, stack = {}", getClass().getName(), ExceptionUtils.getStackTrace(throwable));
         }
         // 销毁事务
         trans.finish(result);
@@ -317,7 +318,7 @@ public abstract class Procedure extends Task
                 }
                 catch (Throwable e)
                 {
-                    LOGGER.error("procedure {} notifyResult error", getClass().getName(), e);
+                    LOGGER.error("procedure {} notifyResult error, stack = {}", getClass().getName(), ExceptionUtils.getStackTrace(e));
                 }
             }
         }
@@ -331,7 +332,7 @@ public abstract class Procedure extends Task
                 }
                 catch (Throwable e)
                 {
-                    LOGGER.error("procedure {} notifyResult error", getClass().getName(), e);
+                    LOGGER.error("procedure {} notifyResult error, stack = {}", getClass().getName(), ExceptionUtils.getStackTrace(e));
                 }
             }
         }
