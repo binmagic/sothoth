@@ -4,6 +4,11 @@ import sothoth.ocean.repository.OptInvocation;
 
 public interface RepositoryHandler
 {
+    default boolean canPersistEntity(Class<?> entityType)
+    {
+        return true;
+    }
+
     void save(HandlerContainer container, SaveInvocation invocation);
 
     /**

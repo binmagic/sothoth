@@ -12,6 +12,13 @@ public class TailRepositoryHandler implements RepositoryHandler
     //        this.repository = repository;
     //    }
 
+
+    @Override
+    public boolean canPersistEntity(Class<?> entityType)
+    {
+        return false;
+    }
+
     @Override
     public void save(HandlerContainer container, SaveInvocation invocation)
     {
