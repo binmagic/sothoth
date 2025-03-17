@@ -10,9 +10,16 @@ import meta.common.util.debug.Validators;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.ServiceLoader;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 public class RepositoryProxyFactory
 {
@@ -52,12 +59,13 @@ public class RepositoryProxyFactory
         }
 
         RepositoryInvoker invoker = RepositoryInvokerFactory.getInvoker(configuration);
-        CommonRepository commonRepository = buildCommonRepository(interfaceType, entityMeta, invoker);
-        if (commonRepository == null)
+        List<CommonRepository> repositories = buildCommonRepository(interfaceType, entityMeta, invoker);
+        if (repositories.isEmpty())
         {
             throw new RuntimeException("build common repository failed, interface type is " + interfaceType);
         }
 
+        Map<Method, CommonRepository> repositoryMap = INTERFACE_TO_REPOSITORY_MAP.computeIfAbsent(interfaceType, k -> new ConcurrentHashMap<>());
         @SuppressWarnings("unchecked") Repository<K, T> repository = (Repository<K, T>)Proxy.newProxyInstance(getClassLoader(), new Class[] {interfaceType},
                 new InvocationHandler()
                 {
@@ -66,43 +74,86 @@ public class RepositoryProxyFactory
                     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable
                     {
                         String methodName = method.getName();
-                        if (ObjectUtils.nullSafeEquals(SAVE_NAME, methodName) && isArgsCount(args, 2))
+                        for (CommonRepository repository : repositories)
                         {
-                            if (args[1] instanceof PartialUpdate)
+                            if (ObjectUtils.nullSafeEquals(SAVE_NAME, methodName) && isArgsCount(args, 2))
                             {
-                                commonRepository.save(args[0], (PartialUpdate<Object>)args[1]);
+                                if (args[1] instanceof PartialUpdate)
+                                {
+                                    repository.save(args[0], (PartialUpdate<Object>)args[1]);
+                                    return null;
+                                }
+                                repository.save(args[0], args[1]);
                                 return null;
                             }
-                            commonRepository.save(args[0], args[1]);
-                            return null;
+
+                            if (ObjectUtils.nullSafeEquals(GET_NAME, methodName) && isArgsCount(args, 1))
+                            {
+                                return repository.get(args[0]);
+                            }
+
+                            if (ObjectUtils.nullSafeEquals(DELETE_NAME, methodName) && isArgsCount(args, 1))
+                            {
+                                repository.delete(args[0]);
+                                return null;
+                            }
+
+                            if (ObjectUtils.nullSafeEquals(COUNT_NAME, methodName) && isArgsCount(args, 0))
+                            {
+                                return repository.count();
+                            }
+
+                            if (ObjectUtils.nullSafeEquals(LIST_NAME, methodName) && isArgsCount(args, 0))
+                            {
+                                return repository.list();
+                            }
                         }
 
-                        if (ObjectUtils.nullSafeEquals(GET_NAME, methodName) && isArgsCount(args, 1))
+                        CommonRepository targetRepository = repositoryMap.computeIfAbsent(method, m -> {
+                            for (CommonRepository repository : repositories)
+                            {
+                                try
+                                {
+                                    Class<?> repositoryType = repository.getClass();
+                                    repositoryType.getDeclaredMethod(m.getName(), m.getParameterTypes());
+                                    return repository;
+                                }
+                                catch (NoSuchMethodException e)
+                                {
+
+                                }
+                            }
+
+                            if (ObjectUtils.nullSafeEquals(EQUALS, methodName) && isArgsCount(args, 1))
+                            {
+                                return repositories.get(0);
+                            }
+
+                            if (ObjectUtils.nullSafeEquals(HASH_CODE, methodName) && isArgsCount(args, 0))
+                            {
+                                return repositories.get(0);
+                            }
+
+                            if (ObjectUtils.nullSafeEquals(TO_STRING, methodName) && isArgsCount(args, 0))
+                            {
+                                return repositories.get(0);
+                            }
+
+                            return CommonRepository.EMPTY;
+                        });
+
+                        if (targetRepository == CommonRepository.EMPTY)
                         {
-                            return commonRepository.get(args[0]);
+                            throw new NoSuchMethodException("method:" + method.getName());
                         }
 
-                        if (ObjectUtils.nullSafeEquals(DELETE_NAME, methodName) && isArgsCount(args, 1))
-                        {
-                            commonRepository.delete(args[0]);
-                            return null;
-                        }
-
-                        if (ObjectUtils.nullSafeEquals(COUNT_NAME, methodName) && isArgsCount(args, 0))
-                        {
-                            return commonRepository.count();
-                        }
-
-                        if (ObjectUtils.nullSafeEquals(LIST_NAME, methodName) && isArgsCount(args, 0))
-                        {
-                            return commonRepository.list();
-                        }
-
-                        return method.invoke(commonRepository, args);
+                        return method.invoke(targetRepository, args);
                     }
                 });
         return repository;
     }
+
+    private final static Map<Class<?>, Map<Method, CommonRepository>> INTERFACE_TO_REPOSITORY_MAP = new ConcurrentHashMap<>();
 
     private static boolean isArgsCount(Object[] args, int count)
     {
@@ -119,23 +170,59 @@ public class RepositoryProxyFactory
         return RepositoryInvokerFactory.class.getClassLoader();
     }
 
-    private static CommonRepository buildCommonRepository(Class<?> interfaceType, EntityMeta entityMeta, RepositoryInvoker invoker)
+    private static List<CommonRepository> buildCommonRepository(Class<?> interfaceType, EntityMeta entityMeta, RepositoryInvoker invoker)
     {
-        Class<? extends CommonRepository> repositoryType = findCommonRepositoryTypeFromServiceLoader(interfaceType);
-        if (repositoryType == null)
+        List<Class<?>> repositoryTypes = findCommonRepositoryTypeFromServiceLoader(interfaceType);
+        if (repositoryTypes.isEmpty())
         {
-            repositoryType = SampleRepository.class;
+            repositoryTypes = Lists.newArrayList(SampleRepository.class);
         }
 
-        BeanInfo beanInfo = BeanInfo.from(repositoryType);
-        CommonRepository repository = beanInfo.newBean();
-        if (repository == null)
+        List<CommonRepository> repositories = new ArrayList<>();
+        for (Class<?> repositoryType : repositoryTypes)
         {
-            return null;
+            BeanInfo beanInfo = BeanInfo.from(repositoryType);
+            CommonRepository repository = beanInfo.newBean();
+            if (repository == null)
+            {
+                throw new RuntimeException("build common repository failed, interface type is " + interfaceType);
+            }
+            repository.init(invoker, entityMeta);
+            repositories.add(repository);
         }
 
-        repository.init(invoker, entityMeta);
-        return repository;
+        return repositories;
+    }
+
+
+    private static List<Class<?>> findCommonRepositoryTypeFromServiceLoader(Class<?> interfaceType)
+    {
+        Set<Class<?>> allRepositories = recursiveFindCommonRepositoryType(interfaceType);
+        return allRepositories.stream().filter(repositoryType -> {
+            for (Class<?> tmpRepositoryType : allRepositories)
+            {
+                if (tmpRepositoryType.equals(repositoryType))
+                {
+                    continue;
+                }
+
+                if (repositoryType.isAssignableFrom(tmpRepositoryType))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }).sorted((o1, o2) -> {
+            if (o1.isAssignableFrom(o2))
+            {
+                return 1;
+            }
+            else if (o2.isAssignableFrom(o1))
+            {
+                return -1;
+            }
+            return 0;
+        }).collect(Collectors.toList());
     }
 
     /**
@@ -143,7 +230,7 @@ public class RepositoryProxyFactory
      * <p/>
      * 比如： FriendRepository -> HashRepository -> Repository, 会先尝试查找HashRepository实现版本的，如果找不到则会在查找Repository版本的实现
      */
-    private static Class<? extends CommonRepository> findCommonRepositoryTypeFromServiceLoader(Class<?> interfaceType)
+    private static Set<Class<?>> recursiveFindCommonRepositoryType(Class<?> interfaceType)
     {
         List<CommonRepository> candidates = Lists.newArrayList();
         ServiceLoader<?> serviceLoader = ServiceLoader.load(interfaceType);
@@ -159,43 +246,28 @@ public class RepositoryProxyFactory
 
         if (!candidates.isEmpty())
         {
-            int size = candidates.size();
-            if (size > 1)
-            {
-                throw new RuntimeException("duplicate common repository found " + candidates);
-            }
-
-            CommonRepository repository = candidates.get(0);
-            return repository.getClass();
+            return candidates.stream().map(CommonRepository::getClass).collect(Collectors.toSet());
         }
 
         if (Repository.class.equals(interfaceType))
         {
-            return null;
+            return Collections.emptySet();
         }
 
+        Set<Class<?>> allCandidates = new HashSet<>();
         Class<?> superClass = interfaceType.getSuperclass();
         if (superClass != null && Repository.class.isAssignableFrom(superClass))
         {
-            Class<? extends CommonRepository> targetType = findCommonRepositoryTypeFromServiceLoader(superClass);
-            if (targetType != null)
-            {
-                return targetType;
-            }
+            allCandidates.addAll(recursiveFindCommonRepositoryType(superClass));
         }
 
         for (Class<?> superInterface : interfaceType.getInterfaces())
         {
             if (Repository.class.isAssignableFrom(superInterface))
             {
-                Class<? extends CommonRepository> targetType = findCommonRepositoryTypeFromServiceLoader(superInterface);
-                if (targetType != null)
-                {
-                    return targetType;
-                }
+                allCandidates.addAll(recursiveFindCommonRepositoryType(superInterface));
             }
         }
-        return null;
-
+        return allCandidates;
     }
 }
