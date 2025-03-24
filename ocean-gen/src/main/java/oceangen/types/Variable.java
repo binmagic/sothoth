@@ -38,6 +38,11 @@ public class Variable
         return this.name;
     }
 
+    public String typeName()
+    {
+        return this.type;
+    }
+
     public Type getType()
     {
         return this.variableType;

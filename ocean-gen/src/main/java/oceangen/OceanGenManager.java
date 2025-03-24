@@ -580,10 +580,7 @@ public final class OceanGenManager
                 continue;
             }
 
-            tableMetaData.put("firstMapKeyType", table.getFirstMapKeyType());
-            tableMetaData.put("firstMapValueType", table.getFirstMapValueType());
-            String firstMapVariableName = table.getFirstMapVariableName();
-            tableMetaData.put("firstMapVariableName", Character.toUpperCase(firstMapVariableName.charAt(0)) + firstMapVariableName.substring(1));
+            tableMetaData.put("mapDataList", table.getMapDataList());
 
             path = dir + "/singleoperator/" + table.getName() + "Adapter" + ".java";
             file = new File(path);
@@ -602,23 +599,8 @@ public final class OceanGenManager
         genTableTypeEnum(dir + "TableTypeEnum.java");
         genAdapterBase(dir + "AdapterBase.java");
         genBatchOperate(dir + "batchoperator/BatchOperate.java");
-        genSingleOperate(dir + "singleoperator/SingleOperate.java");
-    }
-
-    private void genSingleOperate(String path) throws Exception
-    {
-        File file = new File(path);
-        file.getParentFile().mkdirs();
-        FileOutputStream fos = new FileOutputStream(file);
-        OutputStreamWriter out = new OutputStreamWriter(fos);
-
-        Map<String, Object> beanMetaData = new HashMap<>();
-        beanMetaData.put("packageName", packageParent);
-
-        Template genTableTypeEnumModelTemplate = cfg.getTemplate("singleOperate.ftl");
-        genTableTypeEnumModelTemplate.process(beanMetaData, out);
-        fos.close();
-        out.close();
+        genBaseClass(dir + "MultiMapAdapterBase.java", "multiMapAdApterBase.ftl");
+        genBaseClass(dir + "singleoperator/SingleOperate.java", "singleOperate.ftl");
     }
 
     private void genBatchOperate(String path) throws Exception
@@ -648,6 +630,22 @@ public final class OceanGenManager
         beanMetaData.put("packageName", packageParent);
 
         Template genTableTypeEnumModelTemplate = cfg.getTemplate("adapterBase.ftl");
+        genTableTypeEnumModelTemplate.process(beanMetaData, out);
+        fos.close();
+        out.close();
+    }
+
+    private void genBaseClass(String path, String templateName) throws Exception
+    {
+        File file = new File(path);
+        file.getParentFile().mkdirs();
+        FileOutputStream fos = new FileOutputStream(file);
+        OutputStreamWriter out = new OutputStreamWriter(fos);
+
+        Map<String, Object> beanMetaData = new HashMap<>();
+        beanMetaData.put("packageName", packageParent);
+
+        Template genTableTypeEnumModelTemplate = cfg.getTemplate(templateName);
         genTableTypeEnumModelTemplate.process(beanMetaData, out);
         fos.close();
         out.close();

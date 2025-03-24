@@ -3,34 +3,31 @@
 <#if packageName?? >
 package ${packageName}.ocean.datasync.singleoperator;
 
-import ${packageName}.ocean.datasync.AdapterBase;
+import ${packageName}.ocean.datasync.MultiMapAdapterBase;
 import ${packageName}.ocean.table.${tableName};
-import ${packageName}.ocean.bean.${firstMapValueType};
+import sothoth.ocean.base.Bean;
+<#list mapDataList as mapData>
+import ${packageName}.ocean.bean.${mapData.valueType};
+</#list>
 <#else>
 package ocean.datasync.singleoperator;
 
-import ocean.datasync.AdapterBase;
+import ocean.datasync.MultiMapAdapterBase;
 import ocean.table.${tableName};
-import ocean.bean.${firstMapValueType};
+import ocean.Bean;
+<#list mapDataList as mapData>
+import ocean.bean.${mapData.valueType};
+</#list>
 </#if>
 
-public final class ${className} extends AdapterBase<${firstMapValueType}> implements SingleOperate<${tableKeyType},${firstMapKeyType},${firstMapValueType}>
+import java.util.Map;
+
+public final class ${className} extends MultiMapAdapterBase implements SingleOperate<${tableKeyType}>
 {
     public static final ${className} INSTANCE = new ${className}();
 
     @Override
-    public ${firstMapValueType} get(${tableKeyType} tableKey, ${firstMapKeyType} mapKey)
-    {
-        ${tableValueBoxingName} data = ${tableName}.get(tableKey);
-        if (data == null)
-        {
-            return null;
-        }
-        return data.get${firstMapVariableName}().get(mapKey);
-    }
-
-    @Override
-    public void add(${tableKeyType} tableKey, ${firstMapKeyType} mapKey, Object value)
+    public void add(${tableKeyType} tableKey, int mapIndex, Object mapKey, Object value)
     {
         ${tableValueBoxingName} data = ${tableName}.get(tableKey);
         if (data == null)
@@ -38,60 +35,58 @@ public final class ${className} extends AdapterBase<${firstMapValueType}> implem
             data = new ${tableValueBoxingName}();
             ${tableName}.add(tableKey, data);
         }
-        if (!data.get${firstMapVariableName}().containsKey(mapKey))
+        Map map = fetchMap(data, mapIndex);
+        if (!map.containsKey(mapKey))
         {
-            data.get${firstMapVariableName}().put(mapKey,createBean(value));
+            map.put(mapKey, createBean(mapIndex, value));
             return;
         }
-        <#if packageName?? >
-        data.get${firstMapVariableName}().get(mapKey).modify((meta.common.io.Octets)value);
-        <#else>
-        data.get${firstMapVariableName}().get(mapKey).modify((common.Octets)value);
-        </#if>
+        switch (mapIndex)
+        {
+            <#list mapDataList as mapData>
+            case ${mapData.mapIndex}:
+                ((${mapData.valueType})map.get(mapKey)).modify(<#if packageName?? >(meta.common.io.Octets)<#else>(common.Octets)</#if>value);
+                break;
+            </#list>
+        }
     }
 
     @Override
-    public void replace(${tableKeyType} tableKey, ${firstMapKeyType} mapKey, Object value)
+    public void del(${tableKeyType} tableKey, int mapIndex, Object mapKey)
     {
         ${tableValueBoxingName} data = ${tableName}.get(tableKey);
         if (data == null)
         {
             return;
         }
-        data.get${firstMapVariableName}().put(mapKey,createBean(value));
+        fetchMap(data, mapIndex).remove(mapKey);
     }
 
-    @Override
-    <#if packageName?? >
-    public void modify(${tableKeyType} tableKey, ${firstMapKeyType} mapKey, meta.common.io.Octets octets)
-    <#else>
-    public void modify(${tableKeyType} tableKey, ${firstMapKeyType} mapKey, common.Octets octets)
-    </#if>
+    private Map fetchMap(${tableValueBoxingName} data, int mapIndex)
     {
-        ${tableValueBoxingName} data = ${tableName}.get(tableKey);
-        if (!data.get${firstMapVariableName}().containsKey(mapKey))
+        switch (mapIndex)
         {
-            data.get${firstMapVariableName}().put(mapKey,createBean(octets));
-            return;
+            <#list mapDataList as mapData>
+            case ${mapData.mapIndex}:
+                return data.get${mapData.mapName}();
+            </#list>
+            default:
+                throw new RuntimeException(String.format("mapIndex [%s] not found", mapIndex));
         }
-        data.get${firstMapVariableName}().get(mapKey).modify(octets);
     }
 
     @Override
-    public void del(${tableKeyType} tableKey, ${firstMapKeyType} mapKey)
+    protected Bean createInitialBean(int mapIndex)
     {
-        ${tableValueBoxingName} data = ${tableName}.get(tableKey);
-        if (data == null)
+        switch (mapIndex)
         {
-            return;
+            <#list mapDataList as mapData>
+            case ${mapData.mapIndex}:
+                return new ${mapData.valueType}();
+            </#list>
+            default:
+                throw new RuntimeException(String.format("mapIndex [%s] not found", mapIndex));
         }
-        data.get${firstMapVariableName}().remove(mapKey);
-    }
-
-    @Override
-    protected ${firstMapValueType} createInitialBean()
-    {
-        return new ${firstMapValueType}();
     }
 
 }

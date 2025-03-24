@@ -6,8 +6,9 @@ import oceangen.types.Variable;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 public final class Table
@@ -30,9 +31,7 @@ public final class Table
     private Type valueVariableType;
 
     private int dataSyncType;
-    private String firstMapVariableName;
-    private String firstMapKeyType;
-    private String firstMapValueType;
+    private List<MapData> mapDataList = new ArrayList<>();
     private String protocolType;
 
     public Table(Element element, PersistChange persistChange, int defaultCache, String use)
@@ -85,40 +84,49 @@ public final class Table
                 throw new RuntimeException("only local table support bean of any type");
             }
         }
-        if (dataSyncType == 1 || dataSyncType == 2)
-        { // modify dataSyncType
-            Bean bean = beans.get(valueVariableType.getName());
-            dataSyncType = 1;
-            Optional<Map.Entry<String, Variable>> first = bean.getVariables().entrySet().stream().findFirst();
-            if (first.isPresent())
-            {
-                Variable v = first.get().getValue();
-                if (!v.getKeyType().isEmpty() && !v.getValueType().isEmpty())
-                {
-                    dataSyncType = 2;
-                }
-            }
-        }
+        // 支持多map和非首元素map，不需要自动修改dataSyncType
+        //        if (dataSyncType == 1 || dataSyncType == 2)
+        //        { // modify dataSyncType
+        //            Bean bean = beans.get(valueVariableType.getName());
+        //            dataSyncType = 1;
+        //            Optional<Map.Entry<String, Variable>> first = bean.getVariables().entrySet().stream().findFirst();
+        //            if (first.isPresent())
+        //            {
+        //                Variable v = first.get().getValue();
+        //                if (!v.getKeyType().isEmpty() && !v.getValueType().isEmpty())
+        //                {
+        //                    dataSyncType = 2;
+        //                }
+        //            }
+        //        }
         if (dataSyncType == 2)
         {
             Bean bean = OceanGenManager.getInstance().getBean(valueType);
-            Optional<Map.Entry<String, Variable>> first = bean.getVariables().entrySet().stream().findFirst();
-            if (first.isEmpty())
+            int mapIndex = 0;
+            for (Map.Entry<String, Variable> entry : bean.getVariables().entrySet())
+            {
+                if ("map".equals(entry.getValue().typeName()))
+                {
+                    MapData mapData = new MapData();
+                    mapData.setMapIndex(mapIndex);
+                    mapIndex++;
+                    String mapName = entry.getValue().getName();
+                    mapData.setMapName(Character.toUpperCase(mapName.charAt(0)) + mapName.substring(1));
+                    String mapKeyType = entry.getValue().getKeyType();
+                    if ("int".equals(mapKeyType))
+                    {
+                        mapKeyType = "Integer";
+                    }
+                    mapKeyType = Character.toUpperCase(mapKeyType.charAt(0)) + mapKeyType.substring(1);
+                    mapData.setKeyType(mapKeyType);
+                    mapData.setValueType(entry.getValue().getValueType());
+                    mapDataList.add(mapData);
+                }
+            }
+            if (mapDataList.isEmpty())
             {
                 throw new RuntimeException(String.format("table: %s single operator 的bean: %s不存在map"));
             }
-            Map.Entry<String, Variable> entry = first.get();
-            firstMapVariableName = entry.getKey();
-            firstMapKeyType = entry.getValue().getKeyType();
-            if ("int".equals(firstMapKeyType))
-            {
-                firstMapKeyType = "Integer";
-            }
-            else if ("long".equals(firstMapKeyType))
-            {
-                firstMapKeyType = "Long";
-            }
-            firstMapValueType = entry.getValue().getValueType();
         }
     }
 
@@ -197,19 +205,9 @@ public final class Table
         return dataSyncType;
     }
 
-    public String getFirstMapVariableName()
+    public List<MapData> getMapDataList()
     {
-        return firstMapVariableName;
-    }
-
-    public String getFirstMapKeyType()
-    {
-        return firstMapKeyType;
-    }
-
-    public String getFirstMapValueType()
-    {
-        return firstMapValueType;
+        return mapDataList;
     }
 
     public String getProtocolType()

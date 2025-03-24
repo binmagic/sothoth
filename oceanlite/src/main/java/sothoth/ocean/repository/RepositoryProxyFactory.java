@@ -118,7 +118,7 @@ public class RepositoryProxyFactory
                                     repositoryType.getDeclaredMethod(m.getName(), m.getParameterTypes());
                                     return repository;
                                 }
-                                catch (NoSuchMethodException e)
+                                catch (NoSuchMethodException ignored)
                                 {
 
                                 }
@@ -153,7 +153,7 @@ public class RepositoryProxyFactory
         return repository;
     }
 
-    private final static Map<Class<?>, Map<Method, CommonRepository>> INTERFACE_TO_REPOSITORY_MAP = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Map<Method, CommonRepository>> INTERFACE_TO_REPOSITORY_MAP = new ConcurrentHashMap<>();
 
     private static boolean isArgsCount(Object[] args, int count)
     {
@@ -193,7 +193,6 @@ public class RepositoryProxyFactory
 
         return repositories;
     }
-
 
     private static List<Class<?>> findCommonRepositoryTypeFromServiceLoader(Class<?> interfaceType)
     {
