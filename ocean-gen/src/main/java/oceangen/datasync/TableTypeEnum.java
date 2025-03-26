@@ -68,14 +68,19 @@ public class TableTypeEnum extends Generator
         packageName += "ocean.datasync";
         for (Table table : OceanGenManager.getInstance().getTables())
         {
-            if (table.getDataSyncType() == 1)
+
+            if (!table.isDataSyncType())
+            {
+                continue;
+            }
+            if (table.getMapDataList().isEmpty())
             {
                 printfln("%s(%s.batchoperator.%sAdapter.INSTANCE,null),", table.getName(), packageName, table.getName());
             }
-            else if (table.getDataSyncType() == 2)
+            else
             {
                 printfln("%s(%s.batchoperator.%sAdapter.INSTANCE,%s.singleoperator.%sAdapter.INSTANCE),", table.getName(), packageName, table.getName(),
-                        packageName, table.getName());
+                    packageName, table.getName());
             }
         }
         println(";");

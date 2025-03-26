@@ -121,7 +121,7 @@ public final class OceanGenManager
                         continue;
                     }
                     String dataSyncType = element.getAttribute("dataSyncType");
-                    if (!"1".equals(dataSyncType) && !"2".equals(dataSyncType))
+                    if (!"true".equals(dataSyncType))
                     {
                         continue;
                     }
@@ -230,7 +230,7 @@ public final class OceanGenManager
         HashSet<String> tmpBeanSet = new HashSet<>();
         for (Table table : tables.values())
         {
-            if (table.getDataSyncType() != 1 && table.getDataSyncType() != 2)
+            if (!table.isDataSyncType())
             {
                 continue;
             }
@@ -551,7 +551,7 @@ public final class OceanGenManager
         for (Map.Entry<String, Table> entry : this.tables.entrySet())
         {
             Table table = entry.getValue();
-            if (table.getDataSyncType() != 1 && table.getDataSyncType() != 2)
+            if (!table.isDataSyncType())
             {
                 continue;
             }
@@ -575,7 +575,7 @@ public final class OceanGenManager
                 out.close();
             }
 
-            if (table.getDataSyncType() != 2)
+            if (table.getMapDataList().isEmpty())
             {
                 continue;
             }
@@ -664,11 +664,15 @@ public final class OceanGenManager
         List<String> enums = new ArrayList<>();
         for (Table table : OceanGenManager.getInstance().getTables())
         {
-            if (table.getDataSyncType() == 1)
+            if (!table.isDataSyncType())
+            {
+                continue;
+            }
+            if (table.getMapDataList().isEmpty())
             {
                 enums.add(String.format("%s(%s.batchoperator.%sAdapter.INSTANCE,null),", table.getName(), packageName, table.getName()));
             }
-            else if (table.getDataSyncType() == 2)
+            else
             {
                 enums.add(String.format("%s(%s.batchoperator.%sAdapter.INSTANCE,%s.singleoperator.%sAdapter.INSTANCE),", table.getName(), packageName,
                         table.getName(), packageName, table.getName()));

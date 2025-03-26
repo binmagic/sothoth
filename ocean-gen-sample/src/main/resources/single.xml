@@ -41,5 +41,5 @@
     </bean>
     
     <table name="XTTestMultiMap" key="long" value="XBTestMultiMap" description="多个Map"
-        cache="100000" lock="rolelock" persist="file" dataSyncType="2"/>
+        cache="100000" lock="rolelock" persist="file" dataSyncType="true"/>
 </ocean>

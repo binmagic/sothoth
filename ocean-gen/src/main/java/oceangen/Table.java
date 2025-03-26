@@ -30,7 +30,7 @@ public final class Table
     private Type keyVariableType;
     private Type valueVariableType;
 
-    private int dataSyncType;
+    private boolean dataSyncType = false;
     private List<MapData> mapDataList = new ArrayList<>();
     private String protocolType;
 
@@ -59,7 +59,7 @@ public final class Table
         }
 
         this.cacheSize = element.hasAttribute("cache") ? Integer.parseInt(element.getAttribute("cache")) : defaultCache;
-        this.dataSyncType = element.hasAttribute("dataSyncType") ? Integer.parseInt(element.getAttribute("dataSyncType")) : 0;
+        this.dataSyncType = element.hasAttribute("dataSyncType") ? Boolean.parseBoolean((element.getAttribute("dataSyncType"))) : false;
         this.protocolType = element.hasAttribute("protocolType") ? element.getAttribute("protocolType") : "";
     }
 
@@ -84,22 +84,7 @@ public final class Table
                 throw new RuntimeException("only local table support bean of any type");
             }
         }
-        // 支持多map和非首元素map，不需要自动修改dataSyncType
-        //        if (dataSyncType == 1 || dataSyncType == 2)
-        //        { // modify dataSyncType
-        //            Bean bean = beans.get(valueVariableType.getName());
-        //            dataSyncType = 1;
-        //            Optional<Map.Entry<String, Variable>> first = bean.getVariables().entrySet().stream().findFirst();
-        //            if (first.isPresent())
-        //            {
-        //                Variable v = first.get().getValue();
-        //                if (!v.getKeyType().isEmpty() && !v.getValueType().isEmpty())
-        //                {
-        //                    dataSyncType = 2;
-        //                }
-        //            }
-        //        }
-        if (dataSyncType == 2)
+        if (dataSyncType)
         {
             Bean bean = OceanGenManager.getInstance().getBean(valueType);
             int mapIndex = 0;
@@ -122,10 +107,6 @@ public final class Table
                     mapData.setValueType(entry.getValue().getValueType());
                     mapDataList.add(mapData);
                 }
-            }
-            if (mapDataList.isEmpty())
-            {
-                throw new RuntimeException(String.format("table: %s single operator 的bean: %s不存在map"));
             }
         }
     }
@@ -200,7 +181,7 @@ public final class Table
         return hashBucketNum;
     }
 
-    public int getDataSyncType()
+    public boolean isDataSyncType()
     {
         return dataSyncType;
     }
