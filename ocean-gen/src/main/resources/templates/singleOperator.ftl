@@ -71,7 +71,7 @@ public final class ${className} extends MultiMapAdapterBase implements SingleOpe
                 return data.get${mapData.mapName}();
             </#list>
             default:
-                throw new RuntimeException(String.format("mapIndex [%s] not found", mapIndex));
+                throw new RuntimeException(String.format("[${className}] mapIndex [%s] not found", mapIndex));
         }
     }
 
@@ -85,7 +85,7 @@ public final class ${className} extends MultiMapAdapterBase implements SingleOpe
                 return new ${mapData.valueType}();
             </#list>
             default:
-                throw new RuntimeException(String.format("mapIndex [%s] not found", mapIndex));
+                throw new RuntimeException(String.format("[${className}] mapIndex [%s] not found", mapIndex));
         }
     }
 
