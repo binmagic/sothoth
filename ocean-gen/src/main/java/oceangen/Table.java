@@ -59,7 +59,7 @@ public final class Table
         }
 
         this.cacheSize = element.hasAttribute("cache") ? Integer.parseInt(element.getAttribute("cache")) : defaultCache;
-        this.dataSyncType = element.hasAttribute("dataSyncType") ? Boolean.parseBoolean((element.getAttribute("dataSyncType"))) : false;
+        this.dataSyncType = element.hasAttribute("dataSyncType") ? Boolean.parseBoolean(element.getAttribute("dataSyncType")) : false;
         this.protocolType = element.hasAttribute("protocolType") ? element.getAttribute("protocolType") : "";
     }
 
