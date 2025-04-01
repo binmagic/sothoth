@@ -7,6 +7,8 @@ import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.ListInvocation;
 import sothoth.ocean.repository.handler.ListResult;
+import sothoth.ocean.repository.handler.MGetInvocation;
+import sothoth.ocean.repository.handler.MGetResult;
 import sothoth.ocean.repository.handler.Result;
 import sothoth.ocean.repository.handler.SaveInvocation;
 
@@ -18,6 +20,8 @@ public interface RepositoryInvoker
     void save(SaveInvocation invocation);
 
     GetResult get(GetInvocation invocation);
+
+    MGetResult mGet(MGetInvocation invocation);
 
     void delete(DeleteInvocation invocation);
 
