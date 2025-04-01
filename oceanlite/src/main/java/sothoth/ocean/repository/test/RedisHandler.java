@@ -12,6 +12,8 @@ import sothoth.ocean.repository.handler.HashInvocation;
 import sothoth.ocean.repository.handler.Invocation;
 import sothoth.ocean.repository.handler.ListInvocation;
 import sothoth.ocean.repository.handler.ListResult;
+import sothoth.ocean.repository.handler.MGetInvocation;
+import sothoth.ocean.repository.handler.MGetResult;
 import sothoth.ocean.repository.handler.RepositoryHandler;
 import sothoth.ocean.repository.handler.Result;
 import sothoth.ocean.repository.handler.SAddInvocation;
@@ -108,6 +110,12 @@ public class RedisHandler implements RepositoryHandler
         template.hmset(redisData.getId(), hash);
         template.ttl(redisData.getId(), redisData.getTtl());
         return result;
+    }
+
+    @Override
+    public MGetResult mGet(HandlerContainer container, MGetInvocation invocation)
+    {
+        return container.fireMGet(invocation);
     }
 
     @Override

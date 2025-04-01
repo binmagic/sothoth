@@ -1,5 +1,7 @@
 package sothoth.ocean.repository;
 
+import java.util.List;
+
 /**
  * 通过代理{@link RepositoryProxyFactory}将通用仓库{@link SampleRepository}包装成用户友好的泛型仓库, 用户无需了解具体实现细节; 同时也可以根据仓库具体应用场景不同，也可能需要其他不同的通用仓库类型。
  *
@@ -27,6 +29,13 @@ public interface Repository<K, T>
      * 获取实体
      */
     T get(K id);
+
+    default List<T> mGet(K... ids)
+    {
+        return mGet(List.of(ids));
+    }
+
+    List<T> mGet(List<K> ids);
 
     /**
      * 删除实体

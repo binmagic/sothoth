@@ -1,5 +1,8 @@
 package sothoth.ocean.repository;
 
+import java.util.Collections;
+import java.util.List;
+
 public interface CommonRepository extends Repository<Object, Object>
 {
     void init(RepositoryInvoker invoker, EntityMeta entityMeta);
@@ -42,6 +45,12 @@ public interface CommonRepository extends Repository<Object, Object>
         public Object get(Object id)
         {
             return null;
+        }
+
+        @Override
+        public List<Object> mGet(List<Object> ids)
+        {
+            return Collections.emptyList();
         }
 
         @Override

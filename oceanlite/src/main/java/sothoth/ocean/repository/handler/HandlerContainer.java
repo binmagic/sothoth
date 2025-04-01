@@ -114,6 +114,28 @@ public class HandlerContainer
         return repositoryHandler.get(this, invocation);
     }
 
+    public MGetResult fireMGet(MGetInvocation invocation)
+    {
+        HandlerContainer container = findNext();
+        if (container == null)
+        {
+            return null;
+        }
+
+        return container.invokeMGet(invocation);
+    }
+
+    public MGetResult invokeMGet(MGetInvocation invocation)
+    {
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
+        {
+            return fireMGet(invocation);
+        }
+
+        return repositoryHandler.mGet(this, invocation);
+    }
+
     public void fireDelete(DeleteInvocation invocation)
     {
         HandlerContainer container = findNext();
@@ -202,4 +224,6 @@ public class HandlerContainer
 
         return repositoryHandler.operate(this, invocation);
     }
+
+
 }

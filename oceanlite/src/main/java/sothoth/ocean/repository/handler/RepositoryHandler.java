@@ -1,3 +1,4 @@
+
 package sothoth.ocean.repository.handler;
 
 import sothoth.ocean.repository.OptInvocation;
@@ -17,6 +18,16 @@ public interface RepositoryHandler
      * @return null 没有能够处理的handler
      */
     GetResult get(HandlerContainer container, GetInvocation invocation);
+
+    /**
+     * 批量查询
+     *
+     * @return null 没有能够处理的handler
+     */
+    default MGetResult mGet(HandlerContainer container, MGetInvocation invocation)
+    {
+        return container.fireMGet(invocation);
+    }
 
     /**
      * 删除
@@ -44,4 +55,5 @@ public interface RepositoryHandler
      * @return null 没有能够处理的handler
      */
     Result operate(HandlerContainer container, OptInvocation invocation);
+
 }

@@ -11,6 +11,8 @@ import sothoth.ocean.repository.handler.HandlerContainer;
 import sothoth.ocean.repository.handler.HeadRepositoryHandler;
 import sothoth.ocean.repository.handler.ListInvocation;
 import sothoth.ocean.repository.handler.ListResult;
+import sothoth.ocean.repository.handler.MGetInvocation;
+import sothoth.ocean.repository.handler.MGetResult;
 import sothoth.ocean.repository.handler.RepositoryHandler;
 import sothoth.ocean.repository.handler.Result;
 import sothoth.ocean.repository.handler.SaveInvocation;
@@ -178,6 +180,12 @@ public class SampleHandlerPipeline implements HandlerPipeline
     public GetResult get(GetInvocation invocation)
     {
         return this.head.invokeGet(invocation);
+    }
+
+    @Override
+    public MGetResult mGet(MGetInvocation invocation)
+    {
+        return this.head.invokeMGet(invocation);
     }
 
     @Override
