@@ -2,6 +2,7 @@ package sothoth.ocean.repository;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 public interface CommonRepository extends Repository<Object, Object>
 {
@@ -48,9 +49,9 @@ public interface CommonRepository extends Repository<Object, Object>
         }
 
         @Override
-        public List<Object> mGet(List<Object> ids)
+        public Map<Object, Object> mGet(List<Object> ids)
         {
-            return Collections.emptyList();
+            return Collections.emptyMap();
         }
 
         @Override

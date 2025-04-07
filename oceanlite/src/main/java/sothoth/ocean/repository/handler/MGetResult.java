@@ -1,20 +1,20 @@
 package sothoth.ocean.repository.handler;
 
 import java.util.Collections;
-import java.util.List;
+import java.util.Map;
 
 public interface MGetResult extends Result
 {
     MGetResult NULL = new NullGetResult();
 
-    List<Object> getEntity();
+    Map<Object, Object> getEntity();
 
     class NullGetResult implements MGetResult
     {
         @Override
-        public List<Object> getEntity()
+        public Map<Object, Object> getEntity()
         {
-            return Collections.emptyList();
+            return Collections.emptyMap();
         }
     }
 }

@@ -1,18 +1,18 @@
 package sothoth.ocean.repository.handler;
 
-import java.util.List;
+import java.util.Map;
 
 public class SampleMGetResult implements MGetResult
 {
-    private List<Object> values;
+    private Map<Object, Object> values;
 
-    public SampleMGetResult(List<Object> values)
+    public SampleMGetResult(Map<Object, Object> values)
     {
         this.values = values;
     }
 
     @Override
-    public List<Object> getEntity()
+    public Map<Object, Object> getEntity()
     {
         return values;
     }

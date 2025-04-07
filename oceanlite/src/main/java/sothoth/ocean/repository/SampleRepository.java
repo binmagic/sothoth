@@ -1,6 +1,5 @@
 package sothoth.ocean.repository;
 
-import com.google.common.collect.Lists;
 import meta.common.util.debug.Validators;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.GetResult;
@@ -15,6 +14,7 @@ import sothoth.ocean.repository.handler.SampleSaveInvocation;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 public class SampleRepository implements CommonRepository
 {
@@ -73,7 +73,7 @@ public class SampleRepository implements CommonRepository
     }
 
     @Override
-    public List<Object> mGet(List<Object> ids)
+    public Map<Object, Object> mGet(List<Object> ids)
     {
         MGetResult result = this.invoker.mGet(new SampleMGetInvocation(ids, entityMeta.getJavaType()));
         if (result == null)
