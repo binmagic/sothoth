@@ -41,14 +41,29 @@
         <repository>
             <!-- id 要和maven/conf/settings.xml中配置的一致-->
             <id>nexus-releases</id>
-            <url>http://10.0.81.236:8099/repository/maven-releases/</url>
+            <url>http://${nexus.host}/repository/maven-releases/</url>
         </repository>
         <snapshotRepository>
             <!-- id 要和maven/conf/settings.xml中配置的一致-->
             <id>nexus-snapshots</id>
-            <url>http://10.0.81.236:8099/repository/maven-snapshots/</url>
+            <url>http://${nexus.host}/repository/maven-snapshots/</url>
         </snapshotRepository>
     </distributionManagement>
+    
+    <repositories>
+        <repository>
+            <id>nexus</id>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+            </snapshots>
+            <url>http://${nexus.host}/repository/maven-public/</url>
+        </repository>
+    </repositories>
     
     <properties>
         <revision>0.0.4-liteBase</revision>
@@ -58,6 +73,8 @@
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        
+        <nexus.host>10.0.82.236:8099</nexus.host>
         
         <!-- Exclude all generated code -->
         <sonar.exclusions>file:**/generated-sources/**,**/test/**</sonar.exclusions>
