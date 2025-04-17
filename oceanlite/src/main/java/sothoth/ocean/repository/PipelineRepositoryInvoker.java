@@ -3,6 +3,7 @@ package sothoth.ocean.repository;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.DeleteInvocation;
+import sothoth.ocean.repository.handler.DropTableInvocation;
 import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.ListInvocation;
@@ -64,5 +65,11 @@ public class PipelineRepositoryInvoker implements RepositoryInvoker
     public Result operate(OptInvocation invocation)
     {
         return this.pipeline.operate(invocation);
+    }
+
+    @Override
+    public void dropTable(DropTableInvocation invocation)
+    {
+        this.pipeline.dropTable(invocation);
     }
 }

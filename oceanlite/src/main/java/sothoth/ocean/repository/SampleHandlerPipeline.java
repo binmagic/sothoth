@@ -5,6 +5,7 @@ import meta.common.util.debug.Validators;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.DeleteInvocation;
+import sothoth.ocean.repository.handler.DropTableInvocation;
 import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.HandlerContainer;
@@ -212,4 +213,9 @@ public class SampleHandlerPipeline implements HandlerPipeline
         return this.head.invokeOperate(invocation);
     }
 
+    @Override
+    public void dropTable(DropTableInvocation invocation)
+    {
+        this.head.invokeDropTable(invocation);
+    }
 }

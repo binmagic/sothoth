@@ -7,6 +7,7 @@ import sothoth.ocean.repository.handler.ListResult;
 import sothoth.ocean.repository.handler.MGetResult;
 import sothoth.ocean.repository.handler.SampleCountInvocation;
 import sothoth.ocean.repository.handler.SampleDeleteInvocation;
+import sothoth.ocean.repository.handler.SampleDropTableInvocation;
 import sothoth.ocean.repository.handler.SampleGetInvocation;
 import sothoth.ocean.repository.handler.SampleListInvocation;
 import sothoth.ocean.repository.handler.SampleMGetInvocation;
@@ -78,7 +79,7 @@ public class SampleRepository implements CommonRepository
         MGetResult result = this.invoker.mGet(new SampleMGetInvocation(ids, entityMeta.getJavaType()));
         if (result == null)
         {
-            return null;
+            return Collections.emptyMap();
         }
         return result.getEntity();
     }
@@ -109,5 +110,11 @@ public class SampleRepository implements CommonRepository
             return Collections.emptyList();
         }
         return result.result();
+    }
+
+    @Override
+    public void dropTable()
+    {
+        this.invoker.dropTable(new SampleDropTableInvocation(entityMeta.getJavaType()));
     }
 }

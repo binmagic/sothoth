@@ -29,6 +29,7 @@ public class RepositoryProxyFactory
     public static final String DELETE_NAME = "delete";
     public static final String COUNT_NAME = "count";
     public static final String LIST_NAME = "list";
+    public static final String DROP_TABLE_NAME = "dropTable";
 
     public static final String EQUALS = "equals";
     public static final String HASH_CODE = "hashCode";
@@ -48,6 +49,7 @@ public class RepositoryProxyFactory
         registerMethodInvokerFactory(new DeleteMethodInvokerFactory());
         registerMethodInvokerFactory(new CountMethodInvokerFactory());
         registerMethodInvokerFactory(new ListMethodInvokerFactory());
+        registerMethodInvokerFactory(new DropTableMethodInvokerFactory());
         registerMethodInvokerFactory(new EqualsMethodInvokerFactory());
         registerMethodInvokerFactory(new HashCodeMethodInvokerFactory());
         registerMethodInvokerFactory(new ToStringMethodInvokerFactory());
@@ -450,6 +452,29 @@ public class RepositoryProxyFactory
                 public Object invoke(Object proxy, Method method, Object[] args) throws Throwable
                 {
                     return repositories.get(0).list();
+                }
+            };
+        }
+    }
+
+    private static class DropTableMethodInvokerFactory implements MethodInvokerFactory
+    {
+        @Override
+        public boolean check(Method method, String methodName, Class<?>[] requiredParameterTypes)
+        {
+            return ObjectUtils.nullSafeEquals(DROP_TABLE_NAME, methodName) && isArgsCount(requiredParameterTypes, 0);
+        }
+
+        @Override
+        public MethodInvoker create(List<CommonRepository> repositories, Method method)
+        {
+            return new MethodInvoker()
+            {
+                @Override
+                public Object invoke(Object proxy, Method method, Object[] args) throws Throwable
+                {
+                    repositories.get(0).dropTable();
+                    return null;
                 }
             };
         }

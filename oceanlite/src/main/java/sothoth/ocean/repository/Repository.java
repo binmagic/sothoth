@@ -52,4 +52,12 @@ public interface Repository<K, T>
      * 获取全部实体
      */
     Iterable<T> list();
+
+    /**
+     * 清空全部实体
+     */
+    default void dropTable()
+    {
+
+    }
 }

@@ -71,5 +71,11 @@ public interface CommonRepository extends Repository<Object, Object>
         {
             return null;
         }
+
+        @Override
+        public void dropTable()
+        {
+
+        }
     };
 }

@@ -56,4 +56,8 @@ public interface RepositoryHandler
      */
     Result operate(HandlerContainer container, OptInvocation invocation);
 
+    default void dropTable(HandlerContainer container, DropTableInvocation invocation)
+    {
+        container.fireDropTable(invocation);
+    }
 }

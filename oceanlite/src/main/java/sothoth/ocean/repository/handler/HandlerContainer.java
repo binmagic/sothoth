@@ -225,5 +225,26 @@ public class HandlerContainer
         return repositoryHandler.operate(this, invocation);
     }
 
+    public void fireDropTable(DropTableInvocation invocation)
+    {
+        HandlerContainer container = findNext();
+        if (container == null)
+        {
+            return;
+        }
 
+        container.invokeDropTable(invocation);
+    }
+
+    public void invokeDropTable(DropTableInvocation invocation)
+    {
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
+        {
+            fireDropTable(invocation);
+            return;
+        }
+
+        repositoryHandler.dropTable(this, invocation);
+    }
 }
