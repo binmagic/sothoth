@@ -125,7 +125,6 @@ public class RepositoryProxyFactory
         return repository;
     }
 
-
     private static boolean isArgsCount(Object[] args, int count)
     {
         return argsNum(args) == count;
@@ -594,7 +593,7 @@ public class RepositoryProxyFactory
             }
             catch (NoSuchMethodException e)
             {
-
+                e.printStackTrace();
             }
 
             Class<?> parentType = repositoryType.getSuperclass();
