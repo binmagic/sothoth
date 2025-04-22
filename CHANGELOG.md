@@ -21,8 +21,9 @@
 - 增加log存档功能 [ww]
 2. 兼容性及稳健型
 - 考虑 ocean 对老项目的适配情况
-2. project
+3. project
 - 适量增加个module的单元测试 [all]
+4. ocean-gen支持多map的修改
 
 -------------------
 ## 0.0.4-SNAPSHOT

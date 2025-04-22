@@ -5,6 +5,12 @@ import sothoth.ocean.repository.OptInvocation;
 public class HeadRepositoryHandler implements RepositoryHandler
 {
     @Override
+    public boolean canPersistEntity(Class<?> entityType)
+    {
+        return false;
+    }
+
+    @Override
     public void save(HandlerContainer container, SaveInvocation invocation)
     {
         container.fireSave(invocation);

@@ -4,13 +4,18 @@ import meta.common.util.debug.Validators;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.ListResult;
+import sothoth.ocean.repository.handler.MGetResult;
 import sothoth.ocean.repository.handler.SampleCountInvocation;
 import sothoth.ocean.repository.handler.SampleDeleteInvocation;
+import sothoth.ocean.repository.handler.SampleDropTableInvocation;
 import sothoth.ocean.repository.handler.SampleGetInvocation;
 import sothoth.ocean.repository.handler.SampleListInvocation;
+import sothoth.ocean.repository.handler.SampleMGetInvocation;
 import sothoth.ocean.repository.handler.SampleSaveInvocation;
 
 import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 public class SampleRepository implements CommonRepository
 {
@@ -52,12 +57,29 @@ public class SampleRepository implements CommonRepository
     }
 
     @Override
+    public void save(Object o, PartialUpdate<Object> partialUpdate)
+    {
+        this.invoker.save(new SampleSaveInvocation(o, partialUpdate, entityMeta.getJavaType()));
+    }
+
+    @Override
     public Object get(Object o)
     {
         GetResult result = this.invoker.get(new SampleGetInvocation(o, entityMeta.getJavaType()));
         if (result == null)
         {
             return null;
+        }
+        return result.getEntity();
+    }
+
+    @Override
+    public Map<Object, Object> mGet(List<Object> ids)
+    {
+        MGetResult result = this.invoker.mGet(new SampleMGetInvocation(ids, entityMeta.getJavaType()));
+        if (result == null)
+        {
+            return Collections.emptyMap();
         }
         return result.getEntity();
     }
@@ -88,5 +110,11 @@ public class SampleRepository implements CommonRepository
             return Collections.emptyList();
         }
         return result.result();
+    }
+
+    @Override
+    public void dropTable()
+    {
+        this.invoker.dropTable(new SampleDropTableInvocation(entityMeta.getJavaType()));
     }
 }

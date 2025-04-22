@@ -121,7 +121,7 @@ public final class OceanGenManager
                         continue;
                     }
                     String dataSyncType = element.getAttribute("dataSyncType");
-                    if (!"1".equals(dataSyncType) && !"2".equals(dataSyncType))
+                    if (!"true".equals(dataSyncType))
                     {
                         continue;
                     }
@@ -230,7 +230,7 @@ public final class OceanGenManager
         HashSet<String> tmpBeanSet = new HashSet<>();
         for (Table table : tables.values())
         {
-            if (table.getDataSyncType() != 1 && table.getDataSyncType() != 2)
+            if (!table.isDataSyncType())
             {
                 continue;
             }
@@ -578,7 +578,7 @@ public final class OceanGenManager
         for (Map.Entry<String, Table> entry : this.tables.entrySet())
         {
             Table table = entry.getValue();
-            if (table.getDataSyncType() != 1 && table.getDataSyncType() != 2)
+            if (!table.isDataSyncType())
             {
                 continue;
             }
@@ -602,15 +602,12 @@ public final class OceanGenManager
                 out.close();
             }
 
-            if (table.getDataSyncType() != 2)
+            if (table.getMapDataList().isEmpty())
             {
                 continue;
             }
 
-            tableMetaData.put("firstMapKeyType", table.getFirstMapKeyType());
-            tableMetaData.put("firstMapValueType", table.getFirstMapValueType());
-            String firstMapVariableName = table.getFirstMapVariableName();
-            tableMetaData.put("firstMapVariableName", Character.toUpperCase(firstMapVariableName.charAt(0)) + firstMapVariableName.substring(1));
+            tableMetaData.put("mapDataList", table.getMapDataList());
 
             path = dir + "/singleoperator/" + table.getName() + "Adapter" + ".java";
             file = new File(path);
@@ -629,23 +626,8 @@ public final class OceanGenManager
         genTableTypeEnum(dir + "TableTypeEnum.java");
         genAdapterBase(dir + "AdapterBase.java");
         genBatchOperate(dir + "batchoperator/BatchOperate.java");
-        genSingleOperate(dir + "singleoperator/SingleOperate.java");
-    }
-
-    private void genSingleOperate(String path) throws Exception
-    {
-        File file = new File(path);
-        file.getParentFile().mkdirs();
-        FileOutputStream fos = new FileOutputStream(file);
-        OutputStreamWriter out = new OutputStreamWriter(fos);
-
-        Map<String, Object> beanMetaData = new HashMap<>();
-        beanMetaData.put("packageName", packageParent);
-
-        Template genTableTypeEnumModelTemplate = cfg.getTemplate("singleOperate.ftl");
-        genTableTypeEnumModelTemplate.process(beanMetaData, out);
-        fos.close();
-        out.close();
+        genBaseClass(dir + "MultiMapAdapterBase.java", "multiMapAdApterBase.ftl");
+        genBaseClass(dir + "singleoperator/SingleOperate.java", "singleOperate.ftl");
     }
 
     private void genBatchOperate(String path) throws Exception
@@ -680,6 +662,22 @@ public final class OceanGenManager
         out.close();
     }
 
+    private void genBaseClass(String path, String templateName) throws Exception
+    {
+        File file = new File(path);
+        file.getParentFile().mkdirs();
+        FileOutputStream fos = new FileOutputStream(file);
+        OutputStreamWriter out = new OutputStreamWriter(fos);
+
+        Map<String, Object> beanMetaData = new HashMap<>();
+        beanMetaData.put("packageName", packageParent);
+
+        Template genTableTypeEnumModelTemplate = cfg.getTemplate(templateName);
+        genTableTypeEnumModelTemplate.process(beanMetaData, out);
+        fos.close();
+        out.close();
+    }
+
     private void genTableTypeEnum(String path) throws Exception
     {
         File file = new File(path);
@@ -693,11 +691,15 @@ public final class OceanGenManager
         List<String> enums = new ArrayList<>();
         for (Table table : OceanGenManager.getInstance().getTables())
         {
-            if (table.getDataSyncType() == 1)
+            if (!table.isDataSyncType())
+            {
+                continue;
+            }
+            if (table.getMapDataList().isEmpty())
             {
                 enums.add(String.format("%s(%s.batchoperator.%sAdapter.INSTANCE,null),", table.getName(), packageName, table.getName()));
             }
-            else if (table.getDataSyncType() == 2)
+            else
             {
                 enums.add(String.format("%s(%s.batchoperator.%sAdapter.INSTANCE,%s.singleoperator.%sAdapter.INSTANCE),", table.getName(), packageName,
                         table.getName(), packageName, table.getName()));

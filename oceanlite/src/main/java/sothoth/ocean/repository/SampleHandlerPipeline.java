@@ -5,12 +5,15 @@ import meta.common.util.debug.Validators;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.DeleteInvocation;
+import sothoth.ocean.repository.handler.DropTableInvocation;
 import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.HandlerContainer;
 import sothoth.ocean.repository.handler.HeadRepositoryHandler;
 import sothoth.ocean.repository.handler.ListInvocation;
 import sothoth.ocean.repository.handler.ListResult;
+import sothoth.ocean.repository.handler.MGetInvocation;
+import sothoth.ocean.repository.handler.MGetResult;
 import sothoth.ocean.repository.handler.RepositoryHandler;
 import sothoth.ocean.repository.handler.Result;
 import sothoth.ocean.repository.handler.SaveInvocation;
@@ -181,6 +184,12 @@ public class SampleHandlerPipeline implements HandlerPipeline
     }
 
     @Override
+    public MGetResult mGet(MGetInvocation invocation)
+    {
+        return this.head.invokeMGet(invocation);
+    }
+
+    @Override
     public void delete(DeleteInvocation invocation)
     {
         this.head.invokeDelete(invocation);
@@ -204,4 +213,9 @@ public class SampleHandlerPipeline implements HandlerPipeline
         return this.head.invokeOperate(invocation);
     }
 
+    @Override
+    public void dropTable(DropTableInvocation invocation)
+    {
+        this.head.invokeDropTable(invocation);
+    }
 }

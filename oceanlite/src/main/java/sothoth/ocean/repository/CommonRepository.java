@@ -1,8 +1,81 @@
 package sothoth.ocean.repository;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
 public interface CommonRepository extends Repository<Object, Object>
 {
     void init(RepositoryInvoker invoker, EntityMeta entityMeta);
 
     EntityMeta getEntityMeta();
+
+    CommonRepository EMPTY = new CommonRepository()
+    {
+        @Override
+        public void init(RepositoryInvoker invoker, EntityMeta entityMeta)
+        {
+
+        }
+
+        @Override
+        public EntityMeta getEntityMeta()
+        {
+            return null;
+        }
+
+        @Override
+        public EntityMeta getMeta()
+        {
+            return null;
+        }
+
+        @Override
+        public void save(Object id, Object entity)
+        {
+
+        }
+
+        @Override
+        public void save(Object id, PartialUpdate<Object> partialUpdate)
+        {
+
+        }
+
+        @Override
+        public Object get(Object id)
+        {
+            return null;
+        }
+
+        @Override
+        public Map<Object, Object> mGet(List<Object> ids)
+        {
+            return Collections.emptyMap();
+        }
+
+        @Override
+        public void delete(Object id)
+        {
+
+        }
+
+        @Override
+        public long count()
+        {
+            return 0;
+        }
+
+        @Override
+        public Iterable<Object> list()
+        {
+            return null;
+        }
+
+        @Override
+        public void dropTable()
+        {
+
+        }
+    };
 }

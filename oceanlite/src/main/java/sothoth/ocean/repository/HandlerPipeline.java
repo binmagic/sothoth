@@ -3,10 +3,13 @@ package sothoth.ocean.repository;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.DeleteInvocation;
+import sothoth.ocean.repository.handler.DropTableInvocation;
 import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.ListInvocation;
 import sothoth.ocean.repository.handler.ListResult;
+import sothoth.ocean.repository.handler.MGetInvocation;
+import sothoth.ocean.repository.handler.MGetResult;
 import sothoth.ocean.repository.handler.RepositoryHandler;
 import sothoth.ocean.repository.handler.Result;
 import sothoth.ocean.repository.handler.SaveInvocation;
@@ -23,6 +26,8 @@ public interface HandlerPipeline
 
     GetResult get(GetInvocation invocation);
 
+    MGetResult mGet(MGetInvocation invocation);
+
     void delete(DeleteInvocation invocation);
 
     CountResult count(CountInvocation invocation);
@@ -30,4 +35,6 @@ public interface HandlerPipeline
     ListResult list(ListInvocation invocation);
 
     Result operate(OptInvocation invocation);
+
+    void dropTable(DropTableInvocation invocation);
 }

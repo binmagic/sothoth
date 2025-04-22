@@ -6,15 +6,8 @@ package ${packageName}.ocean.datasync.singleoperator;
 package ocean.datasync.singleoperator;
 </#if>
 
-public interface SingleOperate<TK,MK,V>
+public interface SingleOperate<TK>
 {
-    V get(TK tableKey, MK mapKey);
-    void add(TK tableKey, MK mapKey, Object value);
-    void replace(TK tableKey, MK mapKey,Object value);
-    void del(TK tableKey, MK mapKey);
-    <#if packageName?? >
-    void modify(TK tableKey, MK mapKey, meta.common.io.Octets octets);
-    <#else>
-    void modify(TK tableKey, MK mapKey, common.Octets octets);
-    </#if>
+    void add(TK tableKey, int mapIndex, Object mapKey, Object value);
+    void del(TK tableKey, int mapIndex, Object mapKey);
 }

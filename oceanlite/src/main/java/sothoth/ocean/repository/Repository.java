@@ -1,5 +1,8 @@
 package sothoth.ocean.repository;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * 通过代理{@link RepositoryProxyFactory}将通用仓库{@link SampleRepository}包装成用户友好的泛型仓库, 用户无需了解具体实现细节; 同时也可以根据仓库具体应用场景不同，也可能需要其他不同的通用仓库类型。
  *
@@ -16,12 +19,24 @@ public interface Repository<K, T>
     /**
      * 保存实体
      */
-    void save(K id, Object entity);
+    void save(K id, T entity);
+
+    /**
+     * 保存实体
+     */
+    void save(K id, PartialUpdate<T> partialUpdate);
 
     /**
      * 获取实体
      */
     T get(K id);
+
+    default Map<K, T> mGet(K... ids)
+    {
+        return mGet(List.of(ids));
+    }
+
+    Map<K, T> mGet(List<K> ids);
 
     /**
      * 删除实体
@@ -37,4 +52,12 @@ public interface Repository<K, T>
      * 获取全部实体
      */
     Iterable<T> list();
+
+    /**
+     * 清空全部实体
+     */
+    default void dropTable()
+    {
+
+    }
 }
