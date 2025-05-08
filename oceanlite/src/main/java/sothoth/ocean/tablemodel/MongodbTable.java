@@ -331,4 +331,11 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         //            LOGGER.debug("table {} load {} hot keys", name, hotKeys.size());
         //        }
     }
+
+    public void setMaxCacheSize(int maxCacheSize)
+    {
+        cached.policy().eviction().ifPresent(eviction -> {
+            eviction.setMaximum(maxCacheSize);
+        });
+    }
 }
