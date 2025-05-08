@@ -325,4 +325,11 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     {
         mongodb.getDatabase().getCollection(name).createIndex(Indexes.ascending(indexFieldName));
     }
+
+    public void setMaxCacheSize(int maxCacheSize)
+    {
+        cached.policy().eviction().ifPresent(eviction -> {
+            eviction.setMaximum(maxCacheSize);
+        });
+    }
 }
