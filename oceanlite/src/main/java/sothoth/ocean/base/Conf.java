@@ -17,6 +17,7 @@ public class Conf
     private boolean checkLockOrder;
     private boolean checkDeadLock;
     private int checkDeadLockPeriod;
+    private boolean recordStatus;
 
     public int getId()
     {
@@ -146,5 +147,15 @@ public class Conf
     public void setCheckDeadLockPeriod(int checkDeadLockPeriod)
     {
         this.checkDeadLockPeriod = checkDeadLockPeriod;
+    }
+
+    public boolean isRecordStatus()
+    {
+        return recordStatus;
+    }
+
+    public void setRecordStatus(boolean recordStatus)
+    {
+        this.recordStatus = recordStatus;
     }
 }
