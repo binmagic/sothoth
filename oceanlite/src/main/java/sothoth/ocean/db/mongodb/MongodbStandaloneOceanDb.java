@@ -88,6 +88,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
     private final Map<String, Class<?>> tableClassMap = new HashMap<>();
     private int maxWriteBatchSize = 1000;
     private boolean softRemove;
+    private boolean recordStatus = false;
     private HotspotManger hotspotManger;
 
     public void setHotspotManger(HotspotManger hotspotManger)
@@ -110,6 +111,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
             maxWriteBatchSize = tmpSize;
         }
         softRemove = mongodb.isSoftRemove();
+        recordStatus = conf.isRecordStatus();
         setHotspotManger(HotspotManger.getInstance());
     }
 
@@ -127,7 +129,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
     @Override
     public boolean getRecordStatus()
     {
-        return false;
+        return recordStatus;
     }
 
     @Override
