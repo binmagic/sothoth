@@ -247,4 +247,26 @@ public class HandlerContainer
 
         repositoryHandler.dropTable(this, invocation);
     }
+
+    public InsertResult invokeInsert(InsertInvocation invocation)
+    {
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
+        {
+            return fireInsert(invocation);
+        }
+
+        return repositoryHandler.insert(this, invocation);
+    }
+
+    public InsertResult fireInsert(InsertInvocation invocation)
+    {
+        HandlerContainer container = findNext();
+        if (container == null)
+        {
+            return null;
+        }
+
+        return container.invokeInsert(invocation);
+    }
 }
