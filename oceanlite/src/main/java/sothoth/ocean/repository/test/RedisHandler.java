@@ -9,6 +9,8 @@ import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.HandlerContainer;
 import sothoth.ocean.repository.handler.HashInvocation;
+import sothoth.ocean.repository.handler.InsertInvocation;
+import sothoth.ocean.repository.handler.InsertResult;
 import sothoth.ocean.repository.handler.Invocation;
 import sothoth.ocean.repository.handler.ListInvocation;
 import sothoth.ocean.repository.handler.ListResult;
@@ -78,6 +80,12 @@ public class RedisHandler implements RepositoryHandler
 
         RedisData redisData = convert2RedisData(invocation);
         template.invalidKey(redisData.getId());
+    }
+
+    @Override
+    public InsertResult insert(HandlerContainer container, InsertInvocation invocation)
+    {
+        return container.fireInsert(invocation);
     }
 
     @Override

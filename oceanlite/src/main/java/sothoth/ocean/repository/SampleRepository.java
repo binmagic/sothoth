@@ -3,12 +3,14 @@ package sothoth.ocean.repository;
 import meta.common.util.debug.Validators;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.GetResult;
+import sothoth.ocean.repository.handler.InsertResult;
 import sothoth.ocean.repository.handler.ListResult;
 import sothoth.ocean.repository.handler.MGetResult;
 import sothoth.ocean.repository.handler.SampleCountInvocation;
 import sothoth.ocean.repository.handler.SampleDeleteInvocation;
 import sothoth.ocean.repository.handler.SampleDropTableInvocation;
 import sothoth.ocean.repository.handler.SampleGetInvocation;
+import sothoth.ocean.repository.handler.SampleInsertInvocation;
 import sothoth.ocean.repository.handler.SampleListInvocation;
 import sothoth.ocean.repository.handler.SampleMGetInvocation;
 import sothoth.ocean.repository.handler.SampleSaveInvocation;
@@ -60,6 +62,17 @@ public class SampleRepository implements CommonRepository
     public void save(Object o, PartialUpdate<Object> partialUpdate)
     {
         this.invoker.save(new SampleSaveInvocation(o, partialUpdate, entityMeta.getJavaType()));
+    }
+
+    @Override
+    public long insert(Object entity)
+    {
+        InsertResult result = this.invoker.insert(new SampleInsertInvocation(entityMeta.getJavaType(), entity));
+        if (result == null)
+        {
+            return -1L;
+        }
+        return result.getKey();
     }
 
     @Override

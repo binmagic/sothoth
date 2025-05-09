@@ -6,6 +6,8 @@ import sothoth.ocean.repository.handler.DeleteInvocation;
 import sothoth.ocean.repository.handler.DropTableInvocation;
 import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
+import sothoth.ocean.repository.handler.InsertInvocation;
+import sothoth.ocean.repository.handler.InsertResult;
 import sothoth.ocean.repository.handler.ListInvocation;
 import sothoth.ocean.repository.handler.ListResult;
 import sothoth.ocean.repository.handler.MGetInvocation;
@@ -23,6 +25,8 @@ public interface HandlerPipeline
     boolean remove(String name);
 
     void save(SaveInvocation invocation);
+
+    InsertResult insert(InsertInvocation invocation);
 
     GetResult get(GetInvocation invocation);
 

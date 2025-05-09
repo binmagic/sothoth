@@ -17,6 +17,12 @@ public class HeadRepositoryHandler implements RepositoryHandler
     }
 
     @Override
+    public InsertResult insert(HandlerContainer container, InsertInvocation invocation)
+    {
+        return container.fireInsert(invocation);
+    }
+
+    @Override
     public GetResult get(HandlerContainer container, GetInvocation invocation)
     {
         return container.fireGet(invocation);

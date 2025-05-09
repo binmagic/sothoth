@@ -12,6 +12,8 @@ public interface RepositoryHandler
 
     void save(HandlerContainer container, SaveInvocation invocation);
 
+    InsertResult insert(HandlerContainer container, InsertInvocation invocation);
+
     /**
      * 查询
      *
