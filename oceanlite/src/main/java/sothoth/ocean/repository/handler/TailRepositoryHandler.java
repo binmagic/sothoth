@@ -25,6 +25,12 @@ public class TailRepositoryHandler implements RepositoryHandler
     }
 
     @Override
+    public InsertResult insert(HandlerContainer container, InsertInvocation invocation)
+    {
+        return null;
+    }
+
+    @Override
     public GetResult get(HandlerContainer container, GetInvocation invocation)
     {
         //        EntityMeta entityMeta = this.repository.getEntityMeta();

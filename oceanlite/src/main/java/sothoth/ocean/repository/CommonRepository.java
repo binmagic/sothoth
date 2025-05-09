@@ -43,6 +43,12 @@ public interface CommonRepository extends Repository<Object, Object>
         }
 
         @Override
+        public long insert(Object entity)
+        {
+            return 0;
+        }
+
+        @Override
         public Object get(Object id)
         {
             return null;

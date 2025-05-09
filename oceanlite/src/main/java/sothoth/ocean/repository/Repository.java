@@ -27,6 +27,11 @@ public interface Repository<K, T>
     void save(K id, PartialUpdate<T> partialUpdate);
 
     /**
+     * 插入实体
+     */
+    long insert(T entity);
+
+    /**
      * 获取实体
      */
     T get(K id);
