@@ -15,7 +15,9 @@ import sothoth.ocean.repository.handler.SampleListInvocation;
 import sothoth.ocean.repository.handler.SampleMGetInvocation;
 import sothoth.ocean.repository.handler.SampleSaveInvocation;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -89,7 +91,7 @@ public class SampleRepository implements CommonRepository
     @Override
     public Map<Object, Object> mGet(List<Object> ids)
     {
-        MGetResult result = this.invoker.mGet(new SampleMGetInvocation(ids, entityMeta.getJavaType()));
+        MGetResult result = this.invoker.mGet(new SampleMGetInvocation(new ArrayList<>(new HashSet<>(ids)), entityMeta.getJavaType()));
         if (result == null)
         {
             return Collections.emptyMap();
