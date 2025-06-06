@@ -173,6 +173,13 @@ public final class Ocean
         {
             this.lockOrderChecker.initializeLockIdMap(conf);
         }
+        else
+        {
+            for (Table<?, ?> table : tableManager.getAllTable())
+            {
+                table.setLockOrder(getLockOrder(table.getLockName()));
+            }
+        }
 
         this.tableManager.getAllTable().stream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t).forEach(Flushable::loadHotKeys);
         this.hotspotManger.doLoadHotData();
