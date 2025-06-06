@@ -10,6 +10,7 @@ import sothoth.ocean.db.OceanDbEnum;
 import sothoth.ocean.tablemodel.Flushable;
 import sothoth.ocean.tablemodel.FlushableTable;
 import sothoth.ocean.tablemodel.HotspotManger;
+import sothoth.ocean.tablemodel.Table;
 import sothoth.ocean.tablemodel.TableManager;
 import sothoth.ocean.transaction.LockOrderChecker;
 import sothoth.ocean.transaction.OceanLockInterrupted;
@@ -169,6 +170,13 @@ public final class Ocean
         if (conf.isCheckLockOrder())
         {
             this.lockOrderChecker.initializeLockIdMap(conf);
+        }
+        else
+        {
+            for (Table<?, ?> table : tableManager.getAllTable())
+            {
+                table.setLockOrder(getLockOrder(table.getLockName()));
+            }
         }
 
         this.tableManager.getAllTable().stream().filter(t -> t instanceof FlushableTable).map(t -> (Flushable)t).forEach(Flushable::loadHotKeys);
