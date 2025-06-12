@@ -10,6 +10,8 @@ import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.HandlerContainer;
 import sothoth.ocean.repository.handler.HashInvocation;
+import sothoth.ocean.repository.handler.InsertCommitInvocation;
+import sothoth.ocean.repository.handler.InsertIndexInvocation;
 import sothoth.ocean.repository.handler.InsertInvocation;
 import sothoth.ocean.repository.handler.InsertResult;
 import sothoth.ocean.repository.handler.ListInvocation;
@@ -92,6 +94,18 @@ public class RedisHandler implements RepositoryHandler
     public InsertResult insert(HandlerContainer container, InsertInvocation invocation)
     {
         return container.fireInsert(invocation);
+    }
+
+    @Override
+    public void insertCommit(HandlerContainer container, InsertCommitInvocation invocation)
+    {
+        container.fireInsertCommit(invocation);
+    }
+
+    @Override
+    public InsertResult insertIndex(HandlerContainer container, InsertIndexInvocation invocation)
+    {
+        return container.fireInsertIndex(invocation);
     }
 
     @Override

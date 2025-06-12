@@ -16,6 +16,10 @@ public interface RepositoryHandler
 
     InsertResult insert(HandlerContainer container, InsertInvocation invocation);
 
+    void insertCommit(HandlerContainer container, InsertCommitInvocation invocation);
+
+    InsertResult insertIndex(HandlerContainer container, InsertIndexInvocation invocation);
+
     /**
      * 查询
      *

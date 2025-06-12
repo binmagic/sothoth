@@ -7,6 +7,8 @@ import sothoth.ocean.repository.handler.DeleteInvocation;
 import sothoth.ocean.repository.handler.DropTableInvocation;
 import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
+import sothoth.ocean.repository.handler.InsertCommitInvocation;
+import sothoth.ocean.repository.handler.InsertIndexInvocation;
 import sothoth.ocean.repository.handler.InsertInvocation;
 import sothoth.ocean.repository.handler.InsertResult;
 import sothoth.ocean.repository.handler.ListInvocation;
@@ -26,6 +28,10 @@ public interface RepositoryInvoker
     void bulkSave(BulkSaveInvocation invocation);
 
     InsertResult insert(InsertInvocation invocation);
+
+    void insertCommit(InsertCommitInvocation insertCommitInvocation);
+
+    InsertResult insertIndex(InsertIndexInvocation invocation);
 
     GetResult get(GetInvocation invocation);
 

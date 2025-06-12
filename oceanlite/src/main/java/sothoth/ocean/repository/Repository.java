@@ -37,6 +37,16 @@ public interface Repository<K, T>
     long insert(T entity);
 
     /**
+     * 插入实体
+     */
+    void insertCommit(long index, T entity);
+
+    /**
+     * 插入index
+     */
+    long insertIndex();
+
+    /**
      * 获取实体
      */
     T get(K id);
