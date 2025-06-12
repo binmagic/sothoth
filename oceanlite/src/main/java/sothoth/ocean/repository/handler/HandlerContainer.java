@@ -269,4 +269,47 @@ public class HandlerContainer
 
         return container.invokeInsert(invocation);
     }
+
+    public InsertResult invokeInsertIndex(InsertIndexInvocation invocation)
+    {
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
+        {
+            return fireInsertIndex(invocation);
+        }
+
+        return repositoryHandler.insertIndex(this, invocation);
+    }
+
+    public InsertResult fireInsertIndex(InsertIndexInvocation invocation)
+    {
+        HandlerContainer container = findNext();
+        if (container == null)
+        {
+            return null;
+        }
+        return container.invokeInsertIndex(invocation);
+    }
+
+    public void invokeInsertCommit(InsertCommitInvocation invocation)
+    {
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
+        {
+            fireInsertCommit(invocation);
+            return;
+        }
+
+        repositoryHandler.insertCommit(this, invocation);
+    }
+
+    public void fireInsertCommit(InsertCommitInvocation invocation)
+    {
+        HandlerContainer container = findNext();
+        if (container == null)
+        {
+            return;
+        }
+        container.invokeInsertCommit(invocation);
+    }
 }

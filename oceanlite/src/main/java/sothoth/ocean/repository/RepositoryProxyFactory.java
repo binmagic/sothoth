@@ -593,7 +593,7 @@ public class RepositoryProxyFactory
             }
             catch (NoSuchMethodException e)
             {
-                e.printStackTrace();
+//                e.printStackTrace();
             }
 
             Class<?> parentType = repositoryType.getSuperclass();

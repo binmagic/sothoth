@@ -6,6 +6,8 @@ import sothoth.ocean.repository.handler.DeleteInvocation;
 import sothoth.ocean.repository.handler.DropTableInvocation;
 import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
+import sothoth.ocean.repository.handler.InsertCommitInvocation;
+import sothoth.ocean.repository.handler.InsertIndexInvocation;
 import sothoth.ocean.repository.handler.InsertInvocation;
 import sothoth.ocean.repository.handler.InsertResult;
 import sothoth.ocean.repository.handler.ListInvocation;
@@ -37,6 +39,18 @@ public class PipelineRepositoryInvoker implements RepositoryInvoker
     public InsertResult insert(InsertInvocation invocation)
     {
         return this.pipeline.insert(invocation);
+    }
+
+    @Override
+    public void insertCommit(InsertCommitInvocation invocation)
+    {
+        this.pipeline.insertCommit(invocation);
+    }
+
+    @Override
+    public InsertResult insertIndex(InsertIndexInvocation invocation)
+    {
+        return this.pipeline.insertIndex(invocation);
     }
 
     @Override

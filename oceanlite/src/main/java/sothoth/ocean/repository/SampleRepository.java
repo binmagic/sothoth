@@ -10,6 +10,8 @@ import sothoth.ocean.repository.handler.SampleCountInvocation;
 import sothoth.ocean.repository.handler.SampleDeleteInvocation;
 import sothoth.ocean.repository.handler.SampleDropTableInvocation;
 import sothoth.ocean.repository.handler.SampleGetInvocation;
+import sothoth.ocean.repository.handler.SampleInsertCommitInvocation;
+import sothoth.ocean.repository.handler.SampleInsertIndexInvocation;
 import sothoth.ocean.repository.handler.SampleInsertInvocation;
 import sothoth.ocean.repository.handler.SampleListInvocation;
 import sothoth.ocean.repository.handler.SampleMGetInvocation;
@@ -70,6 +72,23 @@ public class SampleRepository implements CommonRepository
     public long insert(Object entity)
     {
         InsertResult result = this.invoker.insert(new SampleInsertInvocation(entityMeta.getJavaType(), entity));
+        if (result == null)
+        {
+            return -1L;
+        }
+        return result.getKey();
+    }
+
+    @Override
+    public void insertCommit(long index, Object entity)
+    {
+        this.invoker.insertCommit(new SampleInsertCommitInvocation(entityMeta.getJavaType(), index, entity));
+    }
+
+    @Override
+    public long insertIndex()
+    {
+        InsertResult result = this.invoker.insertIndex(new SampleInsertIndexInvocation(entityMeta.getJavaType()));
         if (result == null)
         {
             return -1L;
