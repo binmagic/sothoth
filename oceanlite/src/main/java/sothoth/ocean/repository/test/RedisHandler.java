@@ -6,6 +6,8 @@ import sothoth.ocean.repository.handler.BulkSaveInvocation;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.DeleteInvocation;
+import sothoth.ocean.repository.handler.FuzzySearchInvocation;
+import sothoth.ocean.repository.handler.FuzzySearchResult;
 import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.HandlerContainer;
@@ -208,5 +210,11 @@ public class RedisHandler implements RepositoryHandler
         }
 
         return container.invokeOperate(invocation);
+    }
+
+    @Override
+    public FuzzySearchResult fuzzySearch(HandlerContainer container, FuzzySearchInvocation invocation)
+    {
+        return container.invokeFuzzySearch(invocation);
     }
 }

@@ -69,4 +69,10 @@ public class HeadRepositoryHandler implements RepositoryHandler
     {
         return container.fireOperate(invocation);
     }
+
+    @Override
+    public FuzzySearchResult fuzzySearch(HandlerContainer container, FuzzySearchInvocation invocation)
+    {
+        return container.fireFuzzySearch(invocation);
+    }
 }

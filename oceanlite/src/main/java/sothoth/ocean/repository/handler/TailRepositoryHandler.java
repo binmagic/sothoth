@@ -2,6 +2,8 @@ package sothoth.ocean.repository.handler;
 
 import sothoth.ocean.repository.OptInvocation;
 
+import java.util.HashSet;
+
 public class TailRepositoryHandler implements RepositoryHandler
 {
     //    private CommonRepository repository;
@@ -98,4 +100,9 @@ public class TailRepositoryHandler implements RepositoryHandler
         return null;
     }
 
+    @Override
+    public FuzzySearchResult fuzzySearch(HandlerContainer container, FuzzySearchInvocation invocation)
+    {
+        return new SampleFuzzySearchResult(new HashSet<>());
+    }
 }

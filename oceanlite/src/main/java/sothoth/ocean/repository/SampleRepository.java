@@ -10,6 +10,7 @@ import sothoth.ocean.repository.handler.SampleBulkSaveInvocation;
 import sothoth.ocean.repository.handler.SampleCountInvocation;
 import sothoth.ocean.repository.handler.SampleDeleteInvocation;
 import sothoth.ocean.repository.handler.SampleDropTableInvocation;
+import sothoth.ocean.repository.handler.SampleFuzzySaerchInvocation;
 import sothoth.ocean.repository.handler.SampleGetInvocation;
 import sothoth.ocean.repository.handler.SampleInsertCommitInvocation;
 import sothoth.ocean.repository.handler.SampleInsertIndexInvocation;
@@ -21,6 +22,7 @@ import sothoth.ocean.repository.handler.SampleSaveInvocation;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class SampleRepository implements CommonRepository
 {
@@ -155,5 +157,12 @@ public class SampleRepository implements CommonRepository
     public void dropTable()
     {
         this.invoker.dropTable(new SampleDropTableInvocation(entityMeta.getJavaType()));
+    }
+
+    @Override
+    public Set<String> fuzzySearch(String fieldName, String query, int start, int end)
+    {
+        return this.invoker.fuzzySearch(new SampleFuzzySaerchInvocation(
+            entityMeta.getJavaType(), fieldName, query, start, end)).getValues();
     }
 }

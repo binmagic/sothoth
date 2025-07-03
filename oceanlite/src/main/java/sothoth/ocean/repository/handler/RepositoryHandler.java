@@ -68,4 +68,6 @@ public interface RepositoryHandler
     {
         container.fireDropTable(invocation);
     }
+
+    FuzzySearchResult fuzzySearch(HandlerContainer container, FuzzySearchInvocation invocation);
 }

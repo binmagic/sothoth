@@ -5,6 +5,8 @@ import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.DeleteInvocation;
 import sothoth.ocean.repository.handler.DropTableInvocation;
+import sothoth.ocean.repository.handler.FuzzySearchInvocation;
+import sothoth.ocean.repository.handler.FuzzySearchResult;
 import sothoth.ocean.repository.handler.GetInvocation;
 import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.InsertCommitInvocation;
@@ -46,4 +48,6 @@ public interface RepositoryInvoker
     Result operate(OptInvocation invocation);
 
     void dropTable(DropTableInvocation invocation);
+
+    FuzzySearchResult fuzzySearch(FuzzySearchInvocation invocation);
 }

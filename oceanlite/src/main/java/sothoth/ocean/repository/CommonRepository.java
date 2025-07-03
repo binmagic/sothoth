@@ -1,8 +1,10 @@
 package sothoth.ocean.repository;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public interface CommonRepository extends Repository<Object, Object>
 {
@@ -100,6 +102,12 @@ public interface CommonRepository extends Repository<Object, Object>
         public void dropTable()
         {
 
+        }
+
+        @Override
+        public Set<String> fuzzySearch(String fieldName, String query, int start, int end)
+        {
+            return new HashSet<>();
         }
     };
 }

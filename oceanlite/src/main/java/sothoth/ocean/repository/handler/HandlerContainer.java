@@ -3,6 +3,8 @@ package sothoth.ocean.repository.handler;
 import sothoth.ocean.repository.OptInvocation;
 import sothoth.ocean.repository.SampleHandlerPipeline;
 
+import java.util.HashSet;
+
 public class HandlerContainer
 {
     private final String name;
@@ -332,5 +334,26 @@ public class HandlerContainer
             return;
         }
         container.invokeInsertCommit(invocation);
+    }
+
+    public FuzzySearchResult invokeFuzzySearch(FuzzySearchInvocation invocation)
+    {
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
+        {
+            return fireFuzzySearch(invocation);
+        }
+
+        return repositoryHandler.fuzzySearch(this, invocation);
+    }
+
+    public FuzzySearchResult fireFuzzySearch(FuzzySearchInvocation invocation)
+    {
+        HandlerContainer container = findNext();
+        if (container == null)
+        {
+            return new SampleFuzzySearchResult(new HashSet<>());
+        }
+        return container.invokeFuzzySearch(invocation);
     }
 }
