@@ -15,4 +15,6 @@ public @interface FuzzyIndex
 {
     // 分词大小
     int ngram() default 2;
+
+    int FULL = -1;
 }
