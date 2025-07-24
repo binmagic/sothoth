@@ -17,6 +17,12 @@ public class HeadRepositoryHandler implements RepositoryHandler
     }
 
     @Override
+    public void bulkSave(HandlerContainer container, BulkSaveInvocation invocation)
+    {
+        container.fireBulkSave(invocation);
+    }
+
+    @Override
     public InsertResult insert(HandlerContainer container, InsertInvocation invocation)
     {
         return container.fireInsert(invocation);

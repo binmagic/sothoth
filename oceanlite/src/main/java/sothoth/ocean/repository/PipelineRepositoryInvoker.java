@@ -1,5 +1,6 @@
 package sothoth.ocean.repository;
 
+import sothoth.ocean.repository.handler.BulkSaveInvocation;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.DeleteInvocation;
@@ -31,6 +32,12 @@ public class PipelineRepositoryInvoker implements RepositoryInvoker
     public void save(SaveInvocation invocation)
     {
         this.pipeline.save(invocation);
+    }
+
+    @Override
+    public void bulkSave(BulkSaveInvocation invocation)
+    {
+        this.pipeline.bulkSave(invocation);
     }
 
     @Override

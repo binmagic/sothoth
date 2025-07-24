@@ -2,6 +2,7 @@ package sothoth.ocean.repository;
 
 import meta.common.util.ObjectUtils;
 import meta.common.util.debug.Validators;
+import sothoth.ocean.repository.handler.BulkSaveInvocation;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.DeleteInvocation;
@@ -177,6 +178,12 @@ public class SampleHandlerPipeline implements HandlerPipeline
     public void save(SaveInvocation invocation)
     {
         this.head.invokeSave(invocation);
+    }
+
+    @Override
+    public void bulkSave(BulkSaveInvocation invocation)
+    {
+        this.head.invokeBulkSave(invocation);
     }
 
     @Override

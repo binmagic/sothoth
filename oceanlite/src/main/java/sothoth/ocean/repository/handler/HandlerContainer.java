@@ -92,6 +92,27 @@ public class HandlerContainer
         repositoryHandler.save(this, invocation);
     }
 
+    public void fireBulkSave(BulkSaveInvocation invocation)
+    {
+        HandlerContainer container = findNext();
+        if (container == null)
+        {
+            return;
+        }
+        container.invokeBulkSave(invocation);
+    }
+
+    public void invokeBulkSave(BulkSaveInvocation invocation)
+    {
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
+        {
+            fireBulkSave(invocation);
+            return;
+        }
+        repositoryHandler.bulkSave(this, invocation);
+    }
+
     public GetResult fireGet(GetInvocation invocation)
     {
         HandlerContainer container = findNext();

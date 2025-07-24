@@ -1,5 +1,6 @@
 package sothoth.ocean.repository;
 
+import sothoth.ocean.repository.handler.BulkSaveInvocation;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.DeleteInvocation;
@@ -25,6 +26,8 @@ public interface HandlerPipeline
     boolean remove(String name);
 
     void save(SaveInvocation invocation);
+
+    void bulkSave(BulkSaveInvocation invocation);
 
     InsertResult insert(InsertInvocation invocation);
 

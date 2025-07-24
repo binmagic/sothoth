@@ -1,5 +1,7 @@
 package sothoth.ocean.repository;
 
+import meta.common.util.Pair;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +40,12 @@ public interface CommonRepository extends Repository<Object, Object>
 
         @Override
         public void save(Object id, PartialUpdate<Object> partialUpdate)
+        {
+
+        }
+
+        @Override
+        public void bulkSave(List<Pair<Object, Object>> pairs)
         {
 
         }

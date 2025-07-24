@@ -1,11 +1,13 @@
 package sothoth.ocean.repository;
 
+import meta.common.util.Pair;
 import meta.common.util.debug.Validators;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.InsertResult;
 import sothoth.ocean.repository.handler.ListResult;
 import sothoth.ocean.repository.handler.MGetResult;
+import sothoth.ocean.repository.handler.SampleBulkSaveInvocation;
 import sothoth.ocean.repository.handler.SampleCountInvocation;
 import sothoth.ocean.repository.handler.SampleDeleteInvocation;
 import sothoth.ocean.repository.handler.SampleDropTableInvocation;
@@ -62,6 +64,12 @@ public class SampleRepository implements CommonRepository
     public void save(Object o, PartialUpdate<Object> partialUpdate)
     {
         this.invoker.save(new SampleSaveInvocation(o, partialUpdate, entityMeta.getJavaType()));
+    }
+
+    @Override
+    public void bulkSave(List<Pair<Object, Object>> pairs)
+    {
+        this.invoker.bulkSave(new SampleBulkSaveInvocation(entityMeta.getJavaType(), pairs));
     }
 
     @Override

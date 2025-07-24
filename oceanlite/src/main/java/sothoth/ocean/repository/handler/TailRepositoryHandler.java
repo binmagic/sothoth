@@ -25,6 +25,12 @@ public class TailRepositoryHandler implements RepositoryHandler
     }
 
     @Override
+    public void bulkSave(HandlerContainer container, BulkSaveInvocation invocation)
+    {
+
+    }
+
+    @Override
     public InsertResult insert(HandlerContainer container, InsertInvocation invocation)
     {
         return null;

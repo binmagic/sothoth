@@ -2,6 +2,7 @@ package sothoth.ocean.repository.test;
 
 import com.google.common.collect.Lists;
 import sothoth.ocean.repository.OptInvocation;
+import sothoth.ocean.repository.handler.BulkSaveInvocation;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.DeleteInvocation;
@@ -11,7 +12,6 @@ import sothoth.ocean.repository.handler.HandlerContainer;
 import sothoth.ocean.repository.handler.HashInvocation;
 import sothoth.ocean.repository.handler.InsertInvocation;
 import sothoth.ocean.repository.handler.InsertResult;
-import sothoth.ocean.repository.handler.Invocation;
 import sothoth.ocean.repository.handler.ListInvocation;
 import sothoth.ocean.repository.handler.ListResult;
 import sothoth.ocean.repository.handler.MGetInvocation;
@@ -80,6 +80,12 @@ public class RedisHandler implements RepositoryHandler
 
         RedisData redisData = convert2RedisData(invocation);
         template.invalidKey(redisData.getId());
+    }
+
+    @Override
+    public void bulkSave(HandlerContainer container, BulkSaveInvocation invocation)
+    {
+        container.fireBulkSave(invocation);
     }
 
     @Override
