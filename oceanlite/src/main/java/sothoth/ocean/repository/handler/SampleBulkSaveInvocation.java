@@ -1,25 +1,23 @@
 package sothoth.ocean.repository.handler;
 
-import meta.common.util.Pair;
-
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 public class SampleBulkSaveInvocation implements BulkSaveInvocation
 {
     private final Class<?> javaType;
-    private final List<Pair<Object, Object>> pairList = new ArrayList<>();
+    private final Map<Object, Object> map = new HashMap<>();
 
-    public SampleBulkSaveInvocation(Class<?> javaType, List<Pair<Object, Object>> pairList)
+    public SampleBulkSaveInvocation(Class<?> javaType, Map<Object, Object> map)
     {
         this.javaType = javaType;
-        this.pairList.addAll(pairList);
+        this.map.putAll(map);
     }
 
     @Override
-    public List<Pair<Object, Object>> pairList()
+    public Map<Object, Object> map()
     {
-        return pairList;
+        return Map.of();
     }
 
     @Override

@@ -1,6 +1,5 @@
 package sothoth.ocean.repository;
 
-import meta.common.util.Pair;
 import meta.common.util.debug.Validators;
 import sothoth.ocean.repository.handler.CountResult;
 import sothoth.ocean.repository.handler.GetResult;
@@ -67,9 +66,9 @@ public class SampleRepository implements CommonRepository
     }
 
     @Override
-    public void bulkSave(List<Pair<Object, Object>> pairs)
+    public void bulkSave(Map<Object, Object> map)
     {
-        this.invoker.bulkSave(new SampleBulkSaveInvocation(entityMeta.getJavaType(), pairs));
+        this.invoker.bulkSave(new SampleBulkSaveInvocation(entityMeta.getJavaType(), map));
     }
 
     @Override

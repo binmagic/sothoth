@@ -1,7 +1,5 @@
 package sothoth.ocean.repository;
 
-import meta.common.util.Pair;
-
 import java.util.List;
 import java.util.Map;
 
@@ -31,7 +29,7 @@ public interface Repository<K, T>
     /**
      * 批量保存
      */
-    void bulkSave(List<Pair<K, T>> pairList);
+    void bulkSave(Map<K, T> map);
 
     /**
      * 插入实体

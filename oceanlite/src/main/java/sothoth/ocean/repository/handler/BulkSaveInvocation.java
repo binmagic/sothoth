@@ -1,13 +1,11 @@
 package sothoth.ocean.repository.handler;
 
-import meta.common.util.Pair;
-
-import java.util.List;
+import java.util.Map;
 
 public interface BulkSaveInvocation extends Invocation
 {
     /**
-     * pair(id, entity)
+     * map(id, value)
      */
-    List<Pair<Object, Object>> pairList();
+    Map<Object, Object> map();
 }
