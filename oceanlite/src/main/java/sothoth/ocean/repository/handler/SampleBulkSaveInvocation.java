@@ -17,7 +17,7 @@ public class SampleBulkSaveInvocation implements BulkSaveInvocation
     @Override
     public Map<Object, Object> map()
     {
-        return Map.of();
+        return map;
     }
 
     @Override
