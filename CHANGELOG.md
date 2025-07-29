@@ -10,6 +10,9 @@
 - 复合cache及存储选择的支持
 - 表的关连性的设计 [是否要做未知]
 - marshall, unmarshall 预研
+-------------------
+## 0.0.8-SNAPSHOT
+1. 为支持social事务，repository修改insert相关的接口，分段提交。
 
 -------------------
 ## 0.0.5-SNAPSHOT
