@@ -10,7 +10,7 @@ public abstract class Task implements Runnable
     private final String key;
     private volatile TaskQueue taskQueue;
     // private long createTime;
-    // private long startTime;
+    private long startTime;
     // private long endTime;
 
     public Task(String key)
@@ -22,7 +22,7 @@ public abstract class Task implements Runnable
     @Override
     public final void run()
     {
-        // startTime = System.currentTimeMillis();
+        startTime = System.currentTimeMillis();
         try
         {
             if (runnable())
@@ -82,5 +82,10 @@ public abstract class Task implements Runnable
     public String getKey()
     {
         return key;
+    }
+
+    public long getStartTime()
+    {
+        return startTime;
     }
 }

@@ -6,9 +6,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class TaskQueue
 {
-    private Executor executor;
-    private ConcurrentLinkedQueue<Task> queue = new ConcurrentLinkedQueue<>();
-    private AtomicBoolean isRunning = new AtomicBoolean(false);
+    private final Executor executor;
+    private final ConcurrentLinkedQueue<Task> queue = new ConcurrentLinkedQueue<>();
+    private final AtomicBoolean isRunning = new AtomicBoolean(false);
 
     public TaskQueue(Executor executor)
     {
@@ -29,7 +29,7 @@ public class TaskQueue
         }
     }
 
-    private Runnable execNext()
+    private void execNext()
     {
         Runnable next = this.queue.peek();
         if (next != null)
@@ -46,7 +46,6 @@ public class TaskQueue
                 executor.execute(next);
             }
         }
-        return next;
     }
 
     void dequeue()
@@ -58,5 +57,20 @@ public class TaskQueue
     int size()
     {
         return queue.size();
+    }
+
+    public boolean isRunning()
+    {
+        return isRunning.get();
+    }
+
+    /**
+     * Get the first task in the queue without removing it.
+     *
+     * @return the first task or null if the queue is empty.
+     */
+    public Task firstTask()
+    {
+        return this.queue.peek();
     }
 }

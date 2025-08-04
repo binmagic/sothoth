@@ -13,6 +13,7 @@
 -------------------
 ## 0.0.8-SNAPSHOT
 1. 为支持social事务，repository修改insert相关的接口，分段提交。
+2. sothoth.concurrent增加一些查询方法，方便监控数据采集。
 
 -------------------
 ## 0.0.5-SNAPSHOT
