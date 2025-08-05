@@ -6,10 +6,13 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.IntSummaryStatistics;
+import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -118,14 +121,6 @@ public class AsyncActuator implements SerializedRunnableExecutor
     }
 
     /**
-     * 查询当前队列里所有待处理任务的统计信息
-     */
-    public IntSummaryStatistics taskQueueSummary()
-    {
-        return Arrays.stream(taskQueues).mapToInt(TaskQueue::size).summaryStatistics();
-    }
-
-    /**
      * 查询耗时任务队列里有多少个任务
      *
      * @param queueKey 队列的key，用来计算索引
@@ -177,5 +172,41 @@ public class AsyncActuator implements SerializedRunnableExecutor
         {
             runnable.run();
         }
+    }
+
+    /**
+     * 查询当前队列里所有待处理任务的统计信息
+     */
+    public IntSummaryStatistics taskQueueSummary()
+    {
+        return Arrays.stream(taskQueues).mapToInt(TaskQueue::size).summaryStatistics();
+    }
+
+    private List<Task> getExecutingTasks(TaskQueue[] taskQueues)
+    {
+        return Arrays.stream(taskQueues).filter(TaskQueue::isRunning).map(TaskQueue::firstTask).filter(Objects::nonNull).collect(Collectors.toList());
+    }
+
+    /**
+     * 查询当前普通任务队列里，正在执行的任务
+     */
+    public List<Task> getExecutingTasks()
+    {
+        return getExecutingTasks(taskQueues);
+    }
+
+    /**
+     * 查询当前慢任务队列里，正在执行的任务
+     */
+    public List<Task> getExecutingSlowTasks()
+    {
+        return getExecutingTasks(slowTaskQueues);
+    }
+
+    public List<Task> getAllExecutingTasks()
+    {
+        List<Task> executingTasks = getExecutingTasks(taskQueues);
+        executingTasks.addAll(getExecutingTasks(slowTaskQueues));
+        return executingTasks;
     }
 }
