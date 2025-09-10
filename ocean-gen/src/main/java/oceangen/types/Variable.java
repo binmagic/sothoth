@@ -1,7 +1,6 @@
 package oceangen.types;
 
 import oceangen.Utils;
-
 import oceangen.visitor.TypeName;
 import org.w3c.dom.Element;
 
@@ -9,9 +8,10 @@ public class Variable
 {
     protected String name;
     protected String type;
+    protected String defaultValue;
     protected String keyType;
     protected String valueType;
-    protected String descrition;
+    protected String description;
 
     protected Type variableType;
     protected boolean id;
@@ -27,9 +27,13 @@ public class Variable
     {
         this.name = Utils.makeStrStartWithLowerCase(element.getAttribute("name").trim());
         this.type = element.getAttribute("type").trim();
+        if (element.hasAttribute("default"))
+        {
+            this.defaultValue = element.getAttribute("default").trim();
+        }
         this.keyType = element.getAttribute("key").trim();
         this.valueType = element.getAttribute("value").trim();
-
+        this.description = element.getAttribute("description").trim();
         verifyName();
     }
 
@@ -41,6 +45,11 @@ public class Variable
     public String typeName()
     {
         return this.type;
+    }
+
+    public String getDefaultValue()
+    {
+        return this.defaultValue;
     }
 
     public Type getType()

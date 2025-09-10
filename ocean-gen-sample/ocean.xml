@@ -2,8 +2,9 @@
     <package parent="sothoth.test"/>
     
     <bean name="AccountData">
-        <variable name="roleId" type="long"/>
-        <variable name="createTime" type="int"/>
+        <variable name="roleId" type="long" default="1L"/>
+        <variable name="createTime" type="int" default="(int)(System.currentTimeMillis() / 1000)"/>
+        <variable name="regionName" type="string" default="China"/>
         <variable name="friendList" type="list" value="string"/>
     </bean>
     

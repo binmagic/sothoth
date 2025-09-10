@@ -381,6 +381,7 @@ public final class OceanGenManager
             }
         }
         beanMetaData.put("variablesDefinitions", variablesDefinitions);
+        beanMetaData.put("variables", bean.getVariables().values());
 
         List<String> getters = new ArrayList<>();
         for (Map.Entry<String, Variable> e : bean.getVariables().entrySet())

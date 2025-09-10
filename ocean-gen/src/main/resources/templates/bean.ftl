@@ -39,6 +39,15 @@ public final class ${beanName} extends Bean implements ValueMap<#if isId>, sotho
 
     public ${beanName}()
     {
+    <#list variables as var>
+      <#if var.defaultValue??>
+        <#if var.typeName() == "string">
+          this.${var.name} = "${var.defaultValue}";
+        <#else>
+          this.${var.name} = ${var.defaultValue};
+        </#if>
+      </#if>
+    </#list>
     }
 
     public ${beanName}(Bean parent, String fieldName, Object extra)
