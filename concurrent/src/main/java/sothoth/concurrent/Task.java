@@ -41,11 +41,7 @@ public abstract class Task implements Runnable
         finally
         {
             done();
-            if (taskQueue == null)
-            {
-                LOGGER.debug("[Task的队列引用为空][key={}][this={}]", key, this);
-            }
-            else
+            if (taskQueue != null)
             {
                 taskQueue.dequeue();
             }

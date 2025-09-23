@@ -1,5 +1,7 @@
 package sothoth.concurrent;
 
+import meta.common.util.TimeUtils;
+
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -7,6 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class TaskQueue
 {
     private final Executor executor;
+    private long lastActiveTime;
     private final ConcurrentLinkedQueue<Task> queue = new ConcurrentLinkedQueue<>();
     private final AtomicBoolean isRunning = new AtomicBoolean(false);
 
@@ -20,6 +23,7 @@ public class TaskQueue
      */
     public void enqueue(Task task)
     {
+        lastActiveTime = TimeUtils.timeMills();
         task.setTaskQueue(this);
         this.queue.offer(task);
 
@@ -72,5 +76,10 @@ public class TaskQueue
     public Task firstTask()
     {
         return this.queue.peek();
+    }
+
+    public long getLastActiveTime()
+    {
+        return lastActiveTime;
     }
 }
