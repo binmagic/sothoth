@@ -35,6 +35,7 @@
         <freemarker.version>2.3.30</freemarker.version>
         <commons.collections4.version>4.4</commons.collections4.version>
         <lombok.version>1.18.32</lombok.version>
+        <micrometer-registry-prometheus.version>1.10.2</micrometer-registry-prometheus.version>
     </properties>
     
     <dependencyManagement>
@@ -171,6 +172,11 @@
                 <scope>provided</scope>
             </dependency>
             
+            <dependency>
+                <groupId>io.micrometer</groupId>
+                <artifactId>micrometer-registry-prometheus</artifactId>
+                <version>${micrometer-registry-prometheus.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
