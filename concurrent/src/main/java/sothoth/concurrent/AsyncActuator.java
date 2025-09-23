@@ -27,7 +27,8 @@ public class AsyncActuator implements SerializedRunnableExecutor
     private ExecutorService taskExecutor;
     private ScheduledExecutorService scheduledExecutorService;
     private final AtomicInteger taskIndex = new AtomicInteger();
-    private int cleanPeriod = 10;
+    private int cleanPeriod = 2;
+    private int emptyTaskCleanTime = 5;
     private Map<String, TaskQueue> taskQueueMap = new java.util.concurrent.ConcurrentHashMap<>();
     private Map<String, TaskQueue> slowTaskQueueMap = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -48,7 +49,7 @@ public class AsyncActuator implements SerializedRunnableExecutor
         for (Map.Entry<String, TaskQueue> entry : taskQueueMap.entrySet())
         {
             taskQueueMap.computeIfPresent(entry.getKey(), (k, v) -> {
-                if (v.size() <= 0 && v.getLastActiveTime() < TimeUtils.timeMills() - TimeUnit.MINUTES.toMillis(1))
+                if (v.size() <= 0 && v.getLastActiveTime() < TimeUtils.timeMills() - TimeUnit.MINUTES.toMillis(emptyTaskCleanTime))
                 {   // 超过1分钟没有新任务进来，并且队列里没有任务了，就删除这个队列
                     return null;
                 }
@@ -61,7 +62,7 @@ public class AsyncActuator implements SerializedRunnableExecutor
     {
         this.taskExecutor = executor;
         scheduledExecutorService = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("empty-task-queue-clean-thread"));
-        scheduledExecutorService.scheduleAtFixedRate(this::cleaEmptyTaskQueue, cleanPeriod, cleanPeriod, TimeUnit.SECONDS);
+        scheduledExecutorService.scheduleAtFixedRate(this::cleaEmptyTaskQueue, cleanPeriod, cleanPeriod, TimeUnit.MINUTES);
     }
 
     public void init(int taskQueueNum, int slowTaskQueueNum)
