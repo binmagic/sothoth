@@ -38,14 +38,14 @@ public class AsyncActuator implements SerializedRunnableExecutor
     private ReadWriteLock rwLockForRemoveInactiveEmptyQueue = new java.util.concurrent.locks.ReentrantReadWriteLock();//保护队列map的删除过程
     private ReadWriteLock rwLockForRemoveInactiveEmptySlowQueue = new java.util.concurrent.locks.ReentrantReadWriteLock();//保护队列map的删除过程
 
-    private TaskQueue getOrCreateTaskQueue(Object key, boolean slow)
+    private void getOrCreateTaskQueueAndEnqueue(Object key, boolean slow, Task task)
     {
         Map<String, TaskQueue> map = slow ? slowTaskQueueMap : taskQueueMap;
         ReadWriteLock rwLock = slow ? rwLockForRemoveInactiveEmptySlowQueue : rwLockForRemoveInactiveEmptyQueue;
         rwLock.readLock().lock();
         try
         {
-            return map.computeIfAbsent(key.toString(), k -> new TaskQueue(taskExecutor));
+            map.computeIfAbsent(key.toString(), k -> new TaskQueue(taskExecutor)).enqueue(task);
         }
         finally
         {
@@ -122,7 +122,7 @@ public class AsyncActuator implements SerializedRunnableExecutor
         }
         else
         {
-            getOrCreateTaskQueue(queueKey, slow).enqueue(task);
+            getOrCreateTaskQueueAndEnqueue(queueKey, slow, task);
         }
     }
 
