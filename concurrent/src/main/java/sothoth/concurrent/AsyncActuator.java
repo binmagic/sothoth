@@ -34,6 +34,8 @@ public class AsyncActuator implements SerializedRunnableExecutor
     private int emptyTaskQueueCleanTime = 5;
     private Map<String, TaskQueue> taskQueueMap = new java.util.concurrent.ConcurrentHashMap<>();
     private Map<String, TaskQueue> slowTaskQueueMap = new java.util.concurrent.ConcurrentHashMap<>();
+    private int maxQueueSize = 0;
+    private int maxSlowQueueSize = 0;
 
     private ReadWriteLock rwLockForRemoveInactiveEmptyQueue = new java.util.concurrent.locks.ReentrantReadWriteLock();//保护队列map的删除过程
     private ReadWriteLock rwLockForRemoveInactiveEmptySlowQueue = new java.util.concurrent.locks.ReentrantReadWriteLock();//保护队列map的删除过程
@@ -61,13 +63,24 @@ public class AsyncActuator implements SerializedRunnableExecutor
 
     private void doCleanEmptyQueue(Map<String, TaskQueue> taskQueueMap, ReadWriteLock rwLock)
     {   //先收集要删除的key，避免长时间占用读锁
+        AtomicInteger maxSize = new AtomicInteger();
         Set<String> removedKeys = new HashSet<>();
         taskQueueMap.entrySet().iterator().forEachRemaining(entry -> {
+            maxSize.set(Math.max(maxSize.get(), entry.getValue().size()));
             if (isInactiveEmptyQueue(entry.getValue()))
             {
                 removedKeys.add(entry.getKey());
             }
         });
+        if (taskQueueMap == this.taskQueueMap)
+        {
+            maxQueueSize = maxSize.get();
+        }
+        else
+        {
+            maxSlowQueueSize = maxSize.get();
+        }
+
         if (removedKeys.isEmpty())
         {
             return;
@@ -286,5 +299,15 @@ public class AsyncActuator implements SerializedRunnableExecutor
         List<Task> executingTasks = getExecutingTasks(taskQueueMap);
         executingTasks.addAll(getExecutingTasks(slowTaskQueueMap));
         return executingTasks;
+    }
+
+    public int getMaxQueueSize()
+    {
+        return maxQueueSize;
+    }
+
+    public int getMaxSlowQueueSize()
+    {
+        return maxSlowQueueSize;
     }
 }
