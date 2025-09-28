@@ -16,6 +16,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.stream.Collectors;
 
@@ -63,10 +64,15 @@ public class AsyncActuator implements SerializedRunnableExecutor
 
     private void doCleanEmptyQueue(Map<String, TaskQueue> taskQueueMap, ReadWriteLock rwLock)
     {   //先收集要删除的key，避免长时间占用读锁
+        AtomicReference<String> maxKey = new AtomicReference<>();
         AtomicInteger maxSize = new AtomicInteger();
         Set<String> removedKeys = new HashSet<>();
         taskQueueMap.entrySet().iterator().forEachRemaining(entry -> {
-            maxSize.set(Math.max(maxSize.get(), entry.getValue().size()));
+            if (maxSize.get() < entry.getValue().size())
+            {
+                maxSize.set(entry.getValue().size());
+                maxKey.set(entry.getKey());
+            }
             if (isInactiveEmptyQueue(entry.getValue()))
             {
                 removedKeys.add(entry.getKey());
@@ -75,10 +81,18 @@ public class AsyncActuator implements SerializedRunnableExecutor
         if (taskQueueMap == this.taskQueueMap)
         {
             maxQueueSize = maxSize.get();
+            if (maxSize.get() != 0)
+            {
+                LOGGER.info("taskQueue common in wait, key={}, size={}", maxKey.get(), maxSize.get());
+            }
         }
         else
         {
             maxSlowQueueSize = maxSize.get();
+            if (maxSize.get() != 0)
+            {
+                LOGGER.info("taskQueue slow in wait, key={}, size={}", maxKey.get(), maxSize.get());
+            }
         }
 
         if (removedKeys.isEmpty())
