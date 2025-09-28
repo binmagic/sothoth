@@ -41,6 +41,8 @@ import sothoth.ocean.base.MongodbConfig;
 import sothoth.ocean.db.Mongodb;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
+import sothoth.ocean.metrics.MeterConst;
+import sothoth.ocean.metrics.OceanMeterManger;
 import sothoth.ocean.tablemodel.HotspotManger;
 import sothoth.ocean.tablemodel.MapChangeMerger;
 import sothoth.ocean.tablemodel.OceanTable;
@@ -231,6 +233,7 @@ public class MongodbClusterOceanDb implements Mongodb
     public long getNextKey(int tableId)
     {
         Document document = database.getCollection(TABLE_IDX).find(eq("id", tableId)).first();
+        OceanMeterManger.metric(MeterConst.QUERY, TABLE_IDX);
         if (document == null)
         {
             return 0;
@@ -242,6 +245,7 @@ public class MongodbClusterOceanDb implements Mongodb
     public long getNextKey(String tableName)
     {
         Document document = database.getCollection(TABLE_IDX).find(eq("id", tableName)).first();
+        OceanMeterManger.metric(MeterConst.QUERY, TABLE_IDX);
         if (document == null)
         {
             return 0;
@@ -254,6 +258,7 @@ public class MongodbClusterOceanDb implements Mongodb
     {
         Document value = new Document().append("id", tableId).append("key", flushingNextKey);
         database.getCollection(TABLE_IDX).replaceOne(eq("id", tableId), value, new ReplaceOptions().upsert(true));
+        OceanMeterManger.metric(MeterConst.UPDATE, TABLE_IDX);
     }
 
     @Override
@@ -261,6 +266,7 @@ public class MongodbClusterOceanDb implements Mongodb
     {
         Document value = new Document().append("id", tableName).append("key", flushingNextKey);
         database.getCollection(TABLE_IDX).replaceOne(eq("id", tableName), value, new ReplaceOptions().upsert(true));
+        OceanMeterManger.metric(MeterConst.UPDATE, TABLE_IDX);
     }
 
     @Override
@@ -297,6 +303,7 @@ public class MongodbClusterOceanDb implements Mongodb
                 }
             }
         }
+        OceanMeterManger.metric(MeterConst.QUERY, name);
         return Collections.unmodifiableList(values);
     }
 
@@ -333,6 +340,7 @@ public class MongodbClusterOceanDb implements Mongodb
         {
             throw new UnsupportedOperationException("应换用findAllBeanNoLock()");
         }
+        OceanMeterManger.metric(MeterConst.QUERY, name);
         return Collections.unmodifiableMap(values);
     }
 
@@ -352,6 +360,7 @@ public class MongodbClusterOceanDb implements Mongodb
     {
         try
         {
+            OceanMeterManger.metric(MeterConst.QUERY, name);
             if (ValueTranslator.isNeedTranslate(clazz))
             {
                 Class<? extends Value<?, ?>> valueClass = ValueTranslator.translateClass(key.getClass(), clazz);
@@ -624,6 +633,7 @@ public class MongodbClusterOceanDb implements Mongodb
             List operations = values.stream().map(bson -> new DeleteOneModel<Document>(bson)).collect(Collectors.toList());
             asyncDataBase.getCollection(tableName).bulkWrite(asyncClientSession, operations, new BulkWriteOptions().ordered(false))
                     .subscribe(getObservableSubscriber());
+            OceanMeterManger.metric(MeterConst.DELETE, tableName);
             if (database2 != null)
             {
                 database2.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
@@ -646,6 +656,7 @@ public class MongodbClusterOceanDb implements Mongodb
             List operations = values.stream().map(bson -> new UpdateOneModel<Document>(bson, Updates.set(SOFT_REMOVE_KEY, true))).collect(Collectors.toList());
             asyncDataBase.getCollection(tableName).bulkWrite(asyncClientSession, operations, new BulkWriteOptions().ordered(false))
                     .subscribe(getObservableSubscriber());
+            OceanMeterManger.metric(MeterConst.UPDATE, tableName);
             if (LOGGER.isDebugEnabled())
             {
                 List<Object> idList = values.stream().map(MongodbClusterOceanDb::getId).collect(Collectors.toList());
@@ -661,6 +672,7 @@ public class MongodbClusterOceanDb implements Mongodb
         tmpCache.entrySet().stream().forEach(entry -> {
             String tableName = entry.getKey();
             List values = entry.getValue();
+            OceanMeterManger.metric(MeterConst.INSERT, tableName);
             if (isFlushDirtyDataFile)
             {
                 asyncDataBase.getCollection(tableName, BsonDocument.class).insertMany(asyncClientSession, values, new InsertManyOptions().ordered(false))
@@ -908,6 +920,7 @@ public class MongodbClusterOceanDb implements Mongodb
     {
         Document value = new Document().append("id", tableName).append("hotKeys", hotKeys);
         database.getCollection("_TableName2HotKeys").replaceOne(eq("id", tableName), value, new ReplaceOptions().upsert(true));
+        OceanMeterManger.metric(MeterConst.UPDATE, tableName);
     }
 
     @Override
@@ -944,6 +957,7 @@ public class MongodbClusterOceanDb implements Mongodb
         MongoCollection<?> collection = database.getCollection("__" + tableName + "_" + "changeTime__", keyValueType);
         collection.createIndex(Indexes.ascending("value"));
         BulkWriteResult bulkWriteResult = collection.bulkWrite(operations, new BulkWriteOptions().ordered(false));
+        OceanMeterManger.metric(MeterConst.UPDATE, tableName);
         LOGGER.debug(bulkWriteResult.toString());
     }
 
@@ -951,6 +965,7 @@ public class MongodbClusterOceanDb implements Mongodb
     public Set<?> loadHotKeysV1(String tableName)
     {
         Document next = database.getCollection("_TableName2HotKeys").find(eq("_id", tableName)).cursor().next();
+        OceanMeterManger.metric(MeterConst.UPDATE, tableName);
         @SuppressWarnings("unchecked") Set<?> hotKeys = new HashSet<>((List<?>)next.get("hotKeys"));
         return hotKeys;
     }
@@ -960,6 +975,7 @@ public class MongodbClusterOceanDb implements Mongodb
     {
         try
         {
+            OceanMeterManger.metric(MeterConst.QUERY, tableName);
             Class keyType;
             Field field;
 
@@ -1017,6 +1033,7 @@ public class MongodbClusterOceanDb implements Mongodb
                 values.put(value.k2, value.value);
             }
         }
+        OceanMeterManger.metric(MeterConst.QUERY, name);
         return values;
     }
 
