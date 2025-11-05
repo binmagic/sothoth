@@ -136,11 +136,6 @@ public class AsyncActuator implements SerializedRunnableExecutor
         init(taskQueueNum, slowTaskQueueNum, Executors.newFixedThreadPool(100, new NameThreadFactory("ocean-unnamed-thread")));
     }
 
-    private TaskQueue createTaskQueue()
-    {
-        return new TaskQueue(taskExecutor);
-    }
-
     private void doAddQueueTask(Object queueKey, Task task, boolean slow)
     {
         if (task.getTaskQueue() != null)
@@ -224,35 +219,6 @@ public class AsyncActuator implements SerializedRunnableExecutor
         return this.taskExecutor;
     }
 
-    /**
-     * 查询耗时任务队列里有多少个任务
-     *
-     * @param queueKey 队列的key，用来计算索引
-     * @return 任务数量
-     */
-    public int getSlowTaskSize(Object queueKey)
-    {
-        return (int)taskQueueMap.values().stream().mapToInt(TaskQueue::size).summaryStatistics().getSum();
-    }
-
-    /**
-     * 查询普通任务队列里有多少个任务
-     *
-     * @param queueKey 队列的key，用来计算索引
-     * @return 任务数量
-     */
-    public int getTaskSize(Object queueKey)
-    {
-        TaskQueue taskQueue = taskQueueMap.computeIfPresent(queueKey.toString(), (k, v) -> v);
-        return taskQueue == null ? 0 : taskQueue.size();
-    }
-
-    private int getTaskSize(Object queueKey, TaskQueue[] taskQueues)
-    {
-        int index = Math.abs(this.hash(queueKey)) % taskQueues.length;
-        return taskQueues[index].size();
-    }
-
     private int hash(Object k)
     {
         int h = 0;
@@ -284,7 +250,7 @@ public class AsyncActuator implements SerializedRunnableExecutor
      */
     public IntSummaryStatistics taskQueueSummary()
     {
-        return taskQueueMap.values().stream().filter(q -> q.size() > 0).mapToInt(TaskQueue::size).summaryStatistics();
+        return taskQueueMap.values().stream().mapToInt(TaskQueue::size).summaryStatistics();
     }
 
     private List<Task> getExecutingTasks(Map<String, TaskQueue> taskQueueMap)
