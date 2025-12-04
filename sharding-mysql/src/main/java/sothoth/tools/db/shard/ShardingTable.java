@@ -12,4 +12,6 @@ public @interface ShardingTable
     ShardingStrategy databaseShardingStrategy();
 
     ShardingStrategy tableShardingStrategy();
+
+    boolean readWriteSplit() default false;//是否读写分离
 }
