@@ -69,6 +69,13 @@ public class PartialUpdate<T>
         return this;
     }
 
+    public PartialUpdate<T> inc(String property, long value)
+    {
+        Validators.requireNotEmpty(property, "property to remove must not be null or empty!");
+        this.propertyUpdates.add(new PropertyUpdate(UpdateCommand.INC, property, value));
+        return this;
+    }
+
     public Class<T> getJavaType()
     {
         return javaType;
@@ -122,6 +129,7 @@ public class PartialUpdate<T>
     public enum UpdateCommand
     {
         SET,
-        DEL
+        DEL,
+        INC
     }
 }
