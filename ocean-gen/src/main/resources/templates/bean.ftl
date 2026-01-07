@@ -18,6 +18,10 @@ import sothoth.ocean.Procedure;
 import sothoth.ocean.base.Change;
 import sothoth.ocean.base.Field;
 import sothoth.ocean.base.Log;
+<#if needSync>
+import sothoth.ocean.db.mongodb.FetchMap;
+</#if>
+import sothoth.ocean.db.mongodb.Modify;
 import sothoth.ocean.db.mongodb.ValueMap;
 import sothoth.ocean.transaction.Transaction;
 import sothoth.ocean.transaction.log.BasicLog;
@@ -25,7 +29,11 @@ import sothoth.ocean.transaction.log.BasicLog;
 import java.util.HashMap;
 import java.util.Map;
 
-public final class ${beanName} extends Bean implements ValueMap<#if isId>, sothoth.ocean.base.WithID</#if>
+<#if needSync>
+public final class ${beanName} extends Bean implements Modify, FetchMap, ValueMap<#if isId>, sothoth.ocean.base.WithID</#if>
+<#else>
+public final class ${beanName} extends Bean implements Modify, ValueMap<#if isId>, sothoth.ocean.base.WithID</#if>
+</#if>
 {
 		<#list enums?keys as key>
     public static final int ${key} = ${enums[key]};
@@ -104,14 +112,6 @@ public final class ${beanName} extends Bean implements ValueMap<#if isId>, sotho
         return oc;
     }
 
-    public Octets modify(Octets oc)
-    {
-        <#list modifyList as modify>
-        ${modify}
-        </#list>
-        return oc;
-    }
-
     @Override
     public Map<String, Object> toValueMap()
     {
@@ -123,14 +123,66 @@ public final class ${beanName} extends Bean implements ValueMap<#if isId>, sotho
     }
 
     @Override
-    public java.util.Map<String, Change> initChanges()
+    public Map<String, Change> initChanges()
     {
-        java.util.Map<String, Change> changesMap = new java.util.HashMap<>();
+        Map<String, Change> changesMap = new HashMap<>();
         <#list changes as change>
         ${change}
         </#list>
         return changesMap;
     }
+
+    @Override
+    public Octets modify(Octets oc)
+    {
+        <#list modifyList as modify>
+        ${modify}
+        </#list>
+        return oc;
+    }
+
+<#if needSync>
+    @Override
+    public Map fetchMap(int mapIndex)
+    {
+        switch (mapIndex)
+        {
+            <#list mapDataList as mapData>
+            case ${mapData.mapIndex}:
+                return get${mapData.mapName}();
+            </#list>
+            default:
+                throw new RuntimeException(String.format("[${beanName}] mapIndex [%s] not found", mapIndex));
+        }
+    }
+
+    public static Bean createMapBean(int mapIndex)
+    {
+        switch (mapIndex)
+        {
+            <#list mapDataList as mapData>
+            case ${mapData.mapIndex}:
+                return new ${mapData.valueType}();
+            </#list>
+            default:
+                throw new RuntimeException(String.format("[${beanName}] mapIndex [%s] not found", mapIndex));
+        }
+    }
+
+    public static Bean createSubMapBean(int index1, int index2)
+    {
+        switch (index1)
+        {
+            <#list mapDataList as mapData>
+            case ${mapData.mapIndex}:
+                return ${mapData.valueType}.createMapBean(index2);
+            </#list>
+            default:
+                throw new RuntimeException(String.format("[${beanName}] mapIndex [%s] not found", index1));
+        }
+    }
+</#if>
+
 
     @Override
     public String toString()

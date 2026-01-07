@@ -8,6 +8,6 @@ package ocean.datasync.singleoperator;
 
 public interface SingleOperate<TK>
 {
-    void add(TK tableKey, int mapIndex, Object mapKey, Object value);
-    void del(TK tableKey, int mapIndex, Object mapKey);
+    void add(TK tableKey, String mapIndex, Object map1Key, Object mapKey, Object value);
+    void del(TK tableKey, String mapIndex, Object map1Key, Object mapKey);
 }
