@@ -1,5 +1,6 @@
 package oceangen.types;
 
+import oceangen.MapData;
 import oceangen.Utils;
 import oceangen.visitor.MetaXmlNode;
 import oceangen.visitor.Visitor;
@@ -8,7 +9,9 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class Bean extends Type
@@ -19,6 +22,8 @@ public class Bean extends Type
     protected Map<String, Variable> variables = new LinkedHashMap<>();
     protected Map<String, Integer> enums = new LinkedHashMap<>();
     protected String use;
+    private List<MapData> mapDataList = new ArrayList<>();
+    private boolean needSync = false;
 
     protected Bean()
     {
@@ -46,6 +51,7 @@ public class Bean extends Type
             }
 
             NodeList children = root.getChildNodes();
+            int mapIndex = 0;
             for (int i = 0; i < children.getLength(); ++i)
             {
                 Node node = children.item(i);
@@ -82,6 +88,23 @@ public class Bean extends Type
                     if (any && !Type.existType(variable.getValueType()))
                     {
                         Type.add(new TypeAny(variable.getValueType()));
+                    }
+                    if ("map".equals(variable.typeName()))
+                    {
+                        MapData mapData = new MapData();
+                        mapData.setMapIndex(mapIndex);
+                        mapIndex++;
+                        String mapName = variable.getName();
+                        mapData.setMapName(Character.toUpperCase(mapName.charAt(0)) + mapName.substring(1));
+                        String mapKeyType = variable.getKeyType();
+                        if ("int".equals(mapKeyType))
+                        {
+                            mapKeyType = "Integer";
+                        }
+                        mapKeyType = Character.toUpperCase(mapKeyType.charAt(0)) + mapKeyType.substring(1);
+                        mapData.setKeyType(mapKeyType);
+                        mapData.setValueType(variable.getValueType());
+                        mapDataList.add(mapData);
                     }
                 }
                 else if ("enum".equalsIgnoreCase(node.getNodeName()))
@@ -179,5 +202,37 @@ public class Bean extends Type
             element.appendChild(vNode);
         }
         root.appendChild(element);
+    }
+
+    public List<MapData> getMapDataList()
+    {
+        return mapDataList;
+    }
+
+    public boolean isNeedSync()
+    {
+        return needSync;
+    }
+
+    public void setNeedSync(boolean needSync, Map<String, Bean> beans)
+    {
+        if (this.needSync == needSync)
+        {
+            return;
+        }
+        this.needSync = needSync;
+        variables.values().forEach(v ->
+        {
+            Bean b = beans.get(v.typeName());
+            if (b != null)
+            {
+                b.setNeedSync(needSync, beans);
+            }
+            Bean vb = beans.get(v.getValueType());
+            if (vb != null)
+            {
+                vb.setNeedSync(needSync, beans);
+            }
+        });
     }
 }

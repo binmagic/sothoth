@@ -113,24 +113,26 @@ public final class Table
         if (dataSyncType)
         {
             Bean bean = OceanGenManager.getInstance().getBean(valueType);
+            bean.setNeedSync(true, beans);
             int mapIndex = 0;
             for (Map.Entry<String, Variable> entry : bean.getVariables().entrySet())
             {
-                if ("map".equals(entry.getValue().typeName()))
+                Variable variable = entry.getValue();
+                if ("map".equals(variable.typeName()))
                 {
                     MapData mapData = new MapData();
                     mapData.setMapIndex(mapIndex);
                     mapIndex++;
-                    String mapName = entry.getValue().getName();
+                    String mapName = variable.getName();
                     mapData.setMapName(Character.toUpperCase(mapName.charAt(0)) + mapName.substring(1));
-                    String mapKeyType = entry.getValue().getKeyType();
+                    String mapKeyType = variable.getKeyType();
                     if ("int".equals(mapKeyType))
                     {
                         mapKeyType = "Integer";
                     }
                     mapKeyType = Character.toUpperCase(mapKeyType.charAt(0)) + mapKeyType.substring(1);
                     mapData.setKeyType(mapKeyType);
-                    mapData.setValueType(entry.getValue().getValueType());
+                    mapData.setValueType(variable.getValueType());
                     mapDataList.add(mapData);
                 }
             }
