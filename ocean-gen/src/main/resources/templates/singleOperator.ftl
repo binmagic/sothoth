@@ -3,31 +3,27 @@
 <#if packageName?? >
 package ${packageName}.ocean.datasync.singleoperator;
 
-import ${packageName}.ocean.datasync.MultiMapAdapterBase;
 import ${packageName}.ocean.table.${tableName};
+import meta.common.io.Octets;
 import sothoth.ocean.base.Bean;
-<#list mapDataList as mapData>
-import ${packageName}.ocean.bean.${mapData.valueType};
-</#list>
 <#else>
 package ocean.datasync.singleoperator;
 
-import ocean.datasync.MultiMapAdapterBase;
 import ocean.table.${tableName};
+import common.Octets;
 import ocean.Bean;
-<#list mapDataList as mapData>
-import ocean.bean.${mapData.valueType};
-</#list>
 </#if>
+import sothoth.ocean.db.mongodb.FetchMap;
+import sothoth.ocean.db.mongodb.Modify;
 
 import java.util.Map;
 
-public final class ${className} extends MultiMapAdapterBase implements SingleOperate<${tableKeyType}>
+public final class ${className} implements SingleOperate<${tableKeyType}>
 {
     public static final ${className} INSTANCE = new ${className}();
 
     @Override
-    public void add(${tableKeyType} tableKey, int mapIndex, Object mapKey, Object value)
+    public void add(${tableKeyType} tableKey, String mapIndex, Object map1Key, Object mapKey, Object value)
     {
         ${tableValueBoxingName} data = ${tableName}.get(tableKey);
         if (data == null)
@@ -35,57 +31,64 @@ public final class ${className} extends MultiMapAdapterBase implements SingleOpe
             data = new ${tableValueBoxingName}();
             ${tableName}.add(tableKey, data);
         }
-        Map map = fetchMap(data, mapIndex);
-        if (!map.containsKey(mapKey))
+        String[] indexes = mapIndex.split("-");
+        if (indexes.length == 1)
         {
-            map.put(mapKey, createBean(mapIndex, value));
-            return;
+            int index = Integer.parseInt(indexes[0]);
+            Map map = data.fetchMap(index);
+            if (!map.containsKey(mapKey))
+            {
+                Bean bean = ${tableValueBoxingName}.createMapBean(index);
+                bean.unmarshal((Octets)value);
+                map.put(mapKey, bean);
+                return;
+            }
+            ((Modify)map.get(mapKey)).modify((meta.common.io.Octets)value);
         }
-        switch (mapIndex)
+        else
         {
-            <#list mapDataList as mapData>
-            case ${mapData.mapIndex}:
-                ((${mapData.valueType})map.get(mapKey)).modify(<#if packageName?? >(meta.common.io.Octets)<#else>(common.Octets)</#if>value);
-                break;
-            </#list>
+            int index1 = Integer.parseInt(indexes[0]);
+            int index2 = Integer.parseInt(indexes[1]);
+            Map map1 = data.fetchMap(index1);
+            Object map1Obj = map1.get(map1Key);
+            Map map2 = ((FetchMap)map1Obj).fetchMap(index2);
+            if (!map2.containsKey(mapKey))
+            {
+                Bean bean = ${tableValueBoxingName}.createSubMapBean(index1, index2);
+                bean.unmarshal((Octets)value);
+                map2.put(mapKey, bean);
+                return;
+            }
+            ((Modify)map2.get(mapKey)).modify((Octets)value);
         }
     }
 
     @Override
-    public void del(${tableKeyType} tableKey, int mapIndex, Object mapKey)
+    public void del(${tableKeyType} tableKey, String mapIndex, Object map1Key, Object mapKey)
     {
         ${tableValueBoxingName} data = ${tableName}.get(tableKey);
         if (data == null)
         {
             return;
         }
-        fetchMap(data, mapIndex).remove(mapKey);
-    }
-
-    private Map fetchMap(${tableValueBoxingName} data, int mapIndex)
-    {
-        switch (mapIndex)
+        String[] indexes = mapIndex.split("-");
+        if (indexes.length == 1)
         {
-            <#list mapDataList as mapData>
-            case ${mapData.mapIndex}:
-                return data.get${mapData.mapName}();
-            </#list>
-            default:
-                throw new RuntimeException(String.format("[${className}] mapIndex [%s] not found", mapIndex));
+            int index = Integer.parseInt(indexes[0]);
+            data.fetchMap(index).remove(mapKey);
         }
-    }
-
-    @Override
-    protected Bean createInitialBean(int mapIndex)
-    {
-        switch (mapIndex)
+        else
         {
-            <#list mapDataList as mapData>
-            case ${mapData.mapIndex}:
-                return new ${mapData.valueType}();
-            </#list>
-            default:
-                throw new RuntimeException(String.format("[${className}] mapIndex [%s] not found", mapIndex));
+            int index1 = Integer.parseInt(indexes[0]);
+            int index2 = Integer.parseInt(indexes[1]);
+            Map map1 = data.fetchMap(index1);
+            Object map1Obj = map1.get(map1Key);
+            if (map1Obj == null)
+            {
+                return;
+            }
+            Map map2 = ((FetchMap)map1Obj).fetchMap(index2);
+            map2.remove(mapKey);
         }
     }
 
