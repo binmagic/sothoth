@@ -490,6 +490,8 @@ public final class OceanGenManager
             assigns.addAll(Utils.splitGenCode(gen.genCode()));
         });
         beanMetaData.put("assigns", assigns);
+        beanMetaData.put("mapDataList", bean.getMapDataList());
+        beanMetaData.put("needSync", bean.isNeedSync());
 
         String path = dir + "bean/" + bean.getName() + ".java";
         File file = new File(path);
