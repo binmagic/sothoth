@@ -52,6 +52,11 @@ public interface Repository<K, T>
      */
     T get(K id);
 
+    /**
+     * 获取实体，在事务结束会去对比版本号
+     */
+    T getAndVersionCheck(K id);
+
     default Map<K, T> mGet(K... ids)
     {
         return mGet(List.of(ids));

@@ -75,6 +75,12 @@ public interface CommonRepository extends Repository<Object, Object>
         }
 
         @Override
+        public Object getAndVersionCheck(Object id)
+        {
+            return null;
+        }
+
+        @Override
         public Map<Object, Object> mGet(List<Object> ids)
         {
             return Collections.emptyMap();

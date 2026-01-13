@@ -115,6 +115,17 @@ public class SampleRepository implements CommonRepository
     }
 
     @Override
+    public Object getAndVersionCheck(Object o)
+    {
+        GetResult result = this.invoker.get(new SampleGetInvocation(o, entityMeta.getJavaType()));
+        if (result == null)
+        {
+            return null;
+        }
+        return result.getEntity();
+    }
+
+    @Override
     public Map<Object, Object> mGet(List<Object> ids)
     {
         MGetResult result = this.invoker.mGet(new SampleMGetInvocation(ids, entityMeta.getJavaType()));
