@@ -55,6 +55,7 @@ public final class Table
         this.secondKeyType = isDoubleKeys ? element.getAttribute("key").split(",")[1] : null;
 
         this.valueType = element.getAttribute("value");
+        OceanGenManager.getInstance().getTableValueBean().add(this.valueType);
         this.persist = persistChange.change(element.getAttribute("persist").toLowerCase());
         Set<String> persistTypeSet = Set.of("memory", "file", "session", "local", "mongodb");
         if (!persistTypeSet.contains(persist))

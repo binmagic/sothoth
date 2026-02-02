@@ -92,4 +92,16 @@ public final class ${className} implements SingleOperate<${tableKeyType}>
         }
     }
 
+    @Override
+    public void modifyNonMapField(Long tableKey, Object tableValue)
+    {
+        ${tableValueBoxingName} data = ${tableName}.get(tableKey);
+        if (data == null)
+        {
+            data = new ${tableValueBoxingName}();
+            ${tableName}.add(tableKey, data);
+        }
+        data.modifyNonMap((meta.common.io.Octets)tableValue);
+    }
+
 }

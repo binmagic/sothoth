@@ -10,4 +10,5 @@ public interface SingleOperate<TK>
 {
     void add(TK tableKey, String mapIndex, Object map1Key, Object mapKey, Object value);
     void del(TK tableKey, String mapIndex, Object map1Key, Object mapKey);
+    void modifyNonMapField(TK tableKey, Object tableValue);
 }

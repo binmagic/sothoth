@@ -141,6 +141,16 @@ public final class ${beanName} extends Bean implements Modify, ValueMap<#if isId
         return oc;
     }
 
+<#if modifyNonMap>
+    public Octets modifyNonMap(Octets oc)
+    {
+        <#list modifyNonMapList as modify>
+        ${modify}
+        </#list>
+        return oc;
+    }
+</#if>
+
 <#if needSync>
     @Override
     public Map fetchMap(int mapIndex)

@@ -57,6 +57,7 @@ public final class OceanGenManager
     private Map<String, Table> tables = new HashMap<>();
     private Map<Integer, Table> id2table = new HashMap<>();
     private Map<String, Bean> beans = new HashMap<>();
+    private Set<String> tableValueBean = new HashSet<>();
     private boolean isOceanLite = false;
     private boolean isOnlyMemory = false;
     Configuration cfg = null;
@@ -492,6 +493,22 @@ public final class OceanGenManager
         beanMetaData.put("assigns", assigns);
         beanMetaData.put("mapDataList", bean.getMapDataList());
         beanMetaData.put("needSync", bean.isNeedSync());
+        boolean modifyNonMap = false;
+        if (bean.isNeedSync() && tableValueBean.contains(bean.getName()))
+        {
+            modifyNonMap = true;
+            List<String> modifyNonMapList = new ArrayList<>();
+            bean.getVariables().forEach((key, value) -> {
+                if (!value.isId() && !value.typeName().equals("map"))
+                {
+                    SimpleGenerator simpleGenerator = new SimpleGenerator();
+                    value.getType().accept(new Modify(key, simpleGenerator));
+                    modifyNonMapList.addAll(Utils.splitGenCode(simpleGenerator.genCode()));
+                }
+            });
+            beanMetaData.put("modifyNonMapList", modifyNonMapList);
+        }
+        beanMetaData.put("modifyNonMap", modifyNonMap);
 
         String path = dir + "bean/" + bean.getName() + ".java";
         File file = new File(path);
@@ -803,6 +820,11 @@ public final class OceanGenManager
     public Bean getBean(String name)
     {
         return beans.get(name);
+    }
+
+    public Set<String> getTableValueBean()
+    {
+        return tableValueBean;
     }
 
 }
