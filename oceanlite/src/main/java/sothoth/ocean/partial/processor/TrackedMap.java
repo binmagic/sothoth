@@ -5,12 +5,12 @@ import sothoth.ocean.repository.PartialUpdate;
 import java.util.HashMap;
 import java.util.Map;
 
-public class TrackedMap<K, V>
+public class TrackedMap<K, V, PV>
 {
     protected final String path;
     protected final PartialUpdate<?> update;
 
-    private final Map<K, V> map = new HashMap<>();
+    private final Map<K, PV> map = new HashMap<>();
 
     public TrackedMap(String path, PartialUpdate<?> update)
     {
@@ -18,7 +18,7 @@ public class TrackedMap<K, V>
         this.update = update;
     }
 
-    public V get(K key)
+    public PV get(K key)
     {
         if (!map.containsKey(key))
         {
@@ -27,7 +27,7 @@ public class TrackedMap<K, V>
         return map.get(key);
     }
 
-    protected V newInstance(K key)
+    protected PV newInstance(K key)
     {
         throw new RuntimeException("Not implemented");
     }

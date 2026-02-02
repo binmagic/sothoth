@@ -294,22 +294,23 @@ public class PartialTrackedProcessor extends AbstractProcessor
         DeclaredType declared = (DeclaredType)node.mirror;
         List<? extends TypeMirror> args = declared.getTypeArguments();
         TypeName keyType = ClassName.get(args.get(0));
-        TypeName valueType;
+        TypeName valueType = ClassName.get(args.get(1));
+        TypeName proxyValueType;
         if (node.valueNode.isMap)
         {
-            valueType = trackedMapType(node.valueNode);
+            proxyValueType = trackedMapType(node.valueNode);
         }
         else
         {
             if (processorUtils.isPojo(args.get(1)))
             {
-                valueType = buildProxy(args.get(1));
+                proxyValueType = buildProxy(args.get(1));
             }
             else
             {
-                valueType = ClassName.get(args.get(1));
+                proxyValueType = ClassName.get(args.get(1));
             }
         }
-        return ParameterizedTypeName.get((ClassName)TRACKED_MAP, keyType, valueType);
+        return ParameterizedTypeName.get(TRACKED_MAP, keyType, valueType, proxyValueType);
     }
 }
