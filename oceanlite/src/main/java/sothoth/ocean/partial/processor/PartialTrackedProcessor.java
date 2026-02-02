@@ -261,7 +261,6 @@ public class PartialTrackedProcessor extends AbstractProcessor
         List<? extends TypeMirror> args = declared.getTypeArguments();
         TypeName keyType = ClassName.get(args.get(0));
 
-
         TypeNode valueNode = node.valueNode;
         if (processorUtils.isPojo(valueNode.mirror)) {
             TypeName proxyName = buildProxy(valueNode.mirror);
