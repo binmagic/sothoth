@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * 使用100个队列分散保存任务，尽量避免前面的任务阻塞后面的任务。
@@ -250,6 +251,10 @@ public class AsyncActuator implements SerializedRunnableExecutor
      */
     public IntSummaryStatistics taskQueueSummary()
     {
+        if (taskQueueMap.isEmpty())
+        {
+            return IntStream.of(0).summaryStatistics();
+        }
         return taskQueueMap.values().stream().mapToInt(TaskQueue::size).summaryStatistics();
     }
 
