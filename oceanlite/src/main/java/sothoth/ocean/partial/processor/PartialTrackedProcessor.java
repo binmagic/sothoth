@@ -40,12 +40,9 @@ import java.util.Set;
 @SupportedSourceVersion(SourceVersion.RELEASE_11)
 public class PartialTrackedProcessor extends AbstractProcessor
 {
-    //    private static final TypeName PATH_BUILDER = ClassName.get("sothoth.ocean.partial.processor", "PathBuilder");
-    //    private static final TypeName TRACKED_MAP = ClassName.get("sothoth.ocean.partial.processor", "TrackedMap");
-    //    private static final TypeName PARTIAL_UPDATE = ClassName.get("sothoth.ocean.repository", "PartialUpdate");
-    private static final TypeName PATH_BUILDER = ClassName.get(PathBuilder.class);
-    private static final TypeName TRACKED_MAP = ClassName.get(TrackedMap.class);
-    private static final TypeName PARTIAL_UPDATE = ClassName.get(PartialUpdate.class);
+    private static final ClassName PATH_BUILDER = ClassName.get(PathBuilder.class);
+    private static final ClassName TRACKED_MAP = ClassName.get(TrackedMap.class);
+    private static final ClassName PARTIAL_UPDATE = ClassName.get(PartialUpdate.class);
 
     private Elements elementUtils;
     private Types typeUtils;
@@ -85,12 +82,12 @@ public class PartialTrackedProcessor extends AbstractProcessor
         final String genName = origin + "Partial";
 
         TypeSpec.Builder clsBuilder = TypeSpec.classBuilder(genName).addModifiers(Modifier.PUBLIC);
+        // 增量数据
+        TypeName partialType = addPartialUpdate(clsBuilder, type);
         // 构造方法
         MethodSpec.Builder rootConstructBuilder = MethodSpec.constructorBuilder().addModifiers(Modifier.PUBLIC)
                                                           .addParameter(ParameterSpec.builder(ClassName.get(Object.class), "id").build())
-                                                          .addStatement("partialUpdate = new PartialUpdate(id, $T.class)", TypeName.get(type.asType()));
-        // 增量数据
-        addPartialUpdate(clsBuilder);
+                                                          .addStatement("partialUpdate = new $T(id, $T.class)", partialType, TypeName.get(type.asType()));
 
         processFields(clsBuilder, rootConstructBuilder, type);
 
@@ -107,18 +104,20 @@ public class PartialTrackedProcessor extends AbstractProcessor
         }
     }
 
-    private void addPartialUpdate(TypeSpec.Builder builder)
+    private TypeName addPartialUpdate(TypeSpec.Builder builder, TypeElement type)
     {
+        TypeName partialType = ParameterizedTypeName.get(PARTIAL_UPDATE, TypeName.get(type.asType()));
         // partialUpdate对象, get方法
-        FieldSpec trackerField = FieldSpec.builder(PARTIAL_UPDATE, "partialUpdate", Modifier.PRIVATE).build();
+        FieldSpec trackerField = FieldSpec.builder(partialType, "partialUpdate", Modifier.PRIVATE).build();
         builder.addField(trackerField);
 
-        MethodSpec getPartialUpdate = MethodSpec.methodBuilder("getPartialUpdate").addModifiers(Modifier.PUBLIC).returns(PARTIAL_UPDATE)
+        MethodSpec getPartialUpdate = MethodSpec.methodBuilder("getPartialUpdate").addModifiers(Modifier.PUBLIC).returns(partialType)
                                               .addStatement("return partialUpdate").build();
         builder.addMethod(getPartialUpdate);
 
         FieldSpec pathField = FieldSpec.builder(String.class, "path", Modifier.PRIVATE, Modifier.FINAL).initializer("$S", "").build();
         builder.addField(pathField);
+        return partialType;
     }
 
     private void addGetMethod(TypeSpec.Builder builder, String field, TypeName type)
@@ -245,7 +244,7 @@ public class PartialTrackedProcessor extends AbstractProcessor
         }
         else
         {
-            newInstance = methodReturningProxy(node.valueNode);
+            newInstance = methodReturningProxy(node);
         }
         return TypeSpec.anonymousClassBuilder("$L, partialUpdate", pathExpr).superclass(trackedMapType(node)).addMethod(newInstance).build();
     }
@@ -257,20 +256,36 @@ public class PartialTrackedProcessor extends AbstractProcessor
                        .addParameter(String.class, "key").addStatement("return $L", childMap).build();
     }
 
-    private MethodSpec methodReturningProxy(TypeNode node)
-    {
-        if (processorUtils.isPojo(node.mirror))
-        {
-            TypeName proxyName = buildProxy(node.mirror);
-            return MethodSpec.methodBuilder("newInstance").addAnnotation(Override.class).addModifiers(Modifier.PROTECTED).returns(proxyName)
-                           .addParameter(String.class, "key")
-                           .addStatement("return new $T($T.buildPath(this.path, String.valueOf(key)), partialUpdate)", proxyName, PATH_BUILDER).build();
-        }
-        else
-        {
-            return MethodSpec.methodBuilder("newInstance").addAnnotation(Override.class).addModifiers(Modifier.PROTECTED).returns(ClassName.get(node.mirror))
-                           .addParameter(String.class, "key").addStatement("throw new $T($S)", ClassName.get(RuntimeException.class),
-                                                                           "Unsupported type for TrackedMap: " + node.mirror.toString()).build();
+    private MethodSpec methodReturningProxy(TypeNode node) {
+        DeclaredType declared = (DeclaredType) node.mirror;
+        List<? extends TypeMirror> args = declared.getTypeArguments();
+        TypeName keyType = ClassName.get(args.get(0));
+
+
+        TypeNode valueNode = node.valueNode;
+        if (processorUtils.isPojo(valueNode.mirror)) {
+            TypeName proxyName = buildProxy(valueNode.mirror);
+            return MethodSpec.methodBuilder("newInstance")
+                           .addAnnotation(Override.class)
+                           .addModifiers(Modifier.PROTECTED)
+                           .returns(proxyName)
+                           .addParameter(keyType, "key")
+                           .addStatement(
+                                   "return new $T($T.buildPath(this.path, String.valueOf(key)), partialUpdate)",
+                                   proxyName,
+                                   PATH_BUILDER
+                           )
+                           .build();
+        } else {
+            return MethodSpec.methodBuilder("newInstance")
+                           .addAnnotation(Override.class)
+                           .addModifiers(Modifier.PROTECTED)
+                           .returns(ClassName.get(valueNode.mirror))
+                           .addParameter(keyType, "key")
+                           .addStatement("throw new $T($S)",
+                                         ClassName.get(RuntimeException.class),
+                                         "Unsupported type for TrackedMap: " + valueNode.mirror.toString())
+                           .build();
         }
     }
 

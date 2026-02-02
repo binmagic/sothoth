@@ -32,7 +32,7 @@ public class TrackedMap<K, V>
         throw new RuntimeException("Not implemented");
     }
 
-    public void put(K key, V value)
+    public void put(K key, Object value)
     {
         update.set(PathBuilder.buildPath(path, String.valueOf(key)), value);
     }
@@ -47,9 +47,9 @@ public class TrackedMap<K, V>
         update.del(PathBuilder.buildPath(path));
     }
 
-    public void putAll(Map<K, V> map)
+    public void putAll(Map<K, Object> map)
     {
-        for (Map.Entry<K, V> entry : map.entrySet())
+        for (Map.Entry<K, Object> entry : map.entrySet())
         {
             put(entry.getKey(), entry.getValue());
         }
