@@ -133,7 +133,7 @@ public class Transaction
         }
         else
         {
-            throw new LockOrderException();
+            throw new LockOrderException(lockKey);
         }
         locks.add(lockKey);
         return true;

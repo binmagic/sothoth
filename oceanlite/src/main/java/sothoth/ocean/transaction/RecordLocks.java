@@ -210,7 +210,7 @@ public final class RecordLocks
                     // 如果小于，则表示存在循环等待的可能性，可以触发死锁检测和处理机制。
                     if (ASCENDING ? procedureId < waitingList.peekLast() : procedureId > waitingList.peekLast())
                     {
-                        throw new LockOrderException();
+                        throw new LockOrderException(lockKey);
                     }
                 }
                 waitingList.addLast(procedureId);
@@ -234,7 +234,7 @@ public final class RecordLocks
                 }
                 catch (InterruptedException e)
                 {   //死锁被打断，redo
-                    throw new LockOrderException();
+                    throw new LockOrderException(lockKey);
                 }
                 synchronized (this)
                 {
@@ -266,7 +266,7 @@ public final class RecordLocks
             }
             catch (InterruptedException e)
             {   //死锁被打断，redo
-                throw new LockOrderException();
+                throw new LockOrderException(lockKey);
             }
             synchronized (this)
             {

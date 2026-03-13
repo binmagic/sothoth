@@ -11,9 +11,9 @@ public final class LockOrderException extends RuntimeException
     public static final AtomicLong COUNT = new AtomicLong(0);
     private static final long serialVersionUID = 8671622921249404195L;
 
-    public LockOrderException()
+    public LockOrderException(RecordKey lockKey)
     {
-        COUNT.incrementAndGet();
-        LOGGER.warn("lock exception: " + COUNT.get());
+        long count = COUNT.incrementAndGet();
+        LOGGER.warn("[lock exception][lockKey={}][count={}]", lockKey, count);
     }
 }
