@@ -2,6 +2,7 @@ package sothoth.ocean.repository.test;
 
 import com.google.common.collect.Lists;
 import sothoth.ocean.repository.OptInvocation;
+import sothoth.ocean.repository.handler.BatchDeleteInvocation;
 import sothoth.ocean.repository.handler.BulkSaveInvocation;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
@@ -155,6 +156,12 @@ public class RedisHandler implements RepositoryHandler
 
         RedisData redisData = convert2RedisData(invocation);
         template.invalidKey(redisData.getId());
+    }
+
+    @Override
+    public void batchDelete(HandlerContainer container, BatchDeleteInvocation invocation)
+    {
+        container.fireBatchDelete(invocation);
     }
 
     @Override

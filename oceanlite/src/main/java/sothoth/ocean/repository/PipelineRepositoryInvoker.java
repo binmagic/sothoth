@@ -1,5 +1,6 @@
 package sothoth.ocean.repository;
 
+import sothoth.ocean.repository.handler.BatchDeleteInvocation;
 import sothoth.ocean.repository.handler.BulkSaveInvocation;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
@@ -78,6 +79,12 @@ public class PipelineRepositoryInvoker implements RepositoryInvoker
     public void delete(DeleteInvocation invocation)
     {
         this.pipeline.delete(invocation);
+    }
+
+    @Override
+    public void batchDelete(BatchDeleteInvocation invocation)
+    {
+        this.pipeline.batchDelete(invocation);
     }
 
     @Override

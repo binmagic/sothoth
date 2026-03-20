@@ -2,6 +2,7 @@ package sothoth.ocean.repository;
 
 import meta.common.util.ObjectUtils;
 import meta.common.util.debug.Validators;
+import sothoth.ocean.repository.handler.BatchDeleteInvocation;
 import sothoth.ocean.repository.handler.BulkSaveInvocation;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
@@ -224,6 +225,12 @@ public class SampleHandlerPipeline implements HandlerPipeline
     public void delete(DeleteInvocation invocation)
     {
         this.head.invokeDelete(invocation);
+    }
+
+    @Override
+    public void batchDelete(BatchDeleteInvocation invocation)
+    {
+        this.head.invokeBatchDelete(invocation);
     }
 
     @Override

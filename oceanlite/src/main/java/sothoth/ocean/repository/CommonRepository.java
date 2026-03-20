@@ -93,6 +93,12 @@ public interface CommonRepository extends Repository<Object, Object>
         }
 
         @Override
+        public void batchDelete(List<Object> ids)
+        {
+
+        }
+
+        @Override
         public long count()
         {
             return 0;

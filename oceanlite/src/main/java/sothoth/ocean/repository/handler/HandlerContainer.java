@@ -159,6 +159,29 @@ public class HandlerContainer
         return repositoryHandler.mGet(this, invocation);
     }
 
+    public void fireBatchDelete(BatchDeleteInvocation invocation)
+    {
+        HandlerContainer container = findNext();
+        if (container == null)
+        {
+            return;
+        }
+
+        container.invokeBatchDelete(invocation);
+    }
+
+    public void invokeBatchDelete(BatchDeleteInvocation invocation)
+    {
+        RepositoryHandler repositoryHandler = this.handler;
+        if (repositoryHandler == null)
+        {
+            fireBatchDelete(invocation);
+            return;
+        }
+
+        repositoryHandler.batchDelete(this, invocation);
+    }
+
     public void fireDelete(DeleteInvocation invocation)
     {
         HandlerContainer container = findNext();

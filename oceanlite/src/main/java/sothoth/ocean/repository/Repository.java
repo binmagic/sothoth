@@ -69,6 +69,8 @@ public interface Repository<K, T>
      */
     void delete(K id);
 
+    void batchDelete(List<K> ids);
+
     /**
      * 获取实体数量
      */

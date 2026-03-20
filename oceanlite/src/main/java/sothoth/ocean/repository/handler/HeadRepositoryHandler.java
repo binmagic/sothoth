@@ -53,6 +53,12 @@ public class HeadRepositoryHandler implements RepositoryHandler
     }
 
     @Override
+    public void batchDelete(HandlerContainer container, BatchDeleteInvocation invocation)
+    {
+        container.fireBatchDelete(invocation);
+    }
+
+    @Override
     public CountResult count(HandlerContainer container, CountInvocation invocation)
     {
         return container.fireCount(invocation);

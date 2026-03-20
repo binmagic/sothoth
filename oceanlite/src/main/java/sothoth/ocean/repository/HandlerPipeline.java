@@ -1,5 +1,6 @@
 package sothoth.ocean.repository;
 
+import sothoth.ocean.repository.handler.BatchDeleteInvocation;
 import sothoth.ocean.repository.handler.BulkSaveInvocation;
 import sothoth.ocean.repository.handler.CountInvocation;
 import sothoth.ocean.repository.handler.CountResult;
@@ -44,6 +45,8 @@ public interface HandlerPipeline
     MGetResult mGet(MGetInvocation invocation);
 
     void delete(DeleteInvocation invocation);
+
+    void batchDelete(BatchDeleteInvocation invocation);
 
     CountResult count(CountInvocation invocation);
 

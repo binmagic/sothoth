@@ -43,6 +43,13 @@ public interface RepositoryHandler
      */
     void delete(HandlerContainer container, DeleteInvocation invocation);
 
+
+    /**
+     * 删除
+     *
+     */
+    void batchDelete(HandlerContainer container, BatchDeleteInvocation invocation);
+
     /**
      * 获取数量
      *

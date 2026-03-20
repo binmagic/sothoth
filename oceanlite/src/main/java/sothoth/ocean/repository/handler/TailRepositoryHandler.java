@@ -68,6 +68,12 @@ public class TailRepositoryHandler implements RepositoryHandler
     }
 
     @Override
+    public void batchDelete(HandlerContainer container, BatchDeleteInvocation invocation)
+    {
+
+    }
+
+    @Override
     public CountResult count(HandlerContainer container, CountInvocation invocation)
     {
         //        EntityMeta entityMeta = this.repository.getEntityMeta();

@@ -6,6 +6,7 @@ import sothoth.ocean.repository.handler.GetResult;
 import sothoth.ocean.repository.handler.InsertResult;
 import sothoth.ocean.repository.handler.ListResult;
 import sothoth.ocean.repository.handler.MGetResult;
+import sothoth.ocean.repository.handler.SampleBatchDeleteInvocation;
 import sothoth.ocean.repository.handler.SampleBulkSaveInvocation;
 import sothoth.ocean.repository.handler.SampleCountInvocation;
 import sothoth.ocean.repository.handler.SampleDeleteInvocation;
@@ -140,6 +141,11 @@ public class SampleRepository implements CommonRepository
     public void delete(Object o)
     {
         this.invoker.delete(new SampleDeleteInvocation(o, entityMeta.getJavaType()));
+    }
+
+    public void batchDelete(List<Object> ids)
+    {
+        this.invoker.batchDelete(new SampleBatchDeleteInvocation(ids, entityMeta.getJavaType()));
     }
 
     @Override
