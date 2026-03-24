@@ -34,7 +34,7 @@ import sothoth.ocean.base.MongodbConfig;
 import sothoth.ocean.db.Mongodb;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
-import sothoth.ocean.metrics.MeterConst;
+import sothoth.ocean.metrics.DataOperation;
 import sothoth.ocean.metrics.OceanMeterManger;
 import sothoth.ocean.tablemodel.HotspotManger;
 import sothoth.ocean.tablemodel.MapChangeMerger;
@@ -138,7 +138,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
     public long getNextKey(int tableId)
     {
         Document document = database.getCollection(TABLE_IDX).find(eq("id", tableId)).first();
-        OceanMeterManger.metric(MeterConst.QUERY, TABLE_IDX);
+        OceanMeterManger.metric(DataOperation.QUERY, TABLE_IDX);
         if (document == null)
         {
             return 0;
@@ -150,7 +150,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
     public long getNextKey(String tableName)
     {
         Document document = database.getCollection(TABLE_IDX).find(eq("id", tableName)).first();
-        OceanMeterManger.metric(MeterConst.QUERY, TABLE_IDX);
+        OceanMeterManger.metric(DataOperation.QUERY, TABLE_IDX);
         if (document == null)
         {
             return 0;
@@ -163,7 +163,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
     {
         Document value = new Document().append("id", tableId).append("key", flushingNextKey);
         database.getCollection(TABLE_IDX).replaceOne(eq("id", tableId), value, new ReplaceOptions().upsert(true));
-        OceanMeterManger.metric(MeterConst.UPDATE, TABLE_IDX);
+        OceanMeterManger.metric(DataOperation.UPDATE, TABLE_IDX);
     }
 
     @Override
@@ -171,7 +171,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
     {
         Document value = new Document().append("id", tableName).append("key", flushingNextKey);
         database.getCollection(TABLE_IDX).replaceOne(eq("id", tableName), value, new ReplaceOptions().upsert(true));
-        OceanMeterManger.metric(MeterConst.UPDATE, TABLE_IDX);
+        OceanMeterManger.metric(DataOperation.UPDATE, TABLE_IDX);
     }
 
     @Override
@@ -208,7 +208,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
                 }
             }
         }
-        OceanMeterManger.metric(MeterConst.QUERY, name);
+        OceanMeterManger.metric(DataOperation.QUERY, name);
         return Collections.unmodifiableList(values);
     }
 
@@ -245,7 +245,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
         {
             throw new UnsupportedOperationException("应换用findAllBeanNoLock()");
         }
-        OceanMeterManger.metric(MeterConst.QUERY, name);
+        OceanMeterManger.metric(DataOperation.QUERY, name);
         return Collections.unmodifiableMap(values);
     }
 
@@ -265,7 +265,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
     {
         try
         {
-            OceanMeterManger.metric(MeterConst.QUERY, name);
+            OceanMeterManger.metric(DataOperation.QUERY, name);
             if (ValueTranslator.isNeedTranslate(clazz))
             {
                 Class<? extends Value<?, ?>> valueClass = ValueTranslator.translateClass(key.getClass(), clazz);
@@ -464,7 +464,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
                 if (operations.size() <= maxWriteBatchSize)
                 {
                     database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
-                    OceanMeterManger.metric(MeterConst.DELETE, tableName);
+                    OceanMeterManger.metric(DataOperation.DELETE, tableName);
                     if (LOGGER.isDebugEnabled())
                     {
                         List<Object> idList = values.stream().map(MongodbStandaloneOceanDb::getId).collect(Collectors.toList());
@@ -476,7 +476,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
                     splitBatchBulk(operations, (subList) -> {
                         // 处理一批
                         database.getCollection(tableName).bulkWrite(subList, new BulkWriteOptions().ordered(false));
-                        OceanMeterManger.metric(MeterConst.DELETE, tableName);
+                        OceanMeterManger.metric(DataOperation.DELETE, tableName);
                         if (LOGGER.isDebugEnabled())
                         {
                             List<Object> idList = new ArrayList<>();
@@ -516,7 +516,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
                 if (operations.size() <= maxWriteBatchSize)
                 {
                     database.getCollection(tableName).bulkWrite(operations, new BulkWriteOptions().ordered(false));
-                    OceanMeterManger.metric(MeterConst.UPDATE, tableName);
+                    OceanMeterManger.metric(DataOperation.UPDATE, tableName);
                     if (LOGGER.isDebugEnabled())
                     {
                         List<Object> idList = values.stream().map(MongodbStandaloneOceanDb::getId).collect(Collectors.toList());
@@ -528,7 +528,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
                     splitBatchBulk(operations, (subList) -> {
                         // 处理一批
                         database.getCollection(tableName).bulkWrite(subList, new BulkWriteOptions().ordered(false));
-                        OceanMeterManger.metric(MeterConst.UPDATE, tableName);
+                        OceanMeterManger.metric(DataOperation.UPDATE, tableName);
                         if (LOGGER.isDebugEnabled())
                         {
                             List<Object> idList = new ArrayList<>();
@@ -567,7 +567,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
                 if (values.size() <= maxWriteBatchSize)
                 {
                     collection.insertMany(values, new InsertManyOptions().ordered(false));
-                    OceanMeterManger.metric(MeterConst.INSERT, tableName);
+                    OceanMeterManger.metric(DataOperation.INSERT, tableName);
                     if (LOGGER.isDebugEnabled())
                     {
                         List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("tableKey__")).collect(Collectors.toList());
@@ -581,7 +581,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
                     splitBatchBulk(values, (subList) -> {
                         // 处理一批
                         collection.insertMany(subList, new InsertManyOptions().ordered(false));
-                        OceanMeterManger.metric(MeterConst.INSERT, tableName);
+                        OceanMeterManger.metric(DataOperation.INSERT, tableName);
                         if (LOGGER.isDebugEnabled())
                         {
                             List<Object> idList = new ArrayList<>();
@@ -807,7 +807,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
     {
         Document value = new Document().append("id", tableName).append("hotKeys", hotKeys);
         database.getCollection("_TableName2HotKeys").replaceOne(eq("id", tableName), value, new ReplaceOptions().upsert(true));
-        OceanMeterManger.metric(MeterConst.UPDATE, tableName);
+        OceanMeterManger.metric(DataOperation.UPDATE, tableName);
     }
 
     @Override
@@ -844,7 +844,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
         MongoCollection<?> collection = database.getCollection("__" + tableName + "_" + "changeTime__", keyValueType);
         collection.createIndex(Indexes.ascending("value"));
         BulkWriteResult bulkWriteResult = collection.bulkWrite(operations, new BulkWriteOptions().ordered(false));
-        OceanMeterManger.metric(MeterConst.UPDATE, tableName);
+        OceanMeterManger.metric(DataOperation.UPDATE, tableName);
         LOGGER.debug(bulkWriteResult.toString());
     }
 
@@ -852,7 +852,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
     public Set<?> loadHotKeysV1(String tableName)
     {
         Document next = database.getCollection("_TableName2HotKeys").find(eq("_id", tableName)).cursor().next();
-        OceanMeterManger.metric(MeterConst.QUERY, tableName);
+        OceanMeterManger.metric(DataOperation.QUERY, tableName);
         @SuppressWarnings("unchecked") Set<?> hotKeys = new HashSet<>((List<?>)next.get("hotKeys"));
         return hotKeys;
     }
@@ -876,7 +876,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
                 values.put(value.k2, value.value);
             }
         }
-        OceanMeterManger.metric(MeterConst.QUERY, name);
+        OceanMeterManger.metric(DataOperation.QUERY, name);
         return values;
     }
 
@@ -903,7 +903,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
             long timeLimit = TimeUtils.timeMills() - this.hotspotManger.getUpdateTime(tableName);
             Set<Object> hotKeys = new HashSet<>();
             var cursor = database.getCollection("__" + tableName + "_" + "changeTime__", keyValueType).find(gte("value", timeLimit)).cursor();
-            OceanMeterManger.metric(MeterConst.QUERY, tableName);
+            OceanMeterManger.metric(DataOperation.QUERY, tableName);
             while (cursor.hasNext())
             {
                 try
@@ -918,7 +918,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
 
             {
                 Document next = database.getCollection("_TableName2HotKeys").find(eq("id", tableName)).cursor().next();
-                OceanMeterManger.metric(MeterConst.QUERY, tableName);
+                OceanMeterManger.metric(DataOperation.QUERY, tableName);
                 hotKeys.addAll((List<?>)next.get("hotKeys"));
             }
             return hotKeys;

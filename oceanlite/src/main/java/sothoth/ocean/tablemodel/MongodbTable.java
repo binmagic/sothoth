@@ -9,6 +9,7 @@ import sothoth.ocean.Ocean;
 import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
 import sothoth.ocean.db.Mongodb;
+import sothoth.ocean.metrics.OceanMeterManger;
 import sothoth.ocean.util.UnitaryCache;
 import sothoth.ocean.util.UnitaryCacheBuilder;
 
@@ -61,11 +62,14 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         UnitaryCacheBuilder<K, Record<K, V>> unitaryCacheBuilder = new UnitaryCacheBuilder<>();
         unitaryCacheBuilder.setMainCacheMaximumSize(localCacheSize).setMainCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES)
                 .setMainCacheRecordStats(mongodb.getRecordStatus());
-        unitaryCacheBuilder.setNullCacheMaximumSize(localCacheSize).setNullCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES);
+        unitaryCacheBuilder.setNullCacheMaximumSize(localCacheSize).setNullCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES)
+                .setNullCacheRecordStats(false);
         cached = unitaryCacheBuilder.build();
 
         nextKey.set(mongodb.getNextKey(name));
         flushingNextKey = nextKey.get();
+        // 把这个表注册到指标采集系统
+        OceanMeterManger.registerTableCache(name, cached);
     }
 
     public long getCacheSize()
@@ -233,14 +237,13 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
             try
             {
                 CacheStats stats = cached.stats();
-                LOGGER.info("[Cache],table={},size={},total={},hit={},hitRate={},miss={},missRate={},loadAvg={},eviction={}", this.name, cached.estimatedSize(),
-                        stats.requestCount(), stats.hitCount(), stats.hitRate(), stats.missCount(), stats.missRate(), stats.averageLoadPenalty(),
-                        stats.evictionCount());
+                LOGGER.info("[Cache],table={},size={},total={},hit={},hitRate={},miss={},missRate={},loadAvg={},eviction={}", this.name,
+                        cached.estimatedSize(), stats.requestCount(), stats.hitCount(), stats.hitRate(), stats.missCount(), stats.missRate(),
+                        stats.averageLoadPenalty(), stats.evictionCount());
             }
             catch (Exception e)
             {
-                LOGGER.error("log cache stats failed, table name " + name);
-                e.printStackTrace();
+                LOGGER.error("log cache stats failed, table name is {}", name, e);
             }
         }
     }

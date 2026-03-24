@@ -51,15 +51,15 @@ public class UnitaryCacheBuilder<K, V>
 
     public UnitaryCache<K, V> build()
     {
-        Caffeine<Object, Object> mainCacheBuilder = Caffeine.newBuilder().maximumSize(mainCacheMaximumSize)
-                                                            .expireAfterAccess(mainCacheExpireAfterAccessInMill, TimeUnit.MILLISECONDS);
+        Caffeine<Object, Object> mainCacheBuilder =
+                Caffeine.newBuilder().maximumSize(mainCacheMaximumSize).expireAfterAccess(mainCacheExpireAfterAccessInMill, TimeUnit.MILLISECONDS);
         if (mainCacheRecordStats)
         {
             mainCacheBuilder.recordStats();
         }
 
-        Caffeine<Object, Object> nullCacheBuilder = Caffeine.newBuilder().maximumSize(nullCacheMaximumSize)
-                                                            .expireAfterAccess(nullCacheExpireAfterAccessInMill, TimeUnit.MILLISECONDS);
+        Caffeine<Object, Object> nullCacheBuilder =
+                Caffeine.newBuilder().maximumSize(nullCacheMaximumSize).expireAfterAccess(nullCacheExpireAfterAccessInMill, TimeUnit.MILLISECONDS);
         if (nullCacheRecordStats)
         {
             nullCacheBuilder.recordStats();
@@ -67,5 +67,4 @@ public class UnitaryCacheBuilder<K, V>
 
         return new UnitaryCache<>(mainCacheBuilder.build(), nullCacheBuilder.build());
     }
-
 }
