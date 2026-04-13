@@ -1,5 +1,6 @@
 package sothoth.ocean.tablemodel;
 
+import com.github.benmanes.caffeine.cache.RemovalListener;
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import com.mongodb.client.model.Indexes;
 import meta.common.util.concurrent.ConcurrentHashSet;
@@ -8,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import sothoth.ocean.Ocean;
 import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
+import sothoth.ocean.db.CacheAssist;
 import sothoth.ocean.db.Mongodb;
 import sothoth.ocean.metrics.OceanMeterManger;
 import sothoth.ocean.util.UnitaryCache;
@@ -59,12 +61,24 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     {
         super(id, name, lockName);
         mongodb = (Mongodb)Ocean.getInstance().getOceanDb();
-        UnitaryCacheBuilder<K, Record<K, V>> unitaryCacheBuilder = new UnitaryCacheBuilder<>();
-        unitaryCacheBuilder.setMainCacheMaximumSize(localCacheSize).setMainCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES)
-                .setMainCacheRecordStats(mongodb.getRecordStatus());
-        unitaryCacheBuilder.setNullCacheMaximumSize(localCacheSize).setNullCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES)
-                .setNullCacheRecordStats(false);
-        cached = unitaryCacheBuilder.build();
+        final boolean recordStatus = mongodb.getRecordStatus();
+        CacheAssist cacheAssist = mongodb.getCacheAssist();
+        final int maxCacheSize = cacheAssist == null ? localCacheSize : cacheAssist.calcMaxCacheSize(localCacheSize);
+        final int cacheExpireAfterAccess = cacheAssist == null ? expireMinutes : cacheAssist.calcCacheExpireMinutes(expireMinutes);
+        RemovalListener<?, ?> evictionListener = (key, value, cause) -> {
+            if (recordStatus)
+            {
+                LOGGER.info("[Cache Eviction],table={},key={},cause={}", name, key, cause);
+            }
+        };
+
+        UnitaryCacheBuilder<K, Record<K, V>> cacheBuilder = new UnitaryCacheBuilder<>();
+        cacheBuilder.setEvictionListener(evictionListener);
+        cacheBuilder.setMainCacheMaximumSize(maxCacheSize).setMainInitialCapacity(localCacheSize)
+                .setMainCacheExpireAfterAccess(cacheExpireAfterAccess, TimeUnit.MINUTES).setMainCacheRecordStats(recordStatus);
+        cacheBuilder.setNullCacheMaximumSize(maxCacheSize).setNullInitialCapacity(localCacheSize)
+                .setNullCacheExpireAfterAccess(cacheExpireAfterAccess, TimeUnit.MINUTES).setNullCacheRecordStats(recordStatus);
+        cached = cacheBuilder.build();
 
         nextKey.set(mongodb.getNextKey(name));
         flushingNextKey = nextKey.get();

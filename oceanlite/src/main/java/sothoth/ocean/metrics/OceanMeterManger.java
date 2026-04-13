@@ -2,9 +2,10 @@ package sothoth.ocean.metrics;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import io.micrometer.core.instrument.Counter;
-import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
+import io.micrometer.core.instrument.Tags;
+import io.micrometer.core.instrument.binder.cache.CaffeineCacheMetrics;
 
 import java.util.HashMap;
 import java.util.List;
@@ -81,7 +82,8 @@ public class OceanMeterManger
         {
             return;
         }
-        Gauge.builder("ocean.cache.estimated.size", cache, Cache::estimatedSize).tags("name", collectionName)
-                .description("the approximate number of entries in this cache").register(registry);
+        CaffeineCacheMetrics.monitor(registry, cache, "ocean.cache", Tags.of("name", collectionName));
+        //Gauge.builder("ocean.cache.estimated.size", cache, Cache::estimatedSize).tags("name", collectionName)
+        //        .description("the approximate number of entries in this cache").register(registry);
     }
 }

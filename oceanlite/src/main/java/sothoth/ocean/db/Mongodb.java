@@ -38,5 +38,6 @@ public interface Mongodb extends OceanDb
 
     <K, V> Map<K, V> findAllPrimitiveNoLock(String name, Class<K> key, Class<V> clazz);
 
+    CacheAssist getCacheAssist();
 }
 

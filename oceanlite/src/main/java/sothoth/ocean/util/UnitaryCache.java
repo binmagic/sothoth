@@ -72,10 +72,12 @@ public class UnitaryCache<K, V> implements Cache<K, V>
         {
             nullCached.put(key, NULL);
             mainCached.invalidate(key);
-            return;
         }
-        nullCached.invalidate(key);
-        mainCached.put(key, value);
+        else
+        {
+            nullCached.invalidate(key);
+            mainCached.put(key, value);
+        }
     }
 
     @Override
@@ -94,8 +96,8 @@ public class UnitaryCache<K, V> implements Cache<K, V>
     @Override
     public void invalidateAll(Iterable<? extends K> keys)
     {
-        mainCached.invalidateAll();
-        nullCached.invalidateAll();
+        mainCached.invalidateAll(keys);
+        nullCached.invalidateAll(keys);
     }
 
     @Override
@@ -114,7 +116,7 @@ public class UnitaryCache<K, V> implements Cache<K, V>
     @Override
     public CacheStats stats()
     {
-        return mainCached.stats();
+        return mainCached.stats().plus(nullCached.stats());
     }
 
     @Override

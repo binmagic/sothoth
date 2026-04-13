@@ -31,6 +31,7 @@ import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.MongodbConfig;
+import sothoth.ocean.db.CacheAssist;
 import sothoth.ocean.db.Mongodb;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
@@ -92,6 +93,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
     private boolean softRemove;
     private boolean recordStatus = false;
     private HotspotManger hotspotManger;
+    private CacheAssist cacheAssist;
 
     public void setHotspotManger(HotspotManger hotspotManger)
     {
@@ -114,6 +116,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
         }
         softRemove = mongodb.isSoftRemove();
         recordStatus = conf.isRecordStatus();
+        cacheAssist = new CacheAssist(conf.getMaxCacheSize(), conf.getCacheExpireMinutes());
         setHotspotManger(HotspotManger.getInstance());
     }
 
@@ -247,6 +250,12 @@ public class MongodbStandaloneOceanDb implements Mongodb
         }
         OceanMeterManger.metric(DataOperation.QUERY, name);
         return Collections.unmodifiableMap(values);
+    }
+
+    @Override
+    public CacheAssist getCacheAssist()
+    {
+        return cacheAssist;
     }
 
     /**

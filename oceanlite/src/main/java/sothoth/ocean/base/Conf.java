@@ -18,6 +18,8 @@ public class Conf
     private boolean checkDeadLock;
     private int checkDeadLockPeriod;
     private boolean recordStatus;
+    private int maxCacheSize;
+    private int cacheExpireMinutes;
 
     public int getId()
     {
@@ -157,5 +159,25 @@ public class Conf
     public void setRecordStatus(boolean recordStatus)
     {
         this.recordStatus = recordStatus;
+    }
+
+    public int getMaxCacheSize()
+    {
+        return maxCacheSize;
+    }
+
+    public void setMaxCacheSize(int maxCacheSize)
+    {
+        this.maxCacheSize = maxCacheSize;
+    }
+
+    public int getCacheExpireMinutes()
+    {
+        return cacheExpireMinutes;
+    }
+
+    public void setCacheExpireMinutes(int cacheExpireMinutes)
+    {
+        this.cacheExpireMinutes = cacheExpireMinutes;
     }
 }
