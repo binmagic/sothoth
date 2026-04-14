@@ -74,9 +74,9 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 
         UnitaryCacheBuilder<K, Record<K, V>> cacheBuilder = new UnitaryCacheBuilder<>();
         cacheBuilder.setEvictionListener(evictionListener);
-        cacheBuilder.setMainCacheMaximumSize(maxCacheSize).setMainInitialCapacity(localCacheSize)
+        cacheBuilder.setMainCacheMaximumSize(maxCacheSize).setMainInitialCapacity(maxCacheSize / 4)
                 .setMainCacheExpireAfterAccess(cacheExpireAfterAccess, TimeUnit.MINUTES).setMainCacheRecordStats(recordStatus);
-        cacheBuilder.setNullCacheMaximumSize(maxCacheSize).setNullInitialCapacity(localCacheSize)
+        cacheBuilder.setNullCacheMaximumSize(maxCacheSize).setNullInitialCapacity(256)
                 .setNullCacheExpireAfterAccess(cacheExpireAfterAccess, TimeUnit.MINUTES).setNullCacheRecordStats(recordStatus);
         cached = cacheBuilder.build();
 
