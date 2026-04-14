@@ -1,6 +1,5 @@
 package sothoth.ocean.tablemodel;
 
-import com.github.benmanes.caffeine.cache.RemovalListener;
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import com.mongodb.client.model.Indexes;
 import meta.common.util.concurrent.ConcurrentHashSet;
@@ -9,7 +8,6 @@ import org.slf4j.LoggerFactory;
 import sothoth.ocean.Ocean;
 import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.Utils;
-import sothoth.ocean.db.CacheAssist;
 import sothoth.ocean.db.Mongodb;
 import sothoth.ocean.metrics.OceanMeterManger;
 import sothoth.ocean.util.UnitaryCache;
@@ -62,18 +60,15 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         super(id, name, lockName);
         mongodb = (Mongodb)Ocean.getInstance().getOceanDb();
         final boolean recordStatus = mongodb.getRecordStatus();
-        CacheAssist cacheAssist = mongodb.getCacheAssist();
-        final int maxCacheSize = cacheAssist == null ? localCacheSize : cacheAssist.calcMaxCacheSize(localCacheSize);
-        final int cacheExpireAfterAccess = cacheAssist == null ? expireMinutes : cacheAssist.calcCacheExpireMinutes(expireMinutes);
-        RemovalListener<?, ?> evictionListener = (key, value, cause) ->
-            LOGGER.info("[Cache Eviction][table={}][key={}][cause={}]", name, key, cause);
+        final int initialCapacity = Math.min(256, localCacheSize / 16);
 
         UnitaryCacheBuilder<K, Record<K, V>> cacheBuilder = new UnitaryCacheBuilder<>();
-        cacheBuilder.setEvictionListener(evictionListener);
-        cacheBuilder.setMainCacheMaximumSize(maxCacheSize).setMainInitialCapacity(maxCacheSize / 4)
-                .setMainCacheExpireAfterAccess(cacheExpireAfterAccess, TimeUnit.MINUTES).setMainCacheRecordStats(recordStatus);
-        cacheBuilder.setNullCacheMaximumSize(maxCacheSize).setNullInitialCapacity(256)
-                .setNullCacheExpireAfterAccess(cacheExpireAfterAccess, TimeUnit.MINUTES).setNullCacheRecordStats(recordStatus);
+        cacheBuilder.setEvictionListener((key, value, cause) -> LOGGER.info(
+                "[Cache Eviction][table={}][key={}][cause={}]", name, key, cause));
+        cacheBuilder.setMainCacheMaximumSize(localCacheSize).setMainInitialCapacity(initialCapacity)
+                .setMainCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES).setMainCacheRecordStats(recordStatus);
+        cacheBuilder.setNullCacheMaximumSize(localCacheSize).setNullInitialCapacity(initialCapacity)
+                .setNullCacheExpireAfterAccess(expireMinutes, TimeUnit.MINUTES).setNullCacheRecordStats(recordStatus);
         cached = cacheBuilder.build();
 
         nextKey.set(mongodb.getNextKey(name));
@@ -344,8 +339,11 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 
     public void setMaxCacheSize(int maxCacheSize)
     {
-        cached.policy().eviction().ifPresent(eviction -> {
-            eviction.setMaximum(maxCacheSize);
-        });
+        cached.policy().eviction().ifPresent(eviction -> eviction.setMaximum(maxCacheSize));
+    }
+
+    public void setExpireAfterAccess(long duration, TimeUnit unit)
+    {
+        cached.policy().expireAfterAccess().ifPresent(expire -> expire.setExpiresAfter(duration, unit));
     }
 }

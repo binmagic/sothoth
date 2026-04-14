@@ -38,7 +38,6 @@ import sothoth.ocean.base.Bean;
 import sothoth.ocean.base.Conf;
 import sothoth.ocean.base.DbState;
 import sothoth.ocean.base.MongodbConfig;
-import sothoth.ocean.db.CacheAssist;
 import sothoth.ocean.db.Mongodb;
 import sothoth.ocean.db.mongodb.value.Value;
 import sothoth.ocean.db.mongodb.value.ValueTranslator;
@@ -126,8 +125,6 @@ public class MongodbClusterOceanDb implements Mongodb
 
     Set<SubscriberHelpers.ObservableSubscriber> subscribers = new HashSet<>();
 
-    private CacheAssist cacheAssist;
-
     private SubscriberHelpers.ObservableSubscriber getObservableSubscriber()
     {
         SubscriberHelpers.ObservableSubscriber<Object> subscriber = new SubscriberHelpers.ObservableSubscriber<>();
@@ -161,7 +158,6 @@ public class MongodbClusterOceanDb implements Mongodb
         maxFlushFailCount = mongodb.getMaxFlushFailCount();
         softRemove = mongodb.isSoftRemove();
         recordStatus = conf.isRecordStatus();
-        cacheAssist = new CacheAssist(conf.getMaxCacheSize(), conf.getCacheExpireMinutes());
 
         setHotspotManger(HotspotManger.getInstance());
         startMongodbReactiveSession();
@@ -349,12 +345,6 @@ public class MongodbClusterOceanDb implements Mongodb
         }
         OceanMeterManger.metric(DataOperation.QUERY, name);
         return Collections.unmodifiableMap(values);
-    }
-
-    @Override
-    public CacheAssist getCacheAssist()
-    {
-        return cacheAssist;
     }
 
     /**
