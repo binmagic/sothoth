@@ -65,12 +65,8 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         CacheAssist cacheAssist = mongodb.getCacheAssist();
         final int maxCacheSize = cacheAssist == null ? localCacheSize : cacheAssist.calcMaxCacheSize(localCacheSize);
         final int cacheExpireAfterAccess = cacheAssist == null ? expireMinutes : cacheAssist.calcCacheExpireMinutes(expireMinutes);
-        RemovalListener<?, ?> evictionListener = (key, value, cause) -> {
-            if (recordStatus)
-            {
-                LOGGER.info("[Cache Eviction],table={},key={},cause={}", name, key, cause);
-            }
-        };
+        RemovalListener<?, ?> evictionListener = (key, value, cause) ->
+            LOGGER.info("[Cache Eviction][table={}][key={}][cause={}]", name, key, cause);
 
         UnitaryCacheBuilder<K, Record<K, V>> cacheBuilder = new UnitaryCacheBuilder<>();
         cacheBuilder.setEvictionListener(evictionListener);
@@ -83,7 +79,10 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
         nextKey.set(mongodb.getNextKey(name));
         flushingNextKey = nextKey.get();
         // 把这个表注册到指标采集系统
-        OceanMeterManger.registerTableCache(name, cached);
+        if (recordStatus)
+        {
+            OceanMeterManger.registerTableCache(name, cached);
+        }
     }
 
     public long getCacheSize()

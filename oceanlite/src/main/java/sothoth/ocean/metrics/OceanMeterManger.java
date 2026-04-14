@@ -82,7 +82,7 @@ public class OceanMeterManger
         {
             return;
         }
-        CaffeineCacheMetrics.monitor(registry, cache, "ocean.cache", Tags.of("name", collectionName));
+        CaffeineCacheMetrics.monitor(registry, cache, collectionName);
         //Gauge.builder("ocean.cache.estimated.size", cache, Cache::estimatedSize).tags("name", collectionName)
         //        .description("the approximate number of entries in this cache").register(registry);
     }
