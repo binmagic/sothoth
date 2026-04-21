@@ -232,7 +232,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
     }
 
     @Override
-    public void flush() throws Exception
+    public int flush() throws Exception
     {
         if (flushingNextKey != oceanDb.getNextKey(id))
         {
@@ -264,6 +264,7 @@ public abstract class FileTable<K, V> extends FlushableTable<K, V>
                 e.printStackTrace();
             }
         }
+        return flushingRemoved.size() + flushingChanged.size();
     }
 
     @Override

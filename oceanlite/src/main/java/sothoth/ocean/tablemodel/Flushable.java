@@ -2,7 +2,7 @@ package sothoth.ocean.tablemodel;
 
 public interface Flushable
 {
-    void flush() throws Exception;
+    int flush() throws Exception;
 
     /**
      * 在数据完成落库以后执行，清除落库缓存，重置落库标记

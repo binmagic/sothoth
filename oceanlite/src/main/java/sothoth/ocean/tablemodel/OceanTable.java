@@ -85,9 +85,9 @@ public abstract class OceanTable<K, V> implements Storage<K, V>
     }
 
     @Override
-    public void flush() throws Exception
+    public int flush() throws Exception
     {
-        innerTable.flush();
+        return innerTable.flush();
     }
 
     @Override

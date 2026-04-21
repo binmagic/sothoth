@@ -18,6 +18,9 @@ public class Conf
     private boolean checkDeadLock;
     private int checkDeadLockPeriod;
     private boolean recordStatus;
+    private int minFlushInterval;
+    private int maxFlushInterval;
+    private int flushPressureThreshold;
 
     public int getId()
     {
@@ -157,5 +160,35 @@ public class Conf
     public void setRecordStatus(boolean recordStatus)
     {
         this.recordStatus = recordStatus;
+    }
+
+    public int getMinFlushInterval()
+    {
+        return minFlushInterval;
+    }
+
+    public void setMinFlushInterval(int minFlushInterval)
+    {
+        this.minFlushInterval = minFlushInterval;
+    }
+
+    public int getMaxFlushInterval()
+    {
+        return maxFlushInterval;
+    }
+
+    public void setMaxFlushInterval(int maxFlushInterval)
+    {
+        this.maxFlushInterval = maxFlushInterval;
+    }
+
+    public int getFlushPressureThreshold()
+    {
+        return flushPressureThreshold;
+    }
+
+    public void setFlushPressureThreshold(int flushPressureThreshold)
+    {
+        this.flushPressureThreshold = flushPressureThreshold;
     }
 }

@@ -34,5 +34,5 @@ public interface Storage<K, V>
 
     V unmarshalValue(Octets oc);
 
-    void flush() throws Exception;
+    int flush() throws Exception;
 }

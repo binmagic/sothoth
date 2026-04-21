@@ -67,7 +67,7 @@ public abstract class MemoryTable<K, V> extends Table<K, V>
     }
 
     @Override
-    public void flush() throws Exception
+    public int flush() throws Exception
     {
         throw new UnsupportedOperationException();
     }

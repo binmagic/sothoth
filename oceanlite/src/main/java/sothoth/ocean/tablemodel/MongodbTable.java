@@ -226,7 +226,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
     }
 
     @Override
-    public void flush() throws Exception
+    public int flush() throws Exception
     {
         if (flushingNextKey != mongodb.getNextKey(name))
         {
@@ -254,6 +254,7 @@ public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
                 LOGGER.error("log cache stats failed, table name is {}", name, e);
             }
         }
+        return flushingChanged.size() + flushingRemoved.size();
     }
 
     @Override

@@ -67,6 +67,27 @@ public final class Ocean
      * flush任务的执行时间间隔，单位是秒
      */
     private int flushPeriod = 60;
+
+    /**
+     * flush任务的执行时间间隔的最小值，单位是秒
+     */
+    private int minFlushInterval = 60;
+
+    /**
+     * flush任务的执行时间间隔的最大值，单位是秒
+     */
+    private int maxFlushInterval = 60;
+
+    /**
+     * flush压力的阈值，单位是条记录。当flush过程中flush的记录数超过这个阈值的2倍，说明系统处于高负载状态，需要加快flush的频率, flush间隔minFlushInterval。当flush过程中flush的记录数小于这个阈值，说明系统处于低负载状态，可以适当降低flush的频率,
+     * flush间隔maxFlushInterval。当flush过程中flush的记录数在这个阈值和2倍这个阈值之间，说明系统处于中等负载状态，可以根据flush的记录数动态调整flush的频率
+     */
+    private int flushPressureThreshold = 10_000;
+
+    private int totalFlushCount = 0;
+
+    private int preFlushInterval = 0;
+
     /**
      * 统计当前正在执行的Procedure数量
      */
@@ -185,6 +206,9 @@ public final class Ocean
         this.hotspotManger.doLoadHotData();
 
         flushPeriod = conf.getFlushPeriod();
+        minFlushInterval = conf.getMinFlushInterval() > 0 ? conf.getMinFlushInterval() : minFlushInterval;
+        maxFlushInterval = conf.getMaxFlushInterval() > 0 ? conf.getMaxFlushInterval() : maxFlushInterval;
+        flushPressureThreshold = conf.getFlushPressureThreshold() > 0 ? conf.getFlushPressureThreshold() : flushPressureThreshold;
         flushExecutor = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("ocean-flush-thread"));
         flushLock = new ReentrantReadWriteLock();
 
@@ -203,7 +227,7 @@ public final class Ocean
 
     public void start(Runnable stopHook)
     {
-        flushExecutor.scheduleAtFixedRate(this::flush, flushPeriod, flushPeriod, TimeUnit.SECONDS);
+        flushExecutor.schedule(() -> flush(), minFlushInterval, TimeUnit.SECONDS);
         // 每隔10分钟清理一次锁
         flushExecutor.scheduleAtFixedRate(this::cleanupLocks, 10, 10, TimeUnit.MINUTES);
         if (conf.isCheckDeadLock())
@@ -366,6 +390,25 @@ public final class Ocean
         }
     }
 
+    /**
+     * 高负载尽量加速tick、中等负载慢慢减少tick时间、低负载证明tick时间比较合理，不需要变化、空闲说明tick太快了，需要增加一点时间
+     */
+    protected int computeNextFlushInterval()
+    {
+        if (totalFlushCount >= flushPressureThreshold * 2)
+        {
+            return minFlushInterval;
+        }
+        else if (totalFlushCount < flushPressureThreshold)
+        {
+            return maxFlushInterval;
+        }
+        else
+        {   // totalFlushCount在flushPressureThreshold和2倍flushPressureThreshold之间，说明系统处于中等负载状态，逐步调整flush的间隔
+            return Math.max(preFlushInterval - 10, minFlushInterval);
+        }
+    }
+
     public void flush()
     {
         try
@@ -375,6 +418,14 @@ public final class Ocean
         catch (Exception e)
         {
             LOGGER.error("flush error", e);
+        }
+        finally
+        {
+            int delay = computeNextFlushInterval();
+            flushExecutor.schedule(() -> flush(), delay, TimeUnit.SECONDS);
+            preFlushInterval = delay;
+            LOGGER.info("next flush schedule in {} seconds, totalFlushCount is {}, flushPressureThreshold is {}", delay, totalFlushCount,
+                    flushPressureThreshold);
         }
     }
 
@@ -413,26 +464,37 @@ public final class Ocean
         else
         {
             LOGGER.info("ocean flush begin, changed table num:{}", changedTables.size());
-            final long startTime = System.currentTimeMillis();
-            changedTables.forEach(Ocean::flushTable);
+            totalFlushCount = 0;
+            Map<String, Integer> flushCountMap = new HashMap<>();
+            changedTables.forEach(t -> {
+                int count = flushTable(t);
+                flushCountMap.put(t.getName(), count);
+                totalFlushCount += count;
+            });
             oceanDb.flush(stop);
             changedTables.forEach(Flushable::clearFlush);
-            long time = System.currentTimeMillis();
-            LOGGER.info("ocean flush end, use time {}ms", time - startTime);
+            flushCountMap.entrySet().stream().sorted((e1, e2) -> Integer.compare(e2.getValue(), e1.getValue()))
+                    .forEach(e -> LOGGER.info("flush table {}, flush count {}", e.getKey(), e.getValue()));
+            long startTime = System.currentTimeMillis();
+            LOGGER.info("ocean flush end, use time {}ms", System.currentTimeMillis() - startTime);
+            startTime = System.currentTimeMillis();
+            LOGGER.info("ocean after flush begin");
             oceanDb.afterFlush();
+            LOGGER.info("ocean after flush end, use time {}ms", System.currentTimeMillis() - startTime);
             changedTables.forEach(Flushable::reset);
         }
     }
 
-    private static void flushTable(FlushableTable<?, ?> table)
+    private static int flushTable(FlushableTable<?, ?> table)
     {
         try
         {
-            table.flush();
+            return table.flush();
         }
         catch (Exception e)
         {
             LOGGER.error("table {} flush error", table.getId(), e);
+            return 0;
         }
     }
 
