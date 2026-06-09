@@ -10,6 +10,7 @@ import org.checkerframework.checker.nullness.qual.PolyNull;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 
 public class UnitaryCache<K, V> implements Cache<K, V>
@@ -18,6 +19,10 @@ public class UnitaryCache<K, V> implements Cache<K, V>
     private static final Object NULL = new Object();
     private final Cache<K, V> mainCached;
     private final Cache<K, Object> nullCached;
+    /**
+     * 数据放入缓存的次数
+     */
+    private final AtomicLong putCount = new AtomicLong();
 
     public UnitaryCache(Cache<K, V> mainCached, Cache<K, Object> nullCached)
     {
@@ -77,6 +82,7 @@ public class UnitaryCache<K, V> implements Cache<K, V>
         {
             nullCached.invalidate(key);
             mainCached.put(key, value);
+            putCount.incrementAndGet();
         }
     }
 
@@ -110,13 +116,20 @@ public class UnitaryCache<K, V> implements Cache<K, V>
     @Override
     public @NonNegative long estimatedSize()
     {
-        return mainCached.estimatedSize() + nullCached.estimatedSize();
+        return mainCached.estimatedSize();
     }
 
     @Override
     public CacheStats stats()
     {
-        return mainCached.stats().plus(nullCached.stats());
+        // UnitaryCache uses manual put(...) writes (not loader/get mapping functions),
+        // so Caffeine's native load counters can remain zero.
+        // To make Micrometer's cache_puts_total reflect business writes, we intentionally
+        // map wrapper-level putCount to loadSuccessCount.
+        // Side effect: load-related metrics (e.g. average load penalty / failure rate)
+        // no longer represent real loader behavior for UnitaryCache.
+        CacheStats logicalPutStats = CacheStats.of(0L, 0L, putCount.get(), 0L, 0L, 0L, 0L);
+        return mainCached.stats().plus(logicalPutStats);
     }
 
     @Override
