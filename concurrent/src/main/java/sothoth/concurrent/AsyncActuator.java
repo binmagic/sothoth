@@ -57,7 +57,7 @@ public class AsyncActuator implements SerializedRunnableExecutor
         }
     }
 
-    public void cleaEmptyTaskQueue()
+    public void cleanEmptyTaskQueue()
     {
         doCleanEmptyQueue(taskQueueMap, rwLockForRemoveInactiveEmptyQueue);
         doCleanEmptyQueue(slowTaskQueueMap, rwLockForRemoveInactiveEmptySlowQueue);
@@ -129,7 +129,7 @@ public class AsyncActuator implements SerializedRunnableExecutor
     {
         this.taskExecutor = executor;
         scheduledExecutorService = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("empty-task-queue-clean-thread"));
-        scheduledExecutorService.scheduleAtFixedRate(this::cleaEmptyTaskQueue, cleanPeriod, cleanPeriod, TimeUnit.MINUTES);
+        scheduledExecutorService.scheduleAtFixedRate(this::cleanEmptyTaskQueue, cleanPeriod, cleanPeriod, TimeUnit.MINUTES);
     }
 
     public void init(int taskQueueNum, int slowTaskQueueNum)
