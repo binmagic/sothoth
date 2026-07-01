@@ -1,5 +1,7 @@
 package sothoth.ocean.base;
 
+import com.mongodb.MongoClientSettings;
+
 public class MongodbConfig
 {
     private String uri;
@@ -9,6 +11,7 @@ public class MongodbConfig
     private int maxWriteBatchSize;
     private boolean softRemove;
     private int maxFlushFailCount;
+    private MongoClientSettings mongoClientSettings;
 
     public String getUri()
     {
@@ -78,5 +81,15 @@ public class MongodbConfig
     public void setMaxFlushFailCount(int maxFlushFailCount)
     {
         this.maxFlushFailCount = maxFlushFailCount;
+    }
+
+    public MongoClientSettings getMongoClientSettings()
+    {
+        return mongoClientSettings;
+    }
+
+    public void setMongoClientSettings(MongoClientSettings mongoClientSettings)
+    {
+        this.mongoClientSettings = mongoClientSettings;
     }
 }
