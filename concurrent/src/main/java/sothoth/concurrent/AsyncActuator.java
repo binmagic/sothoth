@@ -32,6 +32,7 @@ public class AsyncActuator implements SerializedRunnableExecutor
     private ExecutorService taskExecutor;
     private ScheduledExecutorService scheduledExecutorService;
     private final AtomicInteger taskIndex = new AtomicInteger();
+    private final AtomicInteger pendingCount = new AtomicInteger();
     private int cleanPeriod = 3;
     private int emptyTaskQueueCleanTime = 5;
     private Map<String, TaskQueue> taskQueueMap = new java.util.concurrent.ConcurrentHashMap<>();
@@ -49,7 +50,7 @@ public class AsyncActuator implements SerializedRunnableExecutor
         rwLock.readLock().lock();
         try
         {
-            map.computeIfAbsent(key.toString(), k -> new TaskQueue(taskExecutor)).enqueue(task);
+            map.computeIfAbsent(key.toString(), k -> new TaskQueue(taskExecutor, pendingCount)).enqueue(task);
         }
         finally
         {
@@ -294,5 +295,10 @@ public class AsyncActuator implements SerializedRunnableExecutor
     public int getMaxSlowQueueSize()
     {
         return maxSlowQueueSize;
+    }
+
+    public int getPendingCount()
+    {
+        return pendingCount.get();
     }
 }

@@ -5,17 +5,25 @@ import meta.common.util.TimeUtils;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class TaskQueue
 {
     private final Executor executor;
+    private final AtomicInteger pendingCount;
     private long lastActiveTime;
     private final ConcurrentLinkedQueue<Task> queue = new ConcurrentLinkedQueue<>();
     private final AtomicBoolean isRunning = new AtomicBoolean(false);
 
     public TaskQueue(Executor executor)
     {
+        this(executor, null);
+    }
+
+    public TaskQueue(Executor executor, AtomicInteger pendingCount)
+    {
         this.executor = executor;
+        this.pendingCount = pendingCount;
     }
 
     /**
@@ -23,6 +31,10 @@ public class TaskQueue
      */
     public void enqueue(Task task)
     {
+        if (pendingCount != null)
+        {
+            pendingCount.incrementAndGet();
+        }
         lastActiveTime = TimeUtils.timeMills();
         task.setTaskQueue(this);
         this.queue.offer(task);
@@ -55,6 +67,10 @@ public class TaskQueue
     void dequeue()
     {
         this.queue.poll();
+        if (pendingCount != null)
+        {
+            pendingCount.decrementAndGet();
+        }
         this.execNext();
     }
 
