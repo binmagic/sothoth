@@ -1,6 +1,5 @@
 package sothoth.concurrent;
 
-import meta.common.util.TimeUtils;
 import meta.common.util.concurrent.NameThreadFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,13 +10,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -29,19 +29,26 @@ import java.util.stream.IntStream;
 public class AsyncActuator implements SerializedRunnableExecutor
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("concurrent");
+    private static final int CLEAN_PERIOD = 3; // minutes
+    private static final long EMPTY_TASK_QUEUE_CLEAN_TIME = TimeUnit.MINUTES.toMillis(5);
+
     private ExecutorService taskExecutor;
     private ScheduledExecutorService scheduledExecutorService;
     private final AtomicInteger taskIndex = new AtomicInteger();
     private final AtomicInteger pendingCount = new AtomicInteger();
-    private int cleanPeriod = 3;
-    private int emptyTaskQueueCleanTime = 5;
-    private Map<String, TaskQueue> taskQueueMap = new java.util.concurrent.ConcurrentHashMap<>();
-    private Map<String, TaskQueue> slowTaskQueueMap = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, TaskQueue> taskQueueMap = new ConcurrentHashMap<>();
+    private final Map<String, TaskQueue> slowTaskQueueMap = new ConcurrentHashMap<>();
+    /**
+     * 当前所有队列里，最大的待处理任务数
+     */
     private int maxQueueSize = 0;
+    /**
+     * 当前所有慢队列里，最大的待处理任务数
+     */
     private int maxSlowQueueSize = 0;
 
-    private ReadWriteLock rwLockForRemoveInactiveEmptyQueue = new java.util.concurrent.locks.ReentrantReadWriteLock();//保护队列map的删除过程
-    private ReadWriteLock rwLockForRemoveInactiveEmptySlowQueue = new java.util.concurrent.locks.ReentrantReadWriteLock();//保护队列map的删除过程
+    private final ReadWriteLock rwLockForRemoveInactiveEmptyQueue = new ReentrantReadWriteLock();//保护队列map的删除过程
+    private final ReadWriteLock rwLockForRemoveInactiveEmptySlowQueue = new ReentrantReadWriteLock();//保护队列map的删除过程
 
     private void getOrCreateTaskQueueAndEnqueue(Object key, boolean slow, Task task)
     {
@@ -60,41 +67,42 @@ public class AsyncActuator implements SerializedRunnableExecutor
 
     public void cleanEmptyTaskQueue()
     {
-        doCleanEmptyQueue(taskQueueMap, rwLockForRemoveInactiveEmptyQueue);
-        doCleanEmptyQueue(slowTaskQueueMap, rwLockForRemoveInactiveEmptySlowQueue);
+        doCleanEmptyQueue(taskQueueMap, rwLockForRemoveInactiveEmptyQueue, false);
+        doCleanEmptyQueue(slowTaskQueueMap, rwLockForRemoveInactiveEmptySlowQueue, true);
     }
 
-    private void doCleanEmptyQueue(Map<String, TaskQueue> taskQueueMap, ReadWriteLock rwLock)
-    {   //先收集要删除的key，避免长时间占用读锁
-        AtomicReference<String> maxKey = new AtomicReference<>();
-        AtomicInteger maxSize = new AtomicInteger();
+    private void doCleanEmptyQueue(Map<String, TaskQueue> taskQueueMap, ReadWriteLock rwLock, boolean slow)
+    {
+        String maxKey = null;
+        int maxSize = 0;
         Set<String> removedKeys = new HashSet<>();
-        taskQueueMap.entrySet().iterator().forEachRemaining(entry -> {
-            if (maxSize.get() < entry.getValue().size())
-            {
-                maxSize.set(entry.getValue().size());
-                maxKey.set(entry.getKey());
-            }
-            if (isInactiveEmptyQueue(entry.getValue()))
-            {
-                removedKeys.add(entry.getKey());
-            }
-        });
-        if (taskQueueMap == this.taskQueueMap)
+        for (Map.Entry<String, TaskQueue> entry : taskQueueMap.entrySet())
         {
-            maxQueueSize = maxSize.get();
-            if (maxSize.get() != 0)
+            String key = entry.getKey();
+            TaskQueue taskQueue = entry.getValue();
+            int size = taskQueue.size();
+            if (size > maxSize)
             {
-                LOGGER.info("taskQueue common in wait, key={}, size={}", maxKey.get(), maxSize.get());
+                maxSize = size;
+                maxKey = key;
             }
+            if (isInactiveEmptyQueue(taskQueue))
+            {
+                removedKeys.add(key);
+            }
+        }
+        // 记录当前所有队列里，最大的待处理任务数
+        if (slow)
+        {
+            maxSlowQueueSize = maxSize;
         }
         else
         {
-            maxSlowQueueSize = maxSize.get();
-            if (maxSize.get() != 0)
-            {
-                LOGGER.info("taskQueue slow in wait, key={}, size={}", maxKey.get(), maxSize.get());
-            }
+            maxQueueSize = maxSize;
+        }
+        if (maxSize != 0)
+        {
+            LOGGER.info("taskQueue {} in wait, key={}, size={}", slow ? "slow" : "common", maxKey, maxSize);
         }
 
         if (removedKeys.isEmpty())
@@ -106,13 +114,7 @@ public class AsyncActuator implements SerializedRunnableExecutor
         {
             for (String key : removedKeys)
             {
-                taskQueueMap.computeIfPresent(key, (k, v) -> {
-                    if (isInactiveEmptyQueue(v))
-                    {   // 再检查一次
-                        return null;
-                    }
-                    return v;
-                });
+                taskQueueMap.computeIfPresent(key, (k, v) -> isInactiveEmptyQueue(v) ? null : v);
             }
         }
         finally
@@ -122,15 +124,17 @@ public class AsyncActuator implements SerializedRunnableExecutor
     }
 
     private boolean isInactiveEmptyQueue(TaskQueue taskQueue)
-    {   // 超过x分钟没有新任务进来，并且队列里没有任务了
-        return taskQueue.size() <= 0 && taskQueue.getLastActiveTime() < TimeUtils.timeMills() - TimeUnit.MINUTES.toMillis(emptyTaskQueueCleanTime);
+    {
+        // 超过x分钟没有新任务进来，并且队列里没有任务了
+        long duration = System.currentTimeMillis() - taskQueue.getLastActiveTime();
+        return taskQueue.size() <= 0 && duration > EMPTY_TASK_QUEUE_CLEAN_TIME;
     }
 
     public void init(int taskQueueNum, int slowTaskQueueNum, ExecutorService executor)
     {
         this.taskExecutor = executor;
         scheduledExecutorService = Executors.newSingleThreadScheduledExecutor(new NameThreadFactory("empty-task-queue-clean-thread"));
-        scheduledExecutorService.scheduleAtFixedRate(this::cleanEmptyTaskQueue, cleanPeriod, cleanPeriod, TimeUnit.MINUTES);
+        scheduledExecutorService.scheduleAtFixedRate(this::cleanEmptyTaskQueue, CLEAN_PERIOD, CLEAN_PERIOD, TimeUnit.MINUTES);
     }
 
     public void init(int taskQueueNum, int slowTaskQueueNum)
@@ -261,7 +265,8 @@ public class AsyncActuator implements SerializedRunnableExecutor
 
     private List<Task> getExecutingTasks(Map<String, TaskQueue> taskQueueMap)
     {
-        return taskQueueMap.values().stream().filter(TaskQueue::isRunning).map(TaskQueue::firstTask).filter(Objects::nonNull).collect(Collectors.toList());
+        return taskQueueMap.values().stream().filter(TaskQueue::isRunning).map(
+                TaskQueue::firstTask).filter(Objects::nonNull).collect(Collectors.toList());
     }
 
     /**
