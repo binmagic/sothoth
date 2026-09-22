@@ -635,7 +635,7 @@ public class MongodbClusterOceanDb implements Mongodb
             }
         }
         LOGGER.debug("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList);
-        // LOGGER.debug("[Mongodb][bulkReplace][name={}][options={}]", tableName, operations);
+        LOGGER.debug("[Mongodb][bulkReplace][name={}][options={}]", tableName, operations);
     }
 
     @Override
@@ -723,17 +723,17 @@ public class MongodbClusterOceanDb implements Mongodb
             {
                 List keys = (List)values.stream().filter(e -> e instanceof ValueMap).map(e -> ((ValueMap)e).toValueMap().get("tableKey__"))
                                           .collect(Collectors.toList());
-                if (!keys.isEmpty())
+                if (keys.size() > 0)
                 {
                     LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, keys);
-                    // LOGGER.debug("[Mongodb][insertMany][name={}][values={}]", tableName,
-                    //        values.stream().map(e -> ((ValueMap)e).toValueMap()).collect(Collectors.toList()));
+                    LOGGER.debug("[Mongodb][insertMany][name={}][values={}]", tableName,
+                            values.stream().map(e -> ((ValueMap)e).toValueMap()).collect(Collectors.toList()));
                 }
                 else
                 {
                     keys = (List)values.stream().filter(e -> e instanceof BsonDocument).map(e -> ((BsonDocument)e).get("_id")).collect(Collectors.toList());
-                    LOGGER.debug("[Mongodb][insertMany][name={}][key={}]", tableName, keys);
-                    // LOGGER.debug("[Mongodb][insertMany][name={}][values={}]", tableName, values);
+                    LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, keys);
+                    LOGGER.debug("[Mongodb][insertMany][name={}][values={}]", tableName, values);
                 }
             }
         });

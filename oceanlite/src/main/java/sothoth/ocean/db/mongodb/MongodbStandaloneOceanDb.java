@@ -437,7 +437,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
             }
         }
         LOGGER.debug("[Mongodb][bulkReplace][name={}][keys={}]", tableName, idList);
-        // LOGGER.debug("[Mongodb][bulkReplace][name={}][options={}]", tableName, operations);
+        LOGGER.debug("[Mongodb][bulkReplace][name={}][options={}]", tableName, operations);
     }
 
     @Override
@@ -574,8 +574,8 @@ public class MongodbStandaloneOceanDb implements Mongodb
                     {
                         List<Object> idList = values.stream().map(e -> ((ValueMap)e).toValueMap().get("tableKey__")).collect(Collectors.toList());
                         LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, idList);
-                        // LOGGER.debug("[Mongodb][insertMany][name={}][values={}]", tableName,
-                        //        values.stream().map(e -> ((ValueMap)e).toValueMap()).collect(Collectors.toList()));
+                        LOGGER.debug("[Mongodb][insertMany][name={}][values={}]", tableName,
+                                values.stream().map(e -> ((ValueMap)e).toValueMap()).collect(Collectors.toList()));
                     }
                 }
                 else
@@ -594,7 +594,7 @@ public class MongodbStandaloneOceanDb implements Mongodb
                                     idList.add(id);
                                 }
                             }
-                            LOGGER.debug("[Mongodb][insertMany][split][name={}][keys={}]", tableName, idList);
+                            LOGGER.debug("[Mongodb][insertMany][name={}][keys={}]", tableName, idList);
                         }
                     });
                 }
