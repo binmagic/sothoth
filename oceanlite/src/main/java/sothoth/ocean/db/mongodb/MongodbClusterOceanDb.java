@@ -89,16 +89,16 @@ import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
  * <p>定位：以「整轮 flush 要么全成、要么全不成」换数据一致性与可恢复性。持有三个客户端：
  * 同步 {@code mongoClient}（读 / 索引 / 取自增 key）、reactivestreams 异步
  * {@code asyncMongoClient}（承载事务化批量写）、以及可选冷库 {@code mongoClient2}
- * （由 {@code uri2}/{@code database2} 配置，用于冷热分离）。
+ * （由 {@code uri2}/{@code database2} 配置，用于冷热分离）。</p>
  *
  * <p><b>落库模型</b>：{@code flush} 在 {@code asyncClientSession} 上开事务，依次执行
  * {@code flushRemoved} / {@code flushNotExist} / {@code flushUpdate}，把所有异步写的
  * subscriber 收进 {@code subscribers} 后逐个 {@code await(60s)}。全部成功才
  * {@code commitTransaction()}；任一步失败则置 {@code writeResult=false} 并
  * {@code abortTransaction()} 整轮回滚。{@code clean()} 在判完结果之后才执行，
- * 不会在失败时先把脏数据清掉。
+ * 不会在失败时先把脏数据清掉。</p>
  *
- * <p><b>失败兜底（本类相对 {@link MongodbStandaloneOceanDb} 的核心价值）</b>：
+ * <p><b>失败兜底（本类相对 {@link MongodbStandaloneOceanDb} 的核心价值）</b>：</p>
  * <ul>
  *   <li>写失败 → {@code writeDirtyDataToFile()} 把脏数据序列化到 {@code dirtyDataLogs/}，
  *       避免随进程退出丢失；</li>
@@ -114,7 +114,7 @@ import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
  * </ul>
  *
  * <p>代价：事务 + 逐 subscriber 等待（单个 {@code await} 上限 60s）比 Standalone 的
- * 裸并行 {@code bulkWrite} 更重，且依赖副本集 / 分片集群才支持多文档事务。
+ * 裸并行 {@code bulkWrite} 更重，且依赖副本集 / 分片集群才支持多文档事务。</p>
  *
  * @see MongodbStandaloneOceanDb 无事务、无兜底的轻量实现（china 正式服当前采用）
  */
