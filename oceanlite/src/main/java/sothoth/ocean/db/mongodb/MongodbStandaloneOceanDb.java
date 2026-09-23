@@ -66,6 +66,38 @@ import static org.bson.codecs.configuration.CodecRegistries.fromCodecs;
 import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
 import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 
+/**
+ * Ocean 的 MongoDB 单机落库实现，对应配置 {@code ocean.storageEngine = mongodb_standalone}。
+ *
+ * <p>定位：以「最短路径写库」换吞吐。只持有一个同步 {@link com.mongodb.client.MongoClient}，
+ * 周期 flush 时按集合把脏数据攒成 {@code WriteModel}，再按 {@code maxWriteBatchSize} 切成若干
+ * 批 {@code bulkWrite(ordered=false)} 发出。表之间、批之间都是并行（两层 parallelStream），
+ * 彼此独立提交，<b>没有跨集合事务</b>。
+ *
+ * <p>与 {@link MongodbClusterOceanDb} 的本质差异不在「单机 / 集群」，而在落库模型：
+ * Cluster 把整轮 flush 放进一个 reactivestreams 事务里统一 commit/abort，并配套脏数据落盘、
+ * 失败计数与超限停机；本类<b>不具备上述任何一项</b>。
+ *
+ * <p><b>失败语义（改写关注 / 超时参数前必须知道）</b>：{@code doWriteMongodb} 对每张表单独
+ * {@code catch}，异常只打一行 error 日志；{@code flushChanged} 内部另有一层 {@code catch}；
+ * {@code flush} 外面还有一层。三层都不向上传递失败，也没有返回值或标志位。紧接着
+ * {@code afterFlush} 无条件把 {@code tableName2WriteModel} 换成新的空 map——即这批
+ * {@code WriteModel} 被直接丢弃，<b>不重试、不落盘、不通知上层</b>。
+ * 因此任何会把慢写变成异常的配置（如 {@code wtimeoutMS}、{@code socketTimeoutMS}）在本实现下
+ * 都会把「写得慢」转化为「静默丢一批」。
+ *
+ * <p>本类缺少的 Cluster 侧保护，逐项对应：{@code writeDirtyDataToFile()} 脏数据落盘、
+ * {@code beforeFlush()} 重启重放、{@code flushFailCount}/{@code maxFlushFailCount} 超限
+ * {@code triggerStopHook()}、{@code start()} 时残留脏数据 flush 失败即拒绝启服、
+ * {@code uri2}/{@code database2} 冷热分库。
+ *
+ * <p>写关注来自连接串，本类不显式设置 {@code WriteConcern}：{@code initMongoClient} 在
+ * {@code mongoClientSettings} 为空时才用 URI 建客户端，二者同时存在时 <b>URI 被忽略</b>，
+ * 调参前需确认实际走哪条分支（慢日志中 {@code provenance} 为 {@code implicitDefault} 表示
+ * 未由客户端显式指定）。
+ *
+ * @see MongodbClusterOceanDb 事务化落库 + 脏数据兜底的另一实现
+ */
 public class MongodbStandaloneOceanDb implements Mongodb
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");
