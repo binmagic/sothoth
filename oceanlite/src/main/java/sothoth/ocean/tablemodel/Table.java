@@ -15,6 +15,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * [INPUT]: 依赖 Transaction 的当前事务与日志、RecordKey/RecordLocks 的记录锁、LockOrderChecker 的锁序、ListenerMap 的字段级监听、TableManager 的表注册表
+ * [OUTPUT]: 对外提供 get/set/put/add/replace/remove/del/insert 数据操作族、getNoLock 的无锁读、commit/rollback/notifyListeners 表级收尾；
+ *           暴露 findRecord/findRecordInCache/putRecord/removeRecord 四个抽象钩子给存储实现
+ * [POS]: 表模型抽象基类，把"数据操作"统一成"写线程本地 TableLocalCache + 记 Log 供回滚"。存储差异全部下沉到子类
+ *        （MemoryTable 直接继承本类，FileTable/MongodbTable 经 FlushableTable 继承），本类不含任何存储细节
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ */
 public abstract class Table<K, V> implements ITable, Storage<K, V>
 {
     protected final int id;

@@ -22,7 +22,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 记录表示保存在Table里的数据，以及数据的状态信息和数据发生的修改
+ * [INPUT]: 依赖 Table 的表元信息与监听器、Transaction 记 Log、base.change 的 Change/MapChange 表达字段级差异、transaction.log 的 LogList/LogMap/LogSet
+ * [OUTPUT]: 对外提供 value/state/dbState 的读写、duplicate() 快照、changedFields 的字段级变更追踪、State 枚举（NO_CHANGE/ADD/REPLACE/REMOVE/CHANGE）
+ * [POS]: 缓存里的一条记录及其事务状态。State 驱动 Table.commit() 时走 putRecord 还是 removeRecord；
+ *        changedFields 支撑 MongoDB 的列级更新，避免整条记录回写；dbState 决定落盘用 insert 还是 update/upsert
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 public final class Record<K, V> extends Bean
 {

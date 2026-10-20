@@ -19,6 +19,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * [INPUT]: 依赖 db.Mongodb 的批量读写、OceanMeterManger 的缓存指标、util.UnitaryCache(Caffeine) 的主缓存+负缓存、FlushableTable 的落盘骨架
+ * [OUTPUT]: 实现 Table 的四个存储钩子；对外提供 snapshot/flush 的落盘两段式、invalidateCache、热数据 flushHotKeys/loadHotKeys、缓存容量与过期调节
+ * [POS]: Table 的 MongoDB 实现，也是三级缓存里第二级（共享 Caffeine 主缓存 + 独立负缓存）的所在地。
+ *        putRecord() 是唯一清负缓存的地方，因此它同时也是事务对其它线程可见的时刻；findRecord() 首行的 isCachedNull 短路
+ *        则是"读不到刚写入的数据"这类问题的表现入口
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ */
 public abstract class MongodbTable<K, V> extends FlushableTable<K, V>
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");

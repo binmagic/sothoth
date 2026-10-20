@@ -32,6 +32,14 @@ import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.stream.Collectors;
 
+/**
+ * [INPUT]: 依赖 base.Conf 的启动配置、db.OceanDb 的存储引擎、tablemodel.TableManager 的表注册表、transaction.RecordLocks 的全局记录锁、
+ *          transaction.LockOrderChecker 的锁序校验、tablemodel.HotspotManger 的热数据加载；依赖 sothoth.concurrent.SerializedRunnableExecutor 但只接收外部注入
+ * [OUTPUT]: 对外提供单例 getInstance()、init/start/stop 生命周期、flush() 系列落盘入口、dump* 诊断；对包内提供 getFlushReadLock() 与 onProcedureRunBegin/End 给 Procedure 挂钩
+ * [POS]: oceanlite 的总装配点。init() 把配置、存储引擎、表、锁、锁序装配起来并起 flush 与死锁巡检线程；
+ *        业务线程池 Ocean-Task-N 不在这里创建，由宿主应用 setSerializedExecutor() 注入，改线程模型要同时看消费侧
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ */
 public final class Ocean
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("ocean");

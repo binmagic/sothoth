@@ -13,7 +13,13 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 事务的管理
+ * [INPUT]: 依赖 Ocean 的存储引擎与锁配置、RecordLocks 的记录锁、LockOrderChecker 的锁序、ITable 的表级发布/回滚接口、SavePoint 的保存点
+ * [OUTPUT]: 对外提供 begin()/current()/getCurrentTransaction() 的 ThreadLocal 事务入口、beginSavePoint/rollback 的保存点管理、
+ *           commit/notifyListeners/finish 的收尾三段
+ * [POS]: 线程级事务载体，Procedure 的事务语义全部落在它身上。commit() 只跑 SavePoint 的 log（TableLocalCache 那几个 log 的 commit 是空实现），
+ *        真正把线程本地缓存发布到共享缓存的 table.commit() 只在 finish() 里发生——这个区分是框架"提交可见性"契约的根源，
+ *        调用次序见 Procedure.afterProcess()
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 public class Transaction
 {
