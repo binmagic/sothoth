@@ -5,7 +5,12 @@ import org.junit.Test;
 import sothoth.test.ocean.bean.TestBean;
 import sothoth.test.ocean.table.TestMemoryTable;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 演示add，put，replace，set，remove，del和insert操作的作用和彼此差异
@@ -166,6 +171,71 @@ public class ProcedureTest extends AbstractOceanTest
         }.call();
         TestBean result = TestMemoryTable.getNoLock(bean.getTableKey__());
         Assert.assertSame(bean, result);
+    }
+
+    /**
+     * 结果监听器（Procedure.Result.onCommit）触发时，本次事务的写入必须已经对其他线程可见。
+     * <br>
+     * 对应线上事故：SCreateRole 回包后客户端立刻发 CLoginRole，落在另一个 Ocean-Task 线程上。
+     * 若发布（trans.finish -> table.commit -> putRecord）排在结果通知之后，
+     * 那条请求会命中发布前的旧负缓存读到 null。
+     * <br>
+     * 注意必须换一个线程读：本线程的 localCache 里还留着记录，自己读自己永远是可见的。
+     */
+    @Test
+    public void testCommitPublishedBeforeResultListener() throws Exception
+    {
+        final long tableKey = ThreadLocalRandom.current().nextLong();
+        final TestBean bean = new TestBean();
+        final AtomicReference<TestBean> seenByOtherThread = new AtomicReference<>();
+        final CountDownLatch readDone = new CountDownLatch(1);
+        final ExecutorService reader = Executors.newSingleThreadExecutor();
+
+        Procedure.Result listener = new Procedure.Result()
+        {
+            @Override
+            public void onCommit()
+            {
+                try
+                {
+                    seenByOtherThread.set(reader.submit(() -> TestMemoryTable.getNoLock(tableKey)).get(10, TimeUnit.SECONDS));
+                }
+                catch (Exception e)
+                {
+                    throw new RuntimeException(e);
+                }
+                finally
+                {
+                    readDone.countDown();
+                }
+            }
+
+            @Override
+            public void onRollback()
+            {
+            }
+        };
+
+        Procedure.addResultListener(listener);
+        try
+        {
+            new Procedure()
+            {
+                @Override
+                protected boolean process()
+                {
+                    return TestMemoryTable.add(tableKey, bean);
+                }
+            }.call();
+        }
+        finally
+        {
+            Procedure.removeResultListener(listener);
+            reader.shutdown();
+        }
+
+        Assert.assertTrue("结果监听器未被触发", readDone.await(10, TimeUnit.SECONDS));
+        Assert.assertSame("回包时写入尚未对其他线程可见", bean, seenByOtherThread.get());
     }
 
     private static void addBean(long beanKey, TestBean bean)

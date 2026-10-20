@@ -15,7 +15,13 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.Lock;
 
 /**
- * Procedure可能会以同步方式嵌套调用，也就是说，一个Procedure的process方法里创建并调用另一个Procedure的call方法
+ * [INPUT]: 依赖 sothoth.ocean.transaction.Transaction 的事务/保存点/锁生命周期，依赖 sothoth.concurrent.Task 的队列调度
+ * [OUTPUT]: 对外提供 Procedure 基类（call/submit/schedule）、isInProcedure() 事务判定、Result 提交结果监听扩展点
+ * [POS]: oceanlite 事务模型的唯一入口——所有数据修改必须包在 process() 里；
+ *        Procedure 可同步嵌套调用（一个 Procedure 的 process 里创建并调用另一个 Procedure 的 call）。
+ *        afterProcess() 的收尾次序定义了框架的提交可见性契约：数据发布必须先于结果通知，
+ *        否则攒批回包会在写入对其它线程可见之前到达客户端。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 public abstract class Procedure extends Task
 {
@@ -230,6 +236,13 @@ public abstract class Procedure extends Task
             }
         }
 
+        // 发布必须先于通知。
+        // trans.finish() 内部的 table.commit() -> putRecord() 才是把线程本地缓存写进共享缓存、
+        // 清掉负缓存的时刻，也是本次事务对其它线程真正可见的时刻。
+        // 若 notifyResult() 先冲刷了攒批的消息，客户端收到成功回包后会立刻发起下一个请求
+        //（如 SCreateRole -> CLoginRole），那条请求落在别的线程上，会命中发布前的旧负缓存读到 null。
+        trans.finish(result);
+
         try
         {
             notifyResult(result);
@@ -238,8 +251,6 @@ public abstract class Procedure extends Task
         {
             LOGGER.error("procedure {} notify result error, stack = {}", getClass().getName(), ExceptionUtils.getStackTrace(throwable));
         }
-        // 销毁事务
-        trans.finish(result);
     }
 
     /**
